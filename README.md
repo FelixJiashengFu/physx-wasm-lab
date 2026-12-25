@@ -1,6 +1,6 @@
 # PhysX Lab
 
-[中文指南](README.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Sample sweep CSV](examples/bridge-load.csv)
+[中文指南](README.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Download offline HTML](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [Sample sweep CSV](examples/bridge-load.csv)
 
 Run twelve interactive experiments with NVIDIA PhysX 5.12.0 in WebAssembly and Three.js. Watch the apparatus, select a body to trace its motion, and compare trials on the same time axis. The interface switches between English and Chinese.
 

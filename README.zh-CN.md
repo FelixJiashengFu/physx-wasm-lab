@@ -1,6 +1,6 @@
 # PhysX Lab 三维物理实验室
 
-[English](README.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [桥梁载荷实验数据](examples/bridge-load.csv)
+[English](README.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [桥梁载荷实验数据](examples/bridge-load.csv)
 
 12 个互动实验使用浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js。可以直接操作刚体、追踪轨迹、逐步测量，再比较不同初始条件与求解器的结果。
 
