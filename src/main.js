@@ -4,107 +4,109 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { PhysXBridge } from './physx-bridge.js';
 import { buildScene, PALETTE } from './scenes.js';
 import { TelemetryOscilloscope, exportSceneSnapshotJson } from './telemetry.js';
+import { MotionProbe, axisWidget } from './probe.js';
+import { icon } from './icons.js';
+import { catalog, groups, defaults, validValue } from './catalog.js';
+import { bindSweep } from './sweep-ui.js';
 import { I18N } from './i18n.js';
 
 // ---------------------------------------------------------------------------
 // DOM References
 // ---------------------------------------------------------------------------
-const canvas = document.getElementById('viewport');
-const loadingOverlay = document.getElementById('loadingOverlay');
-const loadingSpinner = document.getElementById('loadingSpinner');
-const loadingTitle = document.getElementById('loadingTitle');
-const loadingSub = document.getElementById('loadingSub');
-const loadingErrorBox = document.getElementById('loadingErrorBox');
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-icon]').forEach(el => icon(el, el.dataset.icon));
+document.addEventListener('input', ev => {
+  if (ev.target.type === 'range') paintSlider(ev.target);
+});
+document.querySelectorAll('input[type=range]').forEach(paintSlider);
+const canvas = $('viewport');
+const loadingOverlay = $('loadingOverlay');
 
-const statusDot = document.getElementById('statusDot');
-const engineBadge = document.getElementById('engineBadge');
-const mFps = document.getElementById('mFps');
-const mStep = document.getElementById('mStep');
-const mActors = document.getElementById('mActors');
-const mDofs = document.getElementById('mDofs');
+const statusDot = $('statusDot');
+const engineBadge = $('engineBadge');
+const mFps = $('mFps');
+const mStep = $('mStep');
+const mActors = $('mActors');
+const mDofs = $('mDofs');
 
-const hintControlsEl = document.getElementById('hintControls');
-const hintToolEl = document.getElementById('hintTool');
-const pickedBadge = document.getElementById('pickedBadge');
+const hintToolEl = $('hintTool');
 
-const langToggleBtn = document.getElementById('langToggleBtn');
-const exportJsonBtn = document.getElementById('exportJsonBtn');
-const openPythonModalBtn = document.getElementById('openPythonModalBtn');
-const dockToggleBtn = document.getElementById('dockToggleBtn');
-const controlDock = document.getElementById('controlDock');
+const langToggleBtn = $('langToggleBtn');
+const exportJsonBtn = $('exportJsonBtn');
+const openPythonModalBtn = $('openPythonModalBtn');
+const dockToggleBtn = $('dockToggleBtn');
+const controlDock = $('controlDock');
 
-const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
 const toolButtons = Array.from(document.querySelectorAll('.tool-btn'));
 
-const articulationControls = document.getElementById('articulationControls');
-const wreckingControls = document.getElementById('wreckingControls');
-const cradleControls = document.getElementById('cradleControls');
-const orbitalControls = document.getElementById('orbitalControls');
+const articulationControls = $('articulationControls');
+const wreckingControls = $('wreckingControls');
+const cradleControls = $('cradleControls');
+const orbitalControls = $('orbitalControls');
 
 const artModeButtons = Array.from(document.querySelectorAll('.art-mode-btn'));
 const artSliders = [
-  { el: document.getElementById('j1Slider'), valEl: document.getElementById('j1Val') },
-  { el: document.getElementById('j2Slider'), valEl: document.getElementById('j2Val') },
-  { el: document.getElementById('j3Slider'), valEl: document.getElementById('j3Val') },
-  { el: document.getElementById('j4Slider'), valEl: document.getElementById('j4Val') },
+  { el: $('j1Slider'), valEl: $('j1Val') },
+  { el: $('j2Slider'), valEl: $('j2Val') },
+  { el: $('j3Slider'), valEl: $('j3Val') },
+  { el: $('j4Slider'), valEl: $('j4Val') },
 ];
-const artStiffSlider = document.getElementById('artStiffSlider');
-const artStiffVal = document.getElementById('artStiffVal');
-const artDampSlider = document.getElementById('artDampSlider');
-const artDampVal = document.getElementById('artDampVal');
+const artStiffSlider = $('artStiffSlider');
+const artStiffVal = $('artStiffVal');
+const artDampSlider = $('artDampSlider');
+const artDampVal = $('artDampVal');
 
-const reSwingBtn = document.getElementById('reSwingBtn');
-const wreckMassSlider = document.getElementById('wreckMassSlider');
-const wreckMassVal = document.getElementById('wreckMassVal');
+const reSwingBtn = $('reSwingBtn');
+const wreckMassSlider = $('wreckMassSlider');
+const wreckMassVal = $('wreckMassVal');
 
 const cradleButtons = Array.from(document.querySelectorAll('.cradle-drop-btn'));
-const orbitalGMSlider = document.getElementById('orbitalGMSlider');
-const orbitalGMVal = document.getElementById('orbitalGMVal');
-const injectOrbitBtn = document.getElementById('injectOrbitBtn');
+const orbitalGMSlider = $('orbitalGMSlider');
+const orbitalGMVal = $('orbitalGMVal');
+const injectOrbitBtn = $('injectOrbitBtn');
 
-const shockwaveBtn = document.getElementById('shockwaveBtn');
-const spawnBatchBtn = document.getElementById('spawnBatchBtn');
-const pauseBtn = document.getElementById('pauseBtn');
-const stepOnceBtn = document.getElementById('stepOnceBtn');
-const resetSceneBtn = document.getElementById('resetSceneBtn');
+const shockwaveBtn = $('shockwaveBtn');
+const spawnBatchBtn = $('spawnBatchBtn');
+const pauseBtn = $('pauseBtn');
+const stepOnceBtn = $('stepOnceBtn');
+const resetSceneBtn = $('resetSceneBtn');
 
 const solverButtons = Array.from(document.querySelectorAll('.solver-btn'));
-const solverIterSlider = document.getElementById('solverIterSlider');
-const solverIterVal = document.getElementById('solverIterVal');
-const gravSlider = document.getElementById('gravSlider');
-const gravVal = document.getElementById('gravVal');
-const restSlider = document.getElementById('restSlider');
-const restVal = document.getElementById('restVal');
-const fricSlider = document.getElementById('fricSlider');
-const fricVal = document.getElementById('fricVal');
-const timeScaleSlider = document.getElementById('timeScaleSlider');
-const timeScaleVal = document.getElementById('timeScaleVal');
-const debugLinesChk = document.getElementById('debugLinesChk');
-const sleepColorChk = document.getElementById('sleepColorChk');
+const solverIterSlider = $('solverIterSlider');
+const solverIterVal = $('solverIterVal');
+const gravSlider = $('gravSlider');
+const gravVal = $('gravVal');
+const restSlider = $('restSlider');
+const restVal = $('restVal');
+const fricSlider = $('fricSlider');
+const fricVal = $('fricVal');
+const timeScaleSlider = $('timeScaleSlider');
+const debugLinesChk = $('debugLinesChk');
+const sleepColorChk = $('sleepColorChk');
 
-const telemetrySubtitle = document.getElementById('telemetrySubtitle');
-const scopeCanvas = document.getElementById('scopeCanvas');
-const scopeLegend = document.getElementById('scopeLegend');
-const telemetryHead = document.getElementById('telemetryHead');
-const telemetryBody = document.getElementById('telemetryBody');
+const scopeCanvas = $('scopeCanvas');
+const scopeLegend = $('scopeLegend');
+const telemetryHead = $('telemetryHead');
+const telemetryBody = $('telemetryBody');
 
-const pythonModal = document.getElementById('pythonModal');
-const closePythonModalBtn = document.getElementById('closePythonModalBtn');
-const copyPythonBtn = document.getElementById('copyPythonBtn');
-const pythonCodeBlock = document.getElementById('pythonCodeBlock');
+const pythonModal = $('pythonModal');
+const closePythonModalBtn = $('closePythonModalBtn');
+const copyPythonBtn = $('copyPythonBtn');
+const pythonCodeBlock = $('pythonCodeBlock');
 
 // ---------------------------------------------------------------------------
 // Three.js PBR Studio Scene + RoomEnvironment IBL
 // ---------------------------------------------------------------------------
 const threeScene = new THREE.Scene();
-threeScene.fog = new THREE.FogExp2(0x080c12, 0.011);
+threeScene.fog = new THREE.FogExp2(0x142335, 0.029);
 
+threeScene.background = new THREE.Color(0x142335);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 240);
 camera.position.set(10.5, 8.2, 13.0);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -148,13 +150,13 @@ threeScene.add(rimLight);
 
 const groundVisual = new THREE.Mesh(
   new THREE.BoxGeometry(72, 1.0, 72),
-  new THREE.MeshStandardMaterial({ color: 0x0e151f, roughness: 0.84, metalness: 0.16 })
+  new THREE.MeshStandardMaterial({ color: 0x101c2b, roughness: 0.84, metalness: 0.16 })
 );
 groundVisual.position.set(0, -0.5, 0);
 groundVisual.receiveShadow = true;
 threeScene.add(groundVisual);
 
-const gridHelper = new THREE.GridHelper(72, 72, 0x2e435a, 0x16202c);
+const gridHelper = new THREE.GridHelper(72, 72, 0x405976, 0x263951);
 gridHelper.position.y = 0.004;
 threeScene.add(gridHelper);
 
@@ -175,7 +177,7 @@ threeScene.add(grabLineMesh);
 
 const grabTargetOrb = new THREE.Mesh(
   new THREE.SphereGeometry(0.14, 16, 12),
-  new THREE.MeshBasicMaterial({ color: 0x97e316 })
+  new THREE.MeshBasicMaterial({ color: 0x42dbc0 })
 );
 grabTargetOrb.visible = false;
 threeScene.add(grabTargetOrb);
@@ -214,150 +216,240 @@ function updateBlastRings(dt) {
 // ---------------------------------------------------------------------------
 // Application State
 // ---------------------------------------------------------------------------
+const initial = new URLSearchParams(location.search);
+const firstId = Object.hasOwn(catalog, initial.get('scene')) ? initial.get('scene') : 'bridge';
 const state = {
-  lang: 'zh',
-  currentScene: 'stack',
-  tool: 'shoot', // 'shoot' | 'grab' | 'blast'
-  paused: false,
-  sleepColoring: false,
-  timeScale: 1.0,
-  artMode: 'sweep', // 'sweep' | 'wave' | 'manual'
-  artStiffness: 620,
-  artDamping: 62,
-  wreckMass: 55,
-  cradleDrop: 1,
-  orbitalGM: 52,
-  simTime: 0,
-  lastStepMs: 0,
-  frameCounter: 0,
-  fpsTimer: performance.now(),
-  fpsValue: 60,
-  pickedInfo: null, // { record, label }
+  lang: initial.get('lang') === 'en' ? 'en' : 'zh',
+  currentScene: firstId, tool: 'probe', paused: initial.get('paused') === '1',
+  sleepColoring: false, timeScale: 1, simTime: 0, steps: 0, lastStepMs: 0,
+  artMode: ['manual','wave'].includes(initial.get('mode')) ? initial.get('mode') : 'sweep',
+  cradleDrop: [2,3].includes(+initial.get('drop')) ? +initial.get('drop') : 1,
+  frameCounter: 0, fpsTimer: performance.now(), fpsValue: 0,
 };
 
 let sceneCtx = null;
 const bridge = new PhysXBridge(threeScene, simGroup);
 const telemetry = new TelemetryOscilloscope(scopeCanvas, scopeLegend, telemetryHead, telemetryBody);
-
-// Active Raycast Grab State
+const probe = new MotionProbe(threeScene, camera, controls);
+const drawAxes = axisWidget($('axes'), camera);
+const home = { position: new THREE.Vector3(), target: new THREE.Vector3() };
+const configs = Object.fromEntries(Object.keys(catalog).map(id =>
+  [id, defaults(id, id === firstId ? initial : undefined)]));
 const grabState = {
-  active: false,
-  actor: null,
-  record: null,
-  dragPlane: new THREE.Plane(),
-  targetWorld: new THREE.Vector3(),
+  active: false, actor: null, record: null,
+  dragPlane: new THREE.Plane(), targetWorld: new THREE.Vector3(),
 };
+const translated = pair => pair[state.lang === 'zh' ? 0 : 1];
+const tr = key => I18N[state.lang][key];
+function describe(el, label) {
+  el.title = label;
+  el.setAttribute('aria-label', label);
+}
+let toastTimer;
+function toast(message) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2100);
+}
+function paintSlider(input) {
+  input.style.setProperty('--fill', (input.value - input.min) * 100 / (input.max - input.min) + '%');
+}
+function selectButtons(list, key, value) {
+  for (const el of list) {
+    const active = el.dataset[key] === String(value);
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', String(active));
+  }
+}
+const presetButtons = [];
+for (const group of groups) {
+  const heading = document.createElement('h3');
+  $('presetGrid').append(heading);
+  for (const id of group.ids) {
+    const el = document.createElement('button');
+    el.dataset.scene = id;
+    el.className = 'preset-btn';
+    el.innerHTML = `<img src="./src/previews/${id}.webp" alt=""><span></span>`;
+    $('presetGrid').append(el);
+    presetButtons.push(el);
+  }
+}
+$('count').textContent = presetButtons.length;
 
-// ---------------------------------------------------------------------------
-// i18n Rendering
-// ---------------------------------------------------------------------------
+function renderParams() {
+  const id = state.currentScene;
+  const config = configs[id];
+  const meta = catalog[id];
+  $('sceneTitle').textContent = translated(meta.title);
+  $('sceneSub').textContent = translated(meta.sub);
+  $('guide').textContent = translated(meta.guide);
+  $('sweepOpen').hidden = !meta.build;
+  $('params').replaceChildren();
+  for (const param of meta.params || []) {
+    const row = document.createElement('div');
+    row.className = 'slider-item';
+    row.innerHTML = '<span class="slider-head"><label class="name"></label><output class="val"></output></span><input type="range">';
+    const input = row.querySelector('input');
+    const { key, min, max, step } = param;
+    row.querySelector('.name').textContent = translated(param.label);
+    input.dataset.param = key;
+    input.id = 'scene-param-' + key;
+    row.querySelector('label').htmlFor = input.id;
+    Object.assign(input, { min, max, step, value: config[key] });
+    describe(input, translated(param.label) + ' · ' + tr('apply'));
+    input.oninput = () => {
+      row.querySelector('output').textContent = [input.value, param.unit].filter(Boolean).join(' ');
+      paintSlider(input);
+    };
+    input.onchange = () => {
+      config[key] = Number(input.value);
+      loadPreset(id);
+    };
+    input.oninput();
+    $('params').append(row);
+  }
+}
+
+function renderReadings() {
+  const data = sceneCtx?.readout?.() || [];
+  const box = $('readings');
+  if (data.length !== box.children.length) {
+    box.innerHTML = data.map(() => '<div><span></span><b></b></div>').join('');
+  }
+  data.forEach(({ label, value }, i) => {
+    const tile = box.children[i];
+    if (tile.firstChild.textContent !== translated(label)) tile.firstChild.textContent = translated(label);
+    if (tile.lastChild.textContent !== value) tile.lastChild.textContent = value;
+  });
+}
+
+function updatePlayback() {
+  describe(pauseBtn, tr(state.paused ? 'btnResume' : 'btnPause'));
+  icon(pauseBtn, state.paused ? 'play' : 'pause');
+  statusDot.classList.toggle('paused', state.paused);
+  describe(statusDot, tr(state.paused ? 'paused' : 'running'));
+  document.body.classList.toggle('paused', state.paused);
+}
+
 function applyLanguage() {
-  const t = I18N[state.lang];
-  document.title = t.pageTitle;
+  document.title = 'PhysX Lab · ' + translated(catalog[state.currentScene].title);
   document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
-  langToggleBtn.textContent = state.lang === 'zh' ? 'EN' : '中文';
-
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.dataset.i18n;
-    if (t[key] !== undefined) el.textContent = t[key];
-  });
-
-  presetButtons.forEach((btn) => {
-    const id = btn.dataset.scene;
-    const meta = t.scenes[id];
-    if (!meta) return;
-    btn.querySelector('.preset-name').textContent = meta.title;
-    btn.querySelector('.preset-sub').textContent = meta.sub;
-  });
-
-  pauseBtn.textContent = state.paused ? t.btnResume : t.btnPause;
-  telemetrySubtitle.textContent = state.currentScene === 'articulation' ? t.telemetryArt : t.telemetryRigid;
+  langToggleBtn.querySelector('span').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-tip]').forEach(el => describe(el, tr(el.dataset.tip)));
+  document.querySelectorAll('#presetGrid h3').forEach((el, i) => { el.textContent = translated(groups[i].name); });
+  for (const btn of presetButtons) {
+    const meta = catalog[btn.dataset.scene];
+    btn.querySelector('span').textContent = translated(meta.title);
+    btn.title = translated(meta.sub);
+  }
+  $('shortcuts').innerHTML = [['P','play'],['.','btnStep'],['R','btnReset'],['Space','space'],['1 – 4','probe'],['C','home'],['F','focus']]
+    .map(([key, label]) => `<div><kbd>${key}</kbd>${label === 'probe' ? ['probe','toolGrab','toolShoot','toolBlast'].map(tr).join(' / ') : tr(label)}</div>`).join('');
+  updatePlayback();
   updateToolHint();
+  renderParams();
+  renderReadings();
 }
 
 function updateToolHint() {
-  const t = I18N[state.lang];
-  hintControlsEl.textContent = t.hintControls;
-  if (state.tool === 'shoot') hintToolEl.textContent = t.hintToolShoot;
-  else if (state.tool === 'grab') hintToolEl.textContent = t.hintToolGrab;
-  else hintToolEl.textContent = t.hintToolBlast;
+  hintToolEl.textContent = tr(document.querySelector(`[data-tool="${state.tool}"]`).dataset.tip);
 }
-
 function updateEngineBadge() {
-  engineBadge.textContent = `NVIDIA PhysX ${bridge.versionString} · WASM · ${bridge.solverType} Solver`;
+  engineBadge.textContent = 'WASM · ' + bridge.solverType;
+  engineBadge.title = 'NVIDIA PhysX ' + bridge.versionString;
 }
 
-// ---------------------------------------------------------------------------
-// Boot PhysX 5.12.0
-// ---------------------------------------------------------------------------
-try {
-  await bridge.init();
-  updateEngineBadge();
-} catch (err) {
-  const t = I18N[state.lang];
-  loadingSpinner.classList.add('hidden');
-  loadingTitle.textContent = t.loadingFailed;
-  loadingSub.textContent = t.loadingFailedSub;
-  loadingErrorBox.classList.remove('hidden');
-  loadingErrorBox.textContent = `Error: ${err?.message || err}\n\nTip: Run "python3 -m http.server 8000" in the repo directory and open http://localhost:8000/.`;
-  throw err;
-}
-
-// ---------------------------------------------------------------------------
-// Scene Loading & Gravity Sync
-// ---------------------------------------------------------------------------
 function setGravityUI(g) {
-  gravSlider.value = String(g);
-  gravVal.textContent = `${Number(g).toFixed(2)} m/s²`;
+  gravSlider.value = g;
+  gravVal.textContent = Number(g).toFixed(2) + ' m/s²';
   bridge.setGravityY(Number(g));
+  selectButtons(document.querySelectorAll('[data-grav]'), 'grav', g);
+  paintSlider(gravSlider);
 }
 
-function loadPreset(sceneId) {
+function redrawScope() {
+  const signal = $('channel').querySelector('[value="signal"]');
+  signal.hidden = !sceneCtx.signal;
+  signal.textContent = sceneCtx.signal ? translated(sceneCtx.signal.label) : '';
+  $('channel').value = telemetry.channel;
+  $('channel').querySelector('[value="joints"]').hidden = state.currentScene !== 'articulation';
+  $('energyNote').hidden = telemetry.channel !== 'energy';
+  $('reference').hidden = !telemetry.referenceLabel;
+  $('reference').firstElementChild.textContent = telemetry.referenceLabel;
+  telemetry.renderScope(state.lang);
+}
+
+function recenter() {
+  probe.follow.checked = false;
+  // Flush any pending orbit damping before reapplying the saved view.
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+  camera.position.copy(home.position);
+  controls.target.copy(home.target);
+  controls.update();
+}
+
+function loadPreset(sceneId, solver = bridge.solverType) {
+  const changed = state.currentScene !== sceneId;
   releaseGrab();
-  state.currentScene = sceneId;
-  state.simTime = 0;
-  state.pickedInfo = null;
-  pickedBadge.classList.add('hidden');
-
-  presetButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.scene === sceneId));
-  articulationControls.classList.toggle('hidden', sceneId !== 'articulation');
-  wreckingControls.classList.toggle('hidden', sceneId !== 'wrecking');
-  cradleControls.classList.toggle('hidden', sceneId !== 'cradle');
-  orbitalControls.classList.toggle('hidden', sceneId !== 'orbital');
-
-  // Switch gravity automatically for Orbital vs standard scenes
-  if (sceneId === 'orbital') {
-    setGravityUI(0);
-  } else if (bridge.gravityY === 0) {
-    setGravityUI(-9.81);
+  pointerDownPos = null;
+  probe.clear();
+  updateBlastRings(1);
+  sceneCtx?.dispose?.();
+  const isFirstRun = !sceneCtx;
+  sceneCtx = null;
+  if (solver !== bridge.solverType) bridge.rebuildWithSolver(solver);
+  selectButtons(solverButtons, 'solver', solver);
+  updateEngineBadge();
+  if (changed && (sceneId === 'orbital' || state.currentScene === 'orbital')) {
+    setGravityUI(sceneId === 'orbital' ? 0 : -9.81);
   }
-
-  sceneCtx = buildScene(sceneId, bridge, camera, controls, {
-    stiffness: state.artStiffness,
-    damping: state.artDamping,
-    wreckMass: state.wreckMass,
-    cradleDrop: state.cradleDrop,
-    orbitalGM: state.orbitalGM,
-  });
-
-  if (sceneId === 'articulation') {
-    const initDegs = [0, -26, 54, 20];
-    artSliders.forEach((s, idx) => {
-      s.el.value = String(initDegs[idx]);
-      s.valEl.textContent = `${initDegs[idx]}°`;
+  state.currentScene = sceneId;
+  shotId = 0;
+  tableOffset = 0;
+  state.simTime = state.steps = state.lastStepMs = accumulator = 0;
+  selectButtons(presetButtons, 'scene', sceneId);
+  for (const [id, section] of Object.entries({
+    articulation: articulationControls, wrecking: wreckingControls, cradle: cradleControls, orbital: orbitalControls,
+  })) section.classList.toggle('hidden', id !== sceneId);
+  const spec = catalog[sceneId];
+  const config = configs[sceneId];
+  if (changed) {
+    $('toast').hidden = true;
+    renderParams();
+    controlDock.scrollTop = 0;
+  }
+  document.title = 'PhysX Lab · ' + translated(spec.title);
+  controls.enableDamping = false;
+  controls.update();
+  controls.maxDistance = 100;
+  if (spec.build) {
+    bridge.clearScene();
+    sceneCtx = spec.build(bridge, camera, controls, config);
+  } else {
+    sceneCtx = buildScene(sceneId, bridge, camera, controls, {
+      ...config, stiffness: state.artStiffness, damping: state.artDamping,
+      wreckMass: state.wreckMass, cradleDrop: state.cradleDrop, orbitalGM: state.orbitalGM,
     });
   }
-
-  telemetry.reset(sceneId === 'articulation' ? 'articulation' : 'rigid');
-  const t = I18N[state.lang];
-  telemetrySubtitle.textContent = sceneId === 'articulation' ? t.telemetryArt : t.telemetryRigid;
-
+  if (sceneCtx.art) applyArticulationTargets(0);
+  controls.enableDamping = true;
+  home.position.copy(camera.position);
+  home.target.copy(controls.target);
+  telemetry.reset(sceneId === 'articulation' ? 'articulation' : 'rigid', sceneId);
   bridge.syncMeshes(state.sleepColoring);
-  sceneCtx.onAfterSync?.();
-  telemetry.pushSample(bridge, sceneCtx, 0);
-  telemetry.renderScope(state.lang);
-  telemetry.renderTable(bridge, sceneCtx, t);
-  updateMetricChips();
+  sceneCtx.onAfterSync?.(0);
+  telemetry.pushSample(bridge, sceneCtx, 0, 0);
+  if (isFirstRun || changed) {
+    if (sceneId === 'pachinko') telemetry.setChannel('motion');
+    else if (sceneCtx.signal) telemetry.setChannel('signal');
+  }
+  redrawScope();
+  refreshMeasurements();
+  lastTime = performance.now();
+  invalidate();
 }
 
 // ---------------------------------------------------------------------------
@@ -365,6 +457,7 @@ function loadPreset(sceneId) {
 // ---------------------------------------------------------------------------
 const raycaster = new THREE.Raycaster();
 const MAX_PROJECTILES = 28;
+let shotId = 0;
 
 function getRayFromEvent(ev) {
   const rect = canvas.getBoundingClientRect();
@@ -380,6 +473,8 @@ function fireProjectileAtNdc(ndcX, ndcY) {
 
   while (bridge.projectiles.length >= MAX_PROJECTILES) {
     const oldest = bridge.projectiles.shift();
+    if (grabState.actor === oldest.actor) releaseGrab();
+    if (probe.record?.actor === oldest.actor) probe.clear();
     const idx = bridge.dynamicEntries.indexOf(oldest);
     if (idx !== -1) bridge.dynamicEntries.splice(idx, 1);
     bridge.removeDynamicEntry(oldest);
@@ -395,20 +490,21 @@ function fireProjectileAtNdc(ndcX, ndcY) {
     dims: [0.42],
     pos: spawnPos,
     color: 0xe2e8f0,
-    mass: 18.0,
+    mass: Number($('shotMass').value),
     material: bridge.heavyMaterial,
     metalness: 0.9,
     roughness: 0.14,
-    label: `Shot_${bridge.projectiles.length + 1}`,
+    label: `Shot_${++shotId}`,
     isProjectile: true,
   });
 
-  const speed = 29.0;
+  const speed = Number($('shotSpeed').value);
   ball.actor.setLinearVelocity(
-    bridge.scratchVec(direction.x * speed, direction.y * speed + 1.0, direction.z * speed),
+    bridge.scratchVec(direction.x * speed, direction.y * speed, direction.z * speed),
     true
   );
   bridge.projectiles.push(ball);
+  state.dirty = true;
 }
 
 function releaseGrab() {
@@ -464,17 +560,20 @@ function applyGrabSpringForce() {
 
 function setTool(toolId) {
   releaseGrab();
+  pointerDownPos = null;
   state.tool = toolId;
-  toolButtons.forEach((b) => b.classList.toggle('active', b.dataset.tool === toolId));
-  canvas.classList.remove('tool-shoot', 'tool-grab', 'tool-blast');
+  selectButtons(toolButtons, 'tool', toolId);
+  canvas.classList.remove('tool-probe', 'tool-shoot', 'tool-grab', 'tool-blast');
   canvas.classList.add(`tool-${toolId}`);
   updateToolHint();
 }
 
 let pointerDownPos = null;
 canvas.addEventListener('pointerdown', (ev) => {
+  if (!ev.isPrimary) { pointerDownPos = null; releaseGrab(); return; }
   if (ev.button !== 0) return;
-  pointerDownPos = { x: ev.clientX, y: ev.clientY };
+  canvas.focus({ preventScroll: true });
+  pointerDownPos = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
 
   if (state.tool === 'grab') {
     const ray = getRayFromEvent(ev);
@@ -483,7 +582,7 @@ canvas.addEventListener('pointerdown', (ev) => {
       grabState.active = true;
       grabState.actor = hit.record.actor;
       grabState.record = hit.record;
-      state.pickedInfo = hit.record;
+      probe.select(hit.record);
 
       const camDir = new THREE.Vector3();
       camera.getWorldDirection(camDir);
@@ -494,7 +593,6 @@ canvas.addEventListener('pointerdown', (ev) => {
       grabLineMesh.visible = true;
       grabTargetOrb.visible = true;
       canvas.classList.add('grabbing');
-      updatePickedBadge();
     }
   }
 });
@@ -510,18 +608,22 @@ canvas.addEventListener('pointermove', (ev) => {
 });
 
 window.addEventListener('pointerup', (ev) => {
-  if (ev.button !== 0) return;
+  if (ev.button !== 0 || pointerDownPos?.id !== ev.pointerId) return;
   if (grabState.active) {
     releaseGrab();
     pointerDownPos = null;
     return;
   }
-  if (!pointerDownPos) return;
   const dist = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
   pointerDownPos = null;
   if (dist >= 5) return;
 
-  if (state.tool === 'shoot') {
+  if (state.tool === 'probe') {
+    const ray = getRayFromEvent(ev);
+    const record = bridge.raycast(ray.origin, ray.direction, 120)?.record;
+    probe.select(record);
+    if (!record) toast(tr('noHit'));
+  } else if (state.tool === 'shoot') {
     const rect = canvas.getBoundingClientRect();
     const ndcX = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
     const ndcY = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -530,39 +632,25 @@ window.addEventListener('pointerup', (ev) => {
     const ray = getRayFromEvent(ev);
     const hit = bridge.raycast(ray.origin, ray.direction, 120);
     if (hit) {
-      bridge.applyPointBlast(hit.position, 9.5, 36.0);
+      bridge.applyPointBlast(hit.position, Number($('blastRadius').value), Number($('blastStrength').value));
       spawnBlastRing(hit.position);
-      if (hit.record) {
-        state.pickedInfo = hit.record;
-        updatePickedBadge();
-      }
+      if (hit.record) probe.select(hit.record);
     }
   }
 });
 
-function updatePickedBadge() {
-  if (!state.pickedInfo || !state.pickedInfo.actor) {
-    pickedBadge.classList.add('hidden');
-    return;
-  }
-  // Ensure actor still belongs to active scene
-  if (!bridge.actorByPtr.has(state.pickedInfo.actor.ptr)) {
-    state.pickedInfo = null;
-    pickedBadge.classList.add('hidden');
-    return;
-  }
-  const actor = state.pickedInfo.actor;
-  const p = actor.getGlobalPose().get_p();
-  const lv = actor.getLinearVelocity();
-  const spd = Math.hypot(lv.get_x(), lv.get_y(), lv.get_z());
-  const t = I18N[state.lang];
-  pickedBadge.classList.remove('hidden');
-  pickedBadge.textContent = `${t.telemetryPicked}: ${state.pickedInfo.label} | m=${actor.getMass().toFixed(1)}kg | pos=(${p.get_x().toFixed(1)}, ${p.get_y().toFixed(1)}, ${p.get_z().toFixed(1)}) | |v|=${spd.toFixed(2)}m/s`;
+function cancelDrag() {
+  pointerDownPos = null;
+  releaseGrab();
 }
+window.addEventListener('pointercancel', cancelDrag);
+window.addEventListener('blur', cancelDrag);
+document.addEventListener('visibilitychange', () => {
+  cancelDrag();
+  lastTime = performance.now();
+  accumulator = 0;
+});
 
-// ---------------------------------------------------------------------------
-// Simulation Loop
-// ---------------------------------------------------------------------------
 function applyArticulationTargets(timeSec) {
   if (!sceneCtx || sceneCtx.id !== 'articulation') return;
 
@@ -575,6 +663,7 @@ function applyArticulationTargets(timeSec) {
     ];
     degs.forEach((d, i) => {
       artSliders[i].el.value = String(Math.round(d));
+      paintSlider(artSliders[i].el);
       artSliders[i].valEl.textContent = `${Math.round(d)}°`;
     });
   } else if (state.artMode === 'wave') {
@@ -586,6 +675,7 @@ function applyArticulationTargets(timeSec) {
     ];
     degs.forEach((d, i) => {
       artSliders[i].el.value = String(Math.round(d));
+      paintSlider(artSliders[i].el);
       artSliders[i].valEl.textContent = `${Math.round(d)}°`;
     });
   }
@@ -610,14 +700,28 @@ function stepPhysics(dt) {
   bridge.pxScene.simulate(dt);
   bridge.pxScene.fetchResults(true);
   state.lastStepMs = performance.now() - t0;
-  state.simTime += dt;
+  state.simTime = ++state.steps * FIXED_DT;
 
   bridge.syncMeshes(state.sleepColoring);
-  sceneCtx?.onAfterSync?.();
+  sceneCtx?.onAfterSync?.(state.simTime);
+  probe.sample();
+  telemetry.pushSample(bridge, sceneCtx, state.lastStepMs, state.simTime);
   bridge.updateDebugLines();
 }
 
-function updateMetricChips() {
+function refreshMeasurements() {
+  $('clock').textContent = state.simTime.toFixed(2) + ' s';
+  renderReadings();
+  probe.render();
+  telemetry.renderScope(state.lang);
+  if ($('states').open) {
+    const total = bridge.dynamicEntries.length;
+    $('pages').hidden = !!sceneCtx.art || total <= pageSize;
+    $('prev').disabled = tableOffset === 0;
+    $('next').disabled = tableOffset + pageSize >= total;
+    $('range').textContent = `${tableOffset + 1}–${Math.min(tableOffset + pageSize, total)} / ${total}`;
+    telemetry.renderTable(bridge, sceneCtx, I18N[state.lang], tableOffset, pageSize);
+  }
   let sleeping = 0;
   for (const e of bridge.dynamicEntries) {
     if (e.actor.isSleeping()) sleeping++;
@@ -626,21 +730,37 @@ function updateMetricChips() {
   const active = total - sleeping;
   const dofs = sceneCtx?.art ? sceneCtx.art.getDofs() : 0;
 
-  mStep.textContent = `${state.lastStepMs.toFixed(2)} ms`;
+  mStep.textContent = !state.steps ? '–' : state.lastStepMs === 0 ? '<0.1 ms' : `${state.lastStepMs.toFixed(2)} ms`;
   mActors.textContent = `${active} / ${total}`;
+  $('dofChip').hidden = !dofs;
   mDofs.textContent = `${dofs}`;
 }
 
-const FIXED_DT = 1.0 / 60.0;
+const FIXED_DT = 1 / 60;
 let lastTime = performance.now();
 let accumulator = 0;
 let uiTimer = 0;
+// A stationary, paused apparatus should not keep redrawing its shadow map.
+let needsRender = true;
+function invalidate() { needsRender = true; }
+controls.addEventListener('change', invalidate);
+for (const event of ['click', 'input', 'pointerdown', 'pointerup', 'keydown']) {
+  document.addEventListener(event, invalidate, true);
+}
+canvas.addEventListener('webglcontextrestored', invalidate);
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const frameDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+  const frameDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
 
+  if (state.paused && !needsRender && !blastRings.length && !state.dirty && !controls.update()) {
+    if (mFps.textContent !== '–') mFps.textContent = '–';
+    state.frameCounter = 0;
+    state.fpsTimer = now;
+    return;
+  }
+  needsRender = false;
   state.frameCounter++;
   if (now - state.fpsTimer >= 500) {
     state.fpsValue = Math.round((state.frameCounter * 1000) / (now - state.fpsTimer));
@@ -650,9 +770,9 @@ function animate(now) {
   }
 
   if (!state.paused) {
-    accumulator += frameDt * state.timeScale;
+    accumulator = Math.min(6 * FIXED_DT, accumulator + frameDt * state.timeScale);
     let substeps = 0;
-    while (accumulator >= FIXED_DT && substeps < 3) {
+    while (accumulator >= FIXED_DT && substeps < 6) {
       stepPhysics(FIXED_DT);
       accumulator -= FIXED_DT;
       substeps++;
@@ -664,27 +784,54 @@ function animate(now) {
   uiTimer += frameDt;
   if (uiTimer >= 0.06) {
     uiTimer = 0;
-    updateMetricChips();
-    if (!state.paused) telemetry.pushSample(bridge, sceneCtx, state.lastStepMs);
-    telemetry.renderScope(state.lang);
-    telemetry.renderTable(bridge, sceneCtx, I18N[state.lang]);
-    if (state.pickedInfo) updatePickedBadge();
+    if (!state.paused || state.dirty) {
+      refreshMeasurements();
+      state.dirty = false;
+    }
   }
-
   controls.update();
+  drawAxes();
+
   renderer.render(threeScene, camera);
 }
 
 // ---------------------------------------------------------------------------
 // UI Event Bindings
 // ---------------------------------------------------------------------------
-presetButtons.forEach((btn) => btn.addEventListener('click', () => loadPreset(btn.dataset.scene)));
+let tableOffset = 0;
+const pageSize = 8;
+$('states').ontoggle = refreshMeasurements;
+$('prev').onclick = () => { tableOffset -= pageSize; refreshMeasurements(); };
+$('next').onclick = () => { tableOffset += pageSize; refreshMeasurements(); };
+telemetryBody.onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const entry = bridge.dynamicEntries[tableOffset + button.closest('tr').sectionRowIndex];
+  if (modal.open) modal.close();
+  probe.select(bridge.actorByPtr.get(entry.ptr));
+  if (matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
+};
+
+const tools = { shotMass: 'kg', shotSpeed: 'm/s', blastRadius: 'm', blastStrength: 'm/s' };
+for (const [id, unit] of Object.entries(tools)) {
+  const input = $(id);
+  input.oninput = () => { input.nextElementSibling.textContent = input.value + ' ' + unit; };
+}
+function toggleSettings(open) {
+  $('toolSettings').hidden = !open;
+  $('tuneTools').classList.toggle('active', open);
+  $('tuneTools').setAttribute('aria-expanded', String(open));
+}
+$('tuneTools').onclick = () => toggleSettings($('toolSettings').hidden);
+document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('#toolSettings, #tuneTools')) toggleSettings(false);
+});
 toolButtons.forEach((btn) => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
 
 artModeButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     state.artMode = btn.dataset.mode;
-    artModeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === state.artMode));
+    selectButtons(artModeButtons, 'mode', state.artMode);
   });
 });
 
@@ -692,10 +839,13 @@ artSliders.forEach((s) => {
   s.el.addEventListener('input', () => {
     if (state.artMode !== 'manual') {
       state.artMode = 'manual';
-      artModeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === 'manual'));
+      selectButtons(artModeButtons, 'mode', state.artMode);
     }
     s.valEl.textContent = `${s.el.value}°`;
-    if (state.paused) applyArticulationTargets(state.simTime);
+    if (state.paused) {
+      applyArticulationTargets(state.simTime);
+      state.dirty = true;
+    }
   });
 });
 
@@ -721,7 +871,7 @@ wreckMassSlider.addEventListener('input', () => {
 cradleButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     state.cradleDrop = Number(btn.dataset.drop);
-    cradleButtons.forEach((b) => b.classList.toggle('active', Number(b.dataset.drop) === state.cradleDrop));
+    selectButtons(cradleButtons, 'drop', state.cradleDrop);
     loadPreset('cradle');
   });
 });
@@ -731,7 +881,11 @@ orbitalGMSlider.addEventListener('input', () => {
   orbitalGMVal.textContent = String(state.orbitalGM);
   sceneCtx?.setOrbitalGM?.(state.orbitalGM);
 });
-injectOrbitBtn.addEventListener('click', () => sceneCtx?.injectAsteroids?.());
+injectOrbitBtn.addEventListener('click', () => {
+  if (bridge.dynamicEntries.length >= 250) return toast(tr('limit'));
+  sceneCtx?.injectAsteroids?.();
+  state.dirty = true;
+});
 
 shockwaveBtn.addEventListener('click', () => {
   const c = state.currentScene === 'orbital' ? new THREE.Vector3(0, 5.2, 0) : new THREE.Vector3(0, 0.5, 0);
@@ -740,6 +894,8 @@ shockwaveBtn.addEventListener('click', () => {
 });
 
 spawnBatchBtn.addEventListener('click', () => {
+  state.dirty = true;
+  if (bridge.dynamicEntries.length >= 250) return toast(tr('limit'));
   const types = ['box', 'sphere', 'capsule'];
   for (let i = 0; i < 6; i++) {
     const type = types[i % 3];
@@ -754,39 +910,6 @@ spawnBatchBtn.addEventListener('click', () => {
       label: `Spawn_${bridge.dynamicEntries.length + 1}`,
     });
   }
-});
-
-pauseBtn.addEventListener('click', () => {
-  state.paused = !state.paused;
-  const t = I18N[state.lang];
-  pauseBtn.textContent = state.paused ? t.btnResume : t.btnPause;
-  statusDot.classList.toggle('paused', state.paused);
-});
-
-stepOnceBtn.addEventListener('click', () => {
-  if (!state.paused) {
-    state.paused = true;
-    pauseBtn.textContent = I18N[state.lang].btnResume;
-    statusDot.classList.add('paused');
-  }
-  stepPhysics(FIXED_DT);
-  telemetry.pushSample(bridge, sceneCtx, state.lastStepMs);
-  telemetry.renderScope(state.lang);
-  telemetry.renderTable(bridge, sceneCtx, I18N[state.lang]);
-  updateMetricChips();
-});
-
-resetSceneBtn.addEventListener('click', () => loadPreset(state.currentScene));
-
-solverButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const next = btn.dataset.solver;
-    if (next === bridge.solverType) return;
-    solverButtons.forEach((b) => b.classList.toggle('active', b.dataset.solver === next));
-    bridge.rebuildWithSolver(next);
-    updateEngineBadge();
-    loadPreset(state.currentScene);
-  });
 });
 
 solverIterSlider.addEventListener('input', () => {
@@ -814,7 +937,6 @@ fricSlider.addEventListener('input', () => {
 
 timeScaleSlider.addEventListener('input', () => {
   state.timeScale = Number(timeScaleSlider.value);
-  timeScaleVal.textContent = `${state.timeScale.toFixed(2)}x`;
 });
 
 debugLinesChk.addEventListener('change', () => {
@@ -827,54 +949,237 @@ sleepColorChk.addEventListener('change', () => {
   bridge.syncMeshes(state.sleepColoring);
 });
 
-langToggleBtn.addEventListener('click', () => {
-  state.lang = state.lang === 'zh' ? 'en' : 'zh';
-  applyLanguage();
-  telemetry.renderScope(state.lang);
-  telemetry.renderTable(bridge, sceneCtx, I18N[state.lang]);
-  if (state.pickedInfo) updatePickedBadge();
-});
+pauseBtn.onclick = () => {
+  state.paused = !state.paused;
+  if (state.paused) refreshMeasurements();
+  updatePlayback();
+  lastTime = performance.now();
+};
+stepOnceBtn.onclick = () => {
+  state.paused = true;
+  updatePlayback();
+  stepPhysics(FIXED_DT);
+  refreshMeasurements();
+};
+resetSceneBtn.onclick = () => loadPreset(state.currentScene);
+for (const btn of solverButtons) {
+  btn.onclick = () => {
+    if (btn.dataset.solver !== bridge.solverType) loadPreset(state.currentScene, btn.dataset.solver);
+  };
+}
 
-exportJsonBtn.addEventListener('click', () => {
-  exportSceneSnapshotJson(bridge, sceneCtx, state.currentScene, state.simTime);
-});
+function showLibrary(open) {
+  document.body.classList.toggle('menu-open', open);
+  $('menu').setAttribute('aria-expanded', String(open));
+  if (open) $('library').querySelector('.active')?.focus();
+}
+for (const btn of presetButtons) {
+  btn.onclick = () => {
+    showLibrary(false);
+    loadPreset(btn.dataset.scene);
+    if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
+  };
+}
+$('menu').onclick = () => showLibrary(true);
+$('sceneMenu').onclick = () => {
+  if (window.matchMedia('(max-width: 1080px)').matches) showLibrary(true);
+  else $('library').querySelector('.active')?.focus();
+};
+$('closeMenu').onclick = $('shade').onclick = () => showLibrary(false);
 
-dockToggleBtn.addEventListener('click', () => controlDock.classList.toggle('collapsed'));
+$('channel').onchange = ev => {
+  telemetry.setChannel(ev.target.value);
+  redrawScope();
+};
+$('pin').onclick = () => {
+  const id = state.currentScene;
+  const label = [bridge.solverType, state.simTime.toFixed(2)+' s',
+    ...(catalog[id].params || []).map(p => configs[id][p.key] + (p.unit || ''))].join(' · ');
+  telemetry.pinReference(label);
+  redrawScope();
+  toast(tr('pinned'));
+};
+$('unpin').onclick = () => { telemetry.clearReference(); redrawScope(); };
+$('csv').onclick = () => telemetry.downloadCsv(state.currentScene, bridge.solverType);
+exportJsonBtn.onclick = () => exportSceneSnapshotJson(bridge, sceneCtx, state.currentScene, state.simTime, Object.fromEntries(setupQuery()));
 
-openPythonModalBtn.addEventListener('click', () => pythonModal.classList.add('open'));
-closePythonModalBtn.addEventListener('click', () => pythonModal.classList.remove('open'));
-pythonModal.addEventListener('click', (ev) => {
-  if (ev.target === pythonModal) pythonModal.classList.remove('open');
+const modal = $('scopeModal');
+$('expandScope').onclick = () => {
+  if (modal.open) return modal.close();
+  modal.append($('scope'));
+  modal.showModal();
+  icon($('expandScope'), 'contract');
+  describe($('expandScope'), tr('modalClose'));
+  redrawScope();
+};
+modal.onclose = () => {
+  $('scopeHome').append($('scope'));
+  icon($('expandScope'), 'expand');
+  describe($('expandScope'), tr('expandScope'));
+  redrawScope();
+};
+new ResizeObserver(() => telemetry.renderScope(state.lang)).observe(scopeCanvas);
+$('help').onclick = () => $('helpModal').showModal();
+openPythonModalBtn.onclick = () => pythonModal.showModal();
+closePythonModalBtn.onclick = () => pythonModal.close();
+document.querySelectorAll('dialog').forEach(d => {
+  d.onclick = ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); };
 });
-copyPythonBtn.addEventListener('click', async () => {
-  const t = I18N[state.lang];
+copyPythonBtn.onclick = async () => {
   try {
     await navigator.clipboard.writeText(pythonCodeBlock.textContent);
-    copyPythonBtn.textContent = t.modalCopied;
-    setTimeout(() => { copyPythonBtn.textContent = t.modalCopy; }, 1600);
+    copyPythonBtn.textContent = tr('modalCopied');
+    setTimeout(() => { copyPythonBtn.textContent = tr('modalCopy'); }, 1600);
   } catch {
-    copyPythonBtn.textContent = 'Select & Copy';
+    window.getSelection().selectAllChildren(pythonCodeBlock);
   }
-});
+};
 
-window.addEventListener('keydown', (ev) => {
-  if (ev.code === 'Space' && !pythonModal.classList.contains('open')) {
+const sceneSliders = {
+  articulation: [artStiffSlider, artDampSlider, ...artSliders.map(s => s.el)],
+  orbital: [orbitalGMSlider], wrecking: [wreckMassSlider],
+};
+const physicsSliders = [solverIterSlider, gravSlider, restSlider, fricSlider, ...Object.keys(tools).map($)];
+function restoreInput(input, raw) {
+  const value = validValue(raw, {
+    min: input.min, max: input.max, step: input.step, value: input.defaultValue,
+  });
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+$('defaults').onclick = () => {
+  const id = state.currentScene;
+  configs[id] = defaults(id);
+  for (const input of sceneSliders[id] || []) restoreInput(input);
+  if (id === 'articulation') state.artMode = 'sweep';
+  if (id === 'cradle') state.cradleDrop = 1;
+  selectButtons(artModeButtons, 'mode', state.artMode);
+  selectButtons(cradleButtons, 'drop', state.cradleDrop);
+  renderParams();
+  loadPreset(id);
+};
+function setupQuery() {
+  const scene = state.currentScene;
+  const q = new URLSearchParams({ scene, lang: state.lang, solver: bridge.solverType, ...configs[scene] });
+  for (const input of [...physicsSliders, ...(sceneSliders[scene] || [])]) {
+    q.set(input.id, input.value);
+  }
+  if (scene === 'articulation') q.set('mode', state.artMode);
+  if (scene === 'cradle') q.set('drop', state.cradleDrop);
+  q.set('rate', state.timeScale);
+  return q;
+}
+$('share').onclick = () => {
+  const q = setupQuery();
+  const url = new URL(location.href);
+  url.hash = '';
+  url.search = q;
+  const local = location.protocol === 'file:';
+  $('link').value = local ? url.search : url.href;
+  $('shareInfo').textContent = tr(local ? 'localShare' : 'shareInfo');
+  $('copyLink').textContent = tr(local ? 'copySettings' : 'copy');
+  $('invalidLink').hidden = true;
+  $('shareModal').showModal();
+  $('link').select();
+};
+$('loadLink').onclick = () => {
+  // Use parameters only. Never navigate to a pasted host, path or protocol.
+  const query = new URLSearchParams($('link').value.trim().split('?').at(-1).split('#')[0]);
+  if (!Object.hasOwn(catalog, query.get('scene'))) {
+    $('invalidLink').hidden = false;
+    return;
+  }
+  location.search = query.toString();
+};
+$('copyLink').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('link').value);
+    $('shareModal').close();
+    toast(tr('modalCopied'));
+  } catch { $('link').select(); }
+};
+
+function focusMode(enabled) {
+  showLibrary(false);
+  document.body.classList.toggle('focus-mode', enabled);
+  icon($('focus'), enabled ? 'contract' : 'expand');
+}
+$('cameraHome').onclick = recenter;
+$('focus').onclick = () => focusMode(!document.body.classList.contains('focus-mode'));
+dockToggleBtn.onclick = () => document.body.classList.toggle('dock-hidden');
+$('screenshot').onclick = () => {
+  renderer.render(threeScene, camera);
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'PhysX-' + state.currentScene + '-' + state.simTime.toFixed(2) + 's.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  });
+};
+langToggleBtn.onclick = () => {
+  state.lang = state.lang === 'zh' ? 'en' : 'zh';
+  applyLanguage();
+  redrawScope();
+  refreshMeasurements();
+};
+window.addEventListener('keydown', ev => {
+  if (document.querySelector('dialog[open]') || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  if (ev.code === 'Escape') {
+    if (document.body.classList.contains('menu-open')) showLibrary(false);
+    else if (!$('toolSettings').hidden) toggleSettings(false);
+    else if (probe.record) probe.clear();
+    else focusMode(false);
+    return;
+  }
+  if (ev.target.closest('input, select, textarea') || (ev.code === 'Space' && ev.target.closest('button, summary'))) return;
+  if (ev.code === 'Space') {
     ev.preventDefault();
-    fireProjectileAtNdc(0, 0);
-  } else if (ev.code === 'Escape' && pythonModal.classList.contains('open')) {
-    pythonModal.classList.remove('open');
+    if (!ev.repeat) fireProjectileAtNdc(0,0);
+    return;
   }
+  const action = {
+    KeyP: pauseBtn, Period: stepOnceBtn, KeyR: resetSceneBtn, KeyC: $('cameraHome'), KeyF: $('focus'),
+    Digit1: toolButtons[0], Digit2: toolButtons[1], Digit3: toolButtons[2], Digit4: toolButtons[3],
+  }[ev.code];
+  if (action && (!ev.repeat || action === stepOnceBtn)) action.click();
 });
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+function resizeStage() {
+  const { clientWidth: w, clientHeight: h } = $('stage');
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.zoom = Math.min(1, camera.aspect / 1.48);
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  renderer.setSize(w, h, false);
+  invalidate();
+}
+new ResizeObserver(resizeStage).observe($('stage'));
+resizeStage();
 
-// Start App
-setTool('shoot');
+bindSweep(() => ({
+  scene: state.currentScene, values: { ...configs[state.currentScene] }, lang: state.lang,
+  playing: !state.paused, gravity: bridge.gravityY, iterations: bridge.solverPosIters,
+  friction: Number(fricSlider.value), restitution: Number(restSlider.value),
+}), () => pauseBtn.click(), () => pauseBtn.click());
+
+await bridge.init();
+for (const input of [...physicsSliders, ...Object.values(sceneSliders).flat()]) {
+  const raw = initial.get(input.id) ?? (input === gravSlider && firstId === 'orbital' ? '0' : null);
+  // Automatic trajectories drive their sliders, so avoid changing mode on boot.
+  if (artSliders.some(s => s.el === input) && state.artMode !== 'manual') continue;
+  restoreInput(input, raw);
+}
+selectButtons(artModeButtons, 'mode', state.artMode);
+selectButtons(cradleButtons, 'drop', state.cradleDrop);
+const speed = initial.get('rate');
+if (Array.from(timeScaleSlider.options).some(o => o.value === speed)) {
+  timeScaleSlider.value = speed;
+  state.timeScale = Number(speed);
+}
+setTool('probe');
 applyLanguage();
-loadPreset('stack');
+loadPreset(firstId, initial.get('solver') === 'PGS' ? 'PGS' : 'TGS');
 loadingOverlay.classList.add('hidden');
 requestAnimationFrame(animate);

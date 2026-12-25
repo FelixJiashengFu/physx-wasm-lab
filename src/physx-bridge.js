@@ -1,7 +1,15 @@
 import * as THREE from 'three';
-import PhysXModule from 'https://cdn.jsdelivr.net/npm/physx-js-webidl@2.9.1/physx-js-webidl.mjs';
+import PhysXModule from 'physx-js-webidl';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export const PHYSX_CDN = 'https://cdn.jsdelivr.net/npm/physx-js-webidl@2.9.1/';
+function disposeTree(object) {
+  object.traverse(node => {
+    if (node.isInstancedMesh) node.dispose();
+    node.geometry?.dispose();
+    if (Array.isArray(node.material)) node.material.forEach(m => m.dispose());
+    else node.material?.dispose();
+  });
+}
 
 export class PhysXBridge {
   constructor(threeScene, simGroup) {
@@ -17,7 +25,7 @@ export class PhysXBridge {
 
     this.solverType = 'TGS'; // 'TGS' | 'PGS'
     this.solverPosIters = 10;
-    this.solverVelIters = 2;
+    this.solverVelIters = 3;
 
     this.defaultMaterial = null;
     this.heavyMaterial = null;
@@ -71,9 +79,7 @@ export class PhysXBridge {
   }
 
   async init() {
-    this.PhysX = await PhysXModule({
-      locateFile: (path) => PHYSX_CDN + path,
-    });
+    this.PhysX = await PhysXModule();
     const P = this.PhysX;
 
     const version = P.PHYSICS_VERSION;
@@ -89,7 +95,7 @@ export class PhysXBridge {
     this.physics = P.CreatePhysics(version, this.foundation, this.tolerances);
     P.InitExtensions(this.physics);
 
-    this.defaultMaterial = this.physics.createMaterial(0.55, 0.45, 0.35);
+    this.defaultMaterial = this.physics.createMaterial(0.55, 0.55 * 0.85, 0.35);
     this.heavyMaterial = this.physics.createMaterial(0.42, 0.38, 0.25);
     this.cradleMaterial = this.physics.createMaterial(0.008, 0.008, 0.988);
 
@@ -109,7 +115,7 @@ export class PhysXBridge {
     this.tmpLocalPose1 = new P.PxTransform(P.PxIDENTITYEnum.PxIdentity);
     this.rayOrigin = new P.PxVec3(0, 0, 0);
     this.rayDir = new P.PxVec3(0, 0, -1);
-    this.rayBuffer = new P.PxRaycastBuffer10();
+    this.rayBuffer = new P.PxRaycastResult();
     this.rayHitFlags = new P.PxHitFlags(P.PxHitFlagEnum.eDEFAULT);
     const qFlags = new P.PxQueryFlags(P.PxQueryFlagEnum.eDYNAMIC | P.PxQueryFlagEnum.eSTATIC);
     this.rayFilterData = new P.PxQueryFilterData(qFlags);
@@ -150,7 +156,8 @@ export class PhysXBridge {
     this.tmpVec.set_y(this.gravityY);
     this.tmpVec.set_z(0);
     desc.set_gravity(this.tmpVec);
-    desc.set_cpuDispatcher(P.DefaultCpuDispatcherCreate(0));
+    this.dispatcher ??= P.DefaultCpuDispatcherCreate(0);
+    desc.set_cpuDispatcher(this.dispatcher);
     desc.set_filterShader(P.DefaultFilterShader());
     desc.set_solverType(
       this.solverType === 'PGS' ? P.PxSolverTypeEnum.ePGS : P.PxSolverTypeEnum.eTGS
@@ -198,14 +205,21 @@ export class PhysXBridge {
     }
   }
 
+  // Stiff chains and the cradle need minimum iterations even after a live edit.
+  setIterationFloor(entry, pos, vel) {
+    entry.minimum = { pos, vel };
+    entry.actor.setSolverIterationCounts(Math.max(pos, this.solverPosIters), Math.max(vel, this.solverVelIters));
+  }
+
   setSolverIterations(posIters, velIters = 2) {
     this.solverPosIters = posIters;
     this.solverVelIters = velIters;
     for (const e of this.dynamicEntries) {
-      e.actor.setSolverIterationCounts(posIters, velIters);
+      const { pos, vel } = e.minimum || { pos: 0, vel: 0 };
+      e.actor.setSolverIterationCounts(Math.max(pos, posIters), Math.max(vel, velIters));
     }
     for (const a of this.sceneArticulations) {
-      a.art.setSolverIterationCounts(Math.max(12, posIters), Math.max(4, velIters));
+      a.art.setSolverIterationCounts(Math.max(16, posIters), Math.max(4, velIters));
     }
   }
 
@@ -366,7 +380,7 @@ export class PhysXBridge {
 
     if (type === 'box') {
       pxGeom = new P.PxBoxGeometry(dims[0] / 2, dims[1] / 2, dims[2] / 2);
-      threeGeom = new THREE.BoxGeometry(dims[0], dims[1], dims[2]);
+      threeGeom = new RoundedBoxGeometry(...dims, 1, Math.min(0.034, Math.min(...dims) * 0.08));
       radius = Math.max(dims[0], dims[1], dims[2]) * 0.5;
     } else if (type === 'sphere') {
       pxGeom = new P.PxSphereGeometry(dims[0]);
@@ -437,8 +451,7 @@ export class PhysXBridge {
     this.pxScene.removeActor(entry.actor);
     entry.actor.release();
     this.simGroup.remove(entry.mesh);
-    entry.mesh.geometry.dispose();
-    entry.mesh.material.dispose();
+    disposeTree(entry.mesh);
   }
 
   clearScene() {
@@ -471,14 +484,9 @@ export class PhysXBridge {
     while (this.simGroup.children.length > 0) {
       const obj = this.simGroup.children[0];
       this.simGroup.remove(obj);
-      obj.traverse((node) => {
-        if (node.geometry) node.geometry.dispose();
-        if (node.material) {
-          if (Array.isArray(node.material)) node.material.forEach((m) => m.dispose());
-          else node.material.dispose();
-        }
-      });
+      disposeTree(obj);
     }
+    this.debugGeo.setDrawRange(0, 0);
   }
 
   raycast(originVec3, dirVec3, maxDistance = 120.0) {
@@ -489,6 +497,7 @@ export class PhysXBridge {
     this.rayDir.set_y(dirVec3.y);
     this.rayDir.set_z(dirVec3.z);
 
+    this.rayBuffer.clear();
     const hit = this.pxScene.raycast(
       this.rayOrigin,
       this.rayDir,
@@ -497,9 +506,16 @@ export class PhysXBridge {
       this.rayHitFlags,
       this.rayFilterData
     );
-    if (!hit || !this.rayBuffer.get_hasBlock()) return null;
-
-    const block = this.rayBuffer.get_block();
+    // Queries may return only touches, in traversal order. Include occluders
+    // and pick the nearest hit instead of discarding rays without a block.
+    const count = this.rayBuffer.getNbAnyHits();
+    if (!hit || count === 0) return null;
+    let nearest = 0, distance = Infinity;
+    for (let i = 0; i < count; i++) {
+      const d = this.rayBuffer.getAnyHit(i).get_distance();
+      if (d < distance) { nearest = i; distance = d; }
+    }
+    const block = this.rayBuffer.getAnyHit(nearest);
     const hp = block.get_position();
     const hn = block.get_normal();
     const actor = block.get_actor();
@@ -602,23 +618,5 @@ export class PhysXBridge {
     this.debugGeo.setDrawRange(0, total * 2);
     this.debugGeo.attributes.position.needsUpdate = true;
     this.debugGeo.attributes.color.needsUpdate = true;
-  }
-
-  computeMechanicalEnergy() {
-    const g = Math.abs(this.gravityY);
-    let ke = 0;
-    let pe = 0;
-    for (const e of this.dynamicEntries) {
-      const m = e.actor.getMass();
-      const lv = e.actor.getLinearVelocity();
-      const vx = lv.get_x();
-      const vy = lv.get_y();
-      const vz = lv.get_z();
-      const v2 = vx * vx + vy * vy + vz * vz;
-      ke += 0.5 * m * v2;
-      const py = Math.max(0, e.actor.getGlobalPose().get_p().get_y());
-      pe += m * g * py;
-    }
-    return { ke, pe, total: ke + pe };
   }
 }
