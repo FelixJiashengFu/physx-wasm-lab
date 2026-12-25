@@ -1,7 +1,16 @@
 import * as THREE from 'three';
-import PhysXModule from 'https://cdn.jsdelivr.net/npm/physx-js-webidl@2.9.1/physx-js-webidl.mjs';
+import PhysXModule from '../vendor/physx/physx-js-webidl.mjs';
 
-export const PHYSX_CDN = 'https://cdn.jsdelivr.net/npm/physx-js-webidl@2.9.1/';
+const PHYSX_BASE = new URL('../vendor/physx/', import.meta.url);
+
+function disposeVisual(obj) {
+  obj.traverse((node) => {
+    if (node.isInstancedMesh) node.dispose();
+    node.geometry?.dispose();
+    if (Array.isArray(node.material)) node.material.forEach((m) => m.dispose());
+    else node.material?.dispose?.();
+  });
+}
 
 export class PhysXBridge {
   constructor(threeScene, simGroup) {
@@ -12,12 +21,13 @@ export class PhysXBridge {
     this.versionString = '';
     this.foundation = null;
     this.physics = null;
+    this.dispatcher = null;
     this.pxScene = null;
     this.tolerances = null;
 
     this.solverType = 'TGS'; // 'TGS' | 'PGS'
     this.solverPosIters = 10;
-    this.solverVelIters = 2;
+    this.solverVelIters = 3;
 
     this.defaultMaterial = null;
     this.heavyMaterial = null;
@@ -28,13 +38,14 @@ export class PhysXBridge {
     this.groundActor = null;
 
     // Tracked entities for current scene
-    this.dynamicEntries = [];     // { actor, ptr, mesh, baseColor, sleepColor, label, isProjectile, isKinematic, radius }
-    this.kinematicEntries = [];   // { actor, mesh, update(timeSec) }
-    this.staticSceneActors = [];  // PxRigidStatic[]
-    this.sceneJoints = [];        // PxJoint[]
+    this.bodyLimit = 300;
+    this.dynamicEntries = []; // { actor, ptr, mesh, baseColor, sleepColor, label, isProjectile, isKinematic, radius }
+    this.kinematicEntries = []; // { actor, mesh, update(timeSec) }
+    this.staticSceneActors = []; // PxRigidStatic[]
+    this.sceneJoints = []; // PxJoint[]
     this.sceneArticulations = []; // { art, links: [{ link, mesh, ptr, label }], joints: [...] }
     this.projectiles = [];
-    this.actorByPtr = new Map();  // ptr -> { actor, mesh, label, isArticulationLink, entry }
+    this.actorByPtr = new Map(); // ptr -> { actor, mesh, label, isArticulationLink, entry }
 
     // Scratch reusable WASM objects
     this.tmpVec = null;
@@ -50,29 +61,27 @@ export class PhysXBridge {
     this.rayFilterData = null;
 
     // Debug render buffer mesh
-    this.MAX_DEBUG_LINES = 26000;
-    this.debugPositions = new Float32Array(this.MAX_DEBUG_LINES * 6);
-    this.debugColors = new Float32Array(this.MAX_DEBUG_LINES * 6);
+    this.MAX_DEBUG_LINES = 131072;
+    this.debugCapacity = 0;
     this.debugGeo = new THREE.BufferGeometry();
-    this.debugGeo.setAttribute('position', new THREE.BufferAttribute(this.debugPositions, 3));
-    this.debugGeo.setAttribute('color', new THREE.BufferAttribute(this.debugColors, 3));
     this.debugGeo.setDrawRange(0, 0);
     this.debugLineSegments = new THREE.LineSegments(
       this.debugGeo,
-      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 })
+      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 }),
     );
     this.debugLineSegments.frustumCulled = false;
     this.debugLineSegments.visible = false;
     this.threeScene.add(this.debugLineSegments);
 
-    this.debugColorsMap = {};
+    this.debugColorsMap = new Map();
     this.debugEnabled = false;
+    this.debugClearStamp = null;
     this.gravityY = -9.81;
   }
 
-  async init() {
-    this.PhysX = await PhysXModule({
-      locateFile: (path) => PHYSX_CDN + path,
+  async init(loadModule = PhysXModule) {
+    this.PhysX = await loadModule({
+      locateFile: (path) => new URL(path, PHYSX_BASE).href,
     });
     const P = this.PhysX;
 
@@ -88,15 +97,17 @@ export class PhysXBridge {
     this.tolerances = new P.PxTolerancesScale();
     this.physics = P.CreatePhysics(version, this.foundation, this.tolerances);
     P.InitExtensions(this.physics);
+    // PxScene does not own the dispatcher. Reuse it on each solver switch.
+    this.dispatcher = P.DefaultCpuDispatcherCreate(0);
 
-    this.defaultMaterial = this.physics.createMaterial(0.55, 0.45, 0.35);
+    this.defaultMaterial = this.physics.createMaterial(0.55, 0.55 * 0.85, 0.35);
     this.heavyMaterial = this.physics.createMaterial(0.42, 0.38, 0.25);
     this.cradleMaterial = this.physics.createMaterial(0.008, 0.008, 0.988);
 
     this.sharedShapeFlags = new P.PxShapeFlags(
       P.PxShapeFlagEnum.eSCENE_QUERY_SHAPE |
-      P.PxShapeFlagEnum.eSIMULATION_SHAPE |
-      P.PxShapeFlagEnum.eVISUALIZATION
+        P.PxShapeFlagEnum.eSIMULATION_SHAPE |
+        P.PxShapeFlagEnum.eVISUALIZATION,
     );
     this.sharedFilterData = new P.PxFilterData(1, 1, 0, 0);
 
@@ -109,26 +120,26 @@ export class PhysXBridge {
     this.tmpLocalPose1 = new P.PxTransform(P.PxIDENTITYEnum.PxIdentity);
     this.rayOrigin = new P.PxVec3(0, 0, 0);
     this.rayDir = new P.PxVec3(0, 0, -1);
-    this.rayBuffer = new P.PxRaycastBuffer10();
+    this.rayBuffer = new P.PxRaycastResult();
     this.rayHitFlags = new P.PxHitFlags(P.PxHitFlagEnum.eDEFAULT);
     const qFlags = new P.PxQueryFlags(P.PxQueryFlagEnum.eDYNAMIC | P.PxQueryFlagEnum.eSTATIC);
     this.rayFilterData = new P.PxQueryFilterData(qFlags);
     P.destroy(qFlags);
 
-    this.debugColorsMap = {
-      [P.PxDebugColorEnum.eARGB_BLACK]:     [0.15, 0.18, 0.22],
-      [P.PxDebugColorEnum.eARGB_RED]:       [0.98, 0.35, 0.42],
-      [P.PxDebugColorEnum.eARGB_GREEN]:     [0.46, 0.85, 0.15],
-      [P.PxDebugColorEnum.eARGB_BLUE]:      [0.22, 0.68, 0.98],
-      [P.PxDebugColorEnum.eARGB_YELLOW]:    [0.98, 0.78, 0.18],
-      [P.PxDebugColorEnum.eARGB_MAGENTA]:   [0.86, 0.38, 0.96],
-      [P.PxDebugColorEnum.eARGB_CYAN]:      [0.18, 0.86, 0.92],
-      [P.PxDebugColorEnum.eARGB_WHITE]:     [0.92, 0.95, 0.98],
-      [P.PxDebugColorEnum.eARGB_GREY]:      [0.52, 0.58, 0.65],
-      [P.PxDebugColorEnum.eARGB_DARKRED]:   [0.65, 0.2,  0.25],
-      [P.PxDebugColorEnum.eARGB_DARKGREEN]: [0.25, 0.55, 0.15],
-      [P.PxDebugColorEnum.eARGB_DARKBLUE]:  [0.18, 0.35, 0.65],
-    };
+    this.debugColorsMap = new Map([
+      [P.PxDebugColorEnum.eARGB_BLACK, [0.15, 0.18, 0.22]],
+      [P.PxDebugColorEnum.eARGB_RED, [0.98, 0.35, 0.42]],
+      [P.PxDebugColorEnum.eARGB_GREEN, [0.46, 0.85, 0.15]],
+      [P.PxDebugColorEnum.eARGB_BLUE, [0.22, 0.68, 0.98]],
+      [P.PxDebugColorEnum.eARGB_YELLOW, [0.98, 0.78, 0.18]],
+      [P.PxDebugColorEnum.eARGB_MAGENTA, [0.86, 0.38, 0.96]],
+      [P.PxDebugColorEnum.eARGB_CYAN, [0.18, 0.86, 0.92]],
+      [P.PxDebugColorEnum.eARGB_WHITE, [0.92, 0.95, 0.98]],
+      [P.PxDebugColorEnum.eARGB_GREY, [0.52, 0.58, 0.65]],
+      [P.PxDebugColorEnum.eARGB_DARKRED, [0.65, 0.2, 0.25]],
+      [P.PxDebugColorEnum.eARGB_DARKGREEN, [0.25, 0.55, 0.15]],
+      [P.PxDebugColorEnum.eARGB_DARKBLUE, [0.18, 0.35, 0.65]],
+    ]);
 
     this._createPxScene();
   }
@@ -150,13 +161,13 @@ export class PhysXBridge {
     this.tmpVec.set_y(this.gravityY);
     this.tmpVec.set_z(0);
     desc.set_gravity(this.tmpVec);
-    desc.set_cpuDispatcher(P.DefaultCpuDispatcherCreate(0));
+    desc.set_cpuDispatcher(this.dispatcher);
     desc.set_filterShader(P.DefaultFilterShader());
-    desc.set_solverType(
-      this.solverType === 'PGS' ? P.PxSolverTypeEnum.ePGS : P.PxSolverTypeEnum.eTGS
-    );
+    desc.set_solverType(this.solverType === 'PGS' ? P.PxSolverTypeEnum.ePGS : P.PxSolverTypeEnum.eTGS);
     this.pxScene = this.physics.createScene(desc);
     P.destroy(desc);
+    if (!this.pxScene?.ptr) throw new Error('PhysX could not create the simulation scene');
+    this.debugClearStamp = null;
 
     // Permanent ground slab
     const gGeom = new P.PxBoxGeometry(36, 0.5, 36);
@@ -186,6 +197,7 @@ export class PhysXBridge {
     for (const e of this.dynamicEntries) {
       if (!e.isKinematic) e.actor.wakeUp();
     }
+    for (const { art } of this.sceneArticulations) art.wakeUp();
   }
 
   setMaterialParams({ restitution, friction }) {
@@ -258,7 +270,12 @@ export class PhysXBridge {
     const P = this.PhysX;
     const [qx, qy, qz, qw] = this.eulerToQuatArray(...rotEuler);
     const geom = new P.PxBoxGeometry(size[0] / 2, size[1] / 2, size[2] / 2);
-    const shape = this.physics.createShape(geom, opts.material || this.defaultMaterial, true, this.sharedShapeFlags);
+    const shape = this.physics.createShape(
+      geom,
+      opts.material || this.defaultMaterial,
+      true,
+      this.sharedShapeFlags,
+    );
     shape.setSimulationFilterData(this.sharedFilterData);
     const actor = this.physics.createRigidStatic(this.scratchPose(pos[0], pos[1], pos[2], qx, qy, qz, qw));
     actor.attachShape(shape);
@@ -303,7 +320,7 @@ export class PhysXBridge {
     meshGeo.rotateZ(Math.PI / 2);
     const mesh = new THREE.Mesh(
       meshGeo,
-      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38, metalness: 0.65 })
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38, metalness: 0.65 }),
     );
     mesh.position.set(pos[0], pos[1], pos[2]);
     mesh.quaternion.set(qx, qy, qz, qw);
@@ -329,7 +346,7 @@ export class PhysXBridge {
 
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(size[0], size[1], size[2]),
-      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.28, metalness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.28, metalness: 0.6 }),
     );
     mesh.position.set(pos[0], pos[1], pos[2]);
     mesh.castShadow = true;
@@ -357,6 +374,7 @@ export class PhysXBridge {
     metalness = 0.22,
     linearDamping = null,
     angularDamping = null,
+    visual = true,
   }) {
     const P = this.PhysX;
     const [qx, qy, qz, qw] = quat || this.eulerToQuatArray(...rotEuler);
@@ -370,7 +388,13 @@ export class PhysXBridge {
       radius = Math.max(dims[0], dims[1], dims[2]) * 0.5;
     } else if (type === 'sphere') {
       pxGeom = new P.PxSphereGeometry(dims[0]);
-      threeGeom = new THREE.SphereGeometry(dims[0], 26, 20);
+      // Bulk experiments render many actors with one InstancedMesh or cloth surface.
+      // Retain an inexpensive proxy for Three.js selection bounds and pose history.
+      threeGeom = visual ? new THREE.SphereGeometry(dims[0], 26, 20) : new THREE.BufferGeometry();
+      if (!visual) {
+        const extent = new THREE.Vector3().setScalar(dims[0]);
+        threeGeom.boundingBox = new THREE.Box3(extent.clone().negate(), extent);
+      }
       radius = dims[0];
     } else if (type === 'capsule') {
       const r = dims[0];
@@ -387,6 +411,8 @@ export class PhysXBridge {
     shape.setSimulationFilterData(this.sharedFilterData);
     const actor = this.physics.createRigidDynamic(this.scratchPose(pos[0], pos[1], pos[2], qx, qy, qz, qw));
     actor.attachShape(shape);
+    // Speculative CCD works with the default filter shader in both TGS and PGS.
+    if (isProjectile) actor.setRigidBodyFlag(P.PxRigidBodyFlagEnum.eENABLE_SPECULATIVE_CCD, true);
     actor.setSolverIterationCounts(this.solverPosIters, this.solverVelIters);
 
     if (mass !== null) {
@@ -402,17 +428,22 @@ export class PhysXBridge {
     shape.release();
     P.destroy(pxGeom);
 
-    const mat = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const mat = visual
+      ? new THREE.MeshStandardMaterial({ color, roughness, metalness })
+      : { color: new THREE.Color(color) };
     const mesh = new THREE.Mesh(threeGeom, mat);
     mesh.position.set(pos[0], pos[1], pos[2]);
     mesh.quaternion.set(qx, qy, qz, qw);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    this.simGroup.add(mesh);
+    if (visual) this.simGroup.add(mesh);
 
     const entry = {
       actor,
       ptr: actor.ptr,
+      pointVisual: !visual && type === 'sphere',
+      type,
+      dims: [...dims],
       mesh,
       baseColor: new THREE.Color(color),
       sleepColor: new THREE.Color(0x475569),
@@ -433,15 +464,26 @@ export class PhysXBridge {
   }
 
   removeDynamicEntry(entry) {
+    // PhysX can reuse an address soon after release. A stale entry must never
+    // remove a newly created actor that happens to have the same pointer.
+    if (this.actorByPtr.get(entry.ptr)?.entry !== entry) return;
+    const idx = this.dynamicEntries.indexOf(entry);
+    if (idx !== -1) this.dynamicEntries.splice(idx, 1);
+    const shotIdx = this.projectiles.indexOf(entry);
+    if (shotIdx !== -1) this.projectiles.splice(shotIdx, 1);
+    this._releaseDynamicActor(entry);
+  }
+
+  _releaseDynamicActor(entry) {
     this.actorByPtr.delete(entry.ptr);
     this.pxScene.removeActor(entry.actor);
     entry.actor.release();
     this.simGroup.remove(entry.mesh);
-    entry.mesh.geometry.dispose();
-    entry.mesh.material.dispose();
+    disposeVisual(entry.mesh);
   }
 
   clearScene() {
+    this.bodyLimit = 300;
     for (const j of this.sceneJoints) j.release();
     this.sceneJoints = [];
 
@@ -451,7 +493,7 @@ export class PhysXBridge {
     }
     this.sceneArticulations = [];
 
-    for (const e of this.dynamicEntries) this.removeDynamicEntry(e);
+    for (const e of this.dynamicEntries) this._releaseDynamicActor(e);
     this.dynamicEntries = [];
     this.projectiles = [];
 
@@ -467,46 +509,54 @@ export class PhysXBridge {
     }
     this.staticSceneActors = [];
     this.actorByPtr.clear();
+    this.rayBuffer.clear();
+    this.debugGeo.setDrawRange(0, 0);
+    // PhysX keeps the previous render buffer until the next simulation step.
+    this.debugClearStamp = this.pxScene.getTimestamp();
 
     while (this.simGroup.children.length > 0) {
       const obj = this.simGroup.children[0];
       this.simGroup.remove(obj);
-      obj.traverse((node) => {
-        if (node.geometry) node.geometry.dispose();
-        if (node.material) {
-          if (Array.isArray(node.material)) node.material.forEach((m) => m.dispose());
-          else node.material.dispose();
-        }
-      });
+      disposeVisual(obj);
     }
   }
 
   raycast(originVec3, dirVec3, maxDistance = 120.0) {
+    const len = Math.hypot(dirVec3.x, dirVec3.y, dirVec3.z);
+    if (!Number.isFinite(len) || !len || !(maxDistance > 0)) return null;
     this.rayOrigin.set_x(originVec3.x);
     this.rayOrigin.set_y(originVec3.y);
     this.rayOrigin.set_z(originVec3.z);
-    this.rayDir.set_x(dirVec3.x);
-    this.rayDir.set_y(dirVec3.y);
-    this.rayDir.set_z(dirVec3.z);
+    this.rayDir.set_x(dirVec3.x / len);
+    this.rayDir.set_y(dirVec3.y / len);
+    this.rayDir.set_z(dirVec3.z / len);
 
+    this.rayBuffer.clear();
     const hit = this.pxScene.raycast(
       this.rayOrigin,
       this.rayDir,
       maxDistance,
       this.rayBuffer,
       this.rayHitFlags,
-      this.rayFilterData
+      this.rayFilterData,
     );
-    if (!hit || !this.rayBuffer.get_hasBlock()) return null;
+    const count = this.rayBuffer.getNbAnyHits();
+    if (!hit || !count) return null;
 
-    const block = this.rayBuffer.get_block();
-    const hp = block.get_position();
-    const hn = block.get_normal();
-    const actor = block.get_actor();
+    // With a touch buffer PhysX reports unordered touches by default, even
+    // when hasBlock is false. Include static hits so walls occlude actors.
+    let nearest = this.rayBuffer.getAnyHit(0);
+    for (let i = 1; i < count; i++) {
+      const candidate = this.rayBuffer.getAnyHit(i);
+      if (candidate.get_distance() < nearest.get_distance()) nearest = candidate;
+    }
+    const hp = nearest.get_position();
+    const hn = nearest.get_normal();
+    const actor = nearest.get_actor();
     return {
       position: new THREE.Vector3(hp.get_x(), hp.get_y(), hp.get_z()),
       normal: new THREE.Vector3(hn.get_x(), hn.get_y(), hn.get_z()),
-      distance: block.get_distance(),
+      distance: nearest.get_distance(),
       actorPtr: actor ? actor.ptr : 0,
       record: actor ? this.actorByPtr.get(actor.ptr) || null : null,
     };
@@ -566,59 +616,56 @@ export class PhysXBridge {
     }
   }
 
+  _ensureDebugCapacity(count) {
+    if (count <= this.debugCapacity) return;
+    // Allocate only on demand. Three.js requires new GPU buffers on resize.
+    this.debugCapacity = 2 ** Math.ceil(Math.log2(count));
+    this.debugGeo.dispose();
+    this.debugGeo = new THREE.BufferGeometry();
+    this.debugLineSegments.geometry = this.debugGeo;
+    for (const key of ['position', 'color']) {
+      const attr = new THREE.BufferAttribute(new Float32Array(this.debugCapacity * 6), 3);
+      this.debugGeo.setAttribute(key, attr.setUsage(THREE.DynamicDrawUsage));
+    }
+  }
+
   updateDebugLines() {
     if (!this.debugEnabled) {
       this.debugLineSegments.visible = false;
       return;
     }
     this.debugLineSegments.visible = true;
+    if (this.pxScene.getTimestamp() === this.debugClearStamp) return;
     const P = this.PhysX;
     const rb = this.pxScene.getRenderBuffer();
     const total = Math.min(rb.getNbLines(), this.MAX_DEBUG_LINES);
-    const linesPtr = rb.getLines();
-
-    for (let i = 0; i < total; i++) {
-      const line = P.getDebugLineAt(linesPtr, i);
-      const p0 = line.pos0;
-      const p1 = line.pos1;
-      const c = this.debugColorsMap[line.get_color0()] || [0.46, 0.85, 0.15];
-      const base = i * 6;
-
-      this.debugPositions[base] = p0.get_x();
-      this.debugPositions[base + 1] = p0.get_y();
-      this.debugPositions[base + 2] = p0.get_z();
-      this.debugPositions[base + 3] = p1.get_x();
-      this.debugPositions[base + 4] = p1.get_y();
-      this.debugPositions[base + 5] = p1.get_z();
-
-      this.debugColors[base] = c[0];
-      this.debugColors[base + 1] = c[1];
-      this.debugColors[base + 2] = c[2];
-      this.debugColors[base + 3] = c[0];
-      this.debugColors[base + 4] = c[1];
-      this.debugColors[base + 5] = c[2];
-    }
-
+    this._ensureDebugCapacity(total);
     this.debugGeo.setDrawRange(0, total * 2);
-    this.debugGeo.attributes.position.needsUpdate = true;
-    this.debugGeo.attributes.color.needsUpdate = true;
-  }
+    if (!total) return;
 
-  computeMechanicalEnergy() {
-    const g = Math.abs(this.gravityY);
-    let ke = 0;
-    let pe = 0;
-    for (const e of this.dynamicEntries) {
-      const m = e.actor.getMass();
-      const lv = e.actor.getLinearVelocity();
-      const vx = lv.get_x();
-      const vy = lv.get_y();
-      const vz = lv.get_z();
-      const v2 = vx * vx + vy * vy + vz * vz;
-      ke += 0.5 * m * v2;
-      const py = Math.max(0, e.actor.getGlobalPose().get_p().get_y());
-      pe += m * g * py;
+    // Each PxDebugLine in this WASM build is two { PxVec3, PxU32 } vertices.
+    // Bulk reads avoid creating WebIDL wrappers for tens of thousands of lines.
+    // Reacquire the heap in case the module grew its memory since last frame.
+    const ptr = rb.getLines().ptr;
+    const heap = P.HEAPU32.buffer;
+    const xyz = new Float32Array(heap, ptr, total * 8);
+    const argb = new Int32Array(heap, ptr, total * 8);
+    const positions = this.debugGeo.attributes.position.array;
+    const colors = this.debugGeo.attributes.color.array;
+    const fallback = this.debugColorsMap.get(P.PxDebugColorEnum.eARGB_WHITE);
+    for (let src = 0, dst = 0; src < xyz.length; src += 4, dst += 3) {
+      positions[dst] = xyz[src];
+      positions[dst + 1] = xyz[src + 1];
+      positions[dst + 2] = xyz[src + 2];
+      const rgb = this.debugColorsMap.get(argb[src + 3]) || fallback;
+      colors[dst] = rgb[0];
+      colors[dst + 1] = rgb[1];
+      colors[dst + 2] = rgb[2];
     }
-    return { ke, pe, total: ke + pe };
+    for (const attribute of Object.values(this.debugGeo.attributes)) {
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, total * 6);
+      attribute.needsUpdate = true;
+    }
   }
 }

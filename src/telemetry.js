@@ -1,213 +1,290 @@
-export class TelemetryOscilloscope {
-  constructor(canvas, legendEl, headEl, bodyEl) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
-    this.legendEl = legendEl;
-    this.headEl = headEl;
-    this.bodyEl = bodyEl;
+import { SampleHistory, sceneSnapshot } from './telemetry-data.js';
 
-    this.maxSamples = 140;
-    this.mode = 'rigid'; // 'rigid' | 'articulation'
-    this.seriesA = []; // KE or J2_cmd
-    this.seriesB = []; // PE or J2_act
-    this.seriesC = []; // stepMs or J3_act
-  }
+const COLORS = ['#49d3ff', '#ffab50', '#c2a5ff'];
+const WIDTH_SEC = 6;
+const compact = (value) => {
+  const n = Math.abs(value);
+  if (n >= 1e6) return `${+(value / 1e6).toPrecision(3)}M`;
+  if (n >= 1000) return `${+(value / 1000).toPrecision(3)}k`;
+  return String(+value.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0));
+};
 
-  reset(mode) {
-    this.mode = mode;
-    this.seriesA = [];
-    this.seriesB = [];
-    this.seriesC = [];
-  }
-
-  pushSample(bridge, sceneCtx, lastStepMs) {
-    if (this.mode === 'articulation' && sceneCtx?.joints?.length >= 3) {
-      const j2 = sceneCtx.joints[1];
-      const j3 = sceneCtx.joints[2];
-      this.seriesA.push(j2.targetRad);
-      this.seriesB.push(j2.joint.getJointPosition(j2.axis));
-      this.seriesC.push(j3.joint.getJointPosition(j3.axis));
-    } else {
-      const e = bridge.computeMechanicalEnergy();
-      this.seriesA.push(e.ke);
-      this.seriesB.push(e.pe);
-      this.seriesC.push(lastStepMs);
-    }
-
-    if (this.seriesA.length > this.maxSamples) {
-      this.seriesA.shift();
-      this.seriesB.shift();
-      this.seriesC.shift();
-    }
-  }
-
-  renderScope(lang) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = this.canvas.clientWidth || 320;
-    const h = this.canvas.clientHeight || 92;
-    if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) {
-      this.canvas.width = Math.round(w * dpr);
-      this.canvas.height = Math.round(h * dpr);
-    }
-    const ctx = this.ctx;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    // Subtle background grid
-    ctx.strokeStyle = 'rgba(148, 179, 214, 0.09)';
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 4; i++) {
-      const y = (h * i) / 4;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-
-    const n = this.seriesA.length;
-    if (n < 2) return;
-
-    const plotLine = (data, minV, maxV, color, dashed = false) => {
-      const span = Math.max(1e-4, maxV - minV);
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
-      if (dashed) ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      for (let i = 0; i < data.length; i++) {
-        const x = (i / (this.maxSamples - 1)) * (w - 8) + 4;
-        const norm = (data[i] - minV) / span;
-        const y = h - 7 - Math.max(0, Math.min(1, norm)) * (h - 14);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    if (this.mode === 'articulation') {
-      plotLine(this.seriesA, -2.2, 2.2, '#f59e0b', true);
-      plotLine(this.seriesB, -2.2, 2.2, '#97e316', false);
-      plotLine(this.seriesC, -2.2, 2.2, '#38bdf8', false);
-
-      const lastCmd = this.seriesA[n - 1]?.toFixed(2) ?? '0.00';
-      const lastJ2 = this.seriesB[n - 1]?.toFixed(2) ?? '0.00';
-      const lastJ3 = this.seriesC[n - 1]?.toFixed(2) ?? '0.00';
-      this.legendEl.innerHTML = `
-        <span><i class="legend-swatch" style="background:#f59e0b"></i>J2_cmd ${lastCmd}</span>
-        <span><i class="legend-swatch" style="background:#97e316"></i>J2_q ${lastJ2}</span>
-        <span><i class="legend-swatch" style="background:#38bdf8"></i>J3_q ${lastJ3}</span>
-      `;
-    } else {
-      let maxEnergy = 10;
-      for (let i = 0; i < n; i++) {
-        if (this.seriesA[i] > maxEnergy) maxEnergy = this.seriesA[i];
-        if (this.seriesB[i] > maxEnergy) maxEnergy = this.seriesB[i];
-      }
-      maxEnergy *= 1.12;
-      let maxMs = 1.5;
-      for (let i = 0; i < n; i++) {
-        if (this.seriesC[i] > maxMs) maxMs = this.seriesC[i];
-      }
-
-      plotLine(this.seriesB, 0, maxEnergy, '#38bdf8', false);
-      plotLine(this.seriesA, 0, maxEnergy, '#97e316', false);
-      plotLine(this.seriesC, 0, maxMs * 1.15, '#fb7185', true);
-
-      const ke = this.seriesA[n - 1] ?? 0;
-      const pe = this.seriesB[n - 1] ?? 0;
-      const ms = this.seriesC[n - 1] ?? 0;
-      const keLabel = lang === 'zh' ? '动能' : 'KE';
-      const peLabel = lang === 'zh' ? '势能' : 'PE';
-      this.legendEl.innerHTML = `
-        <span><i class="legend-swatch" style="background:#97e316"></i>${keLabel} ${ke.toFixed(0)}J</span>
-        <span><i class="legend-swatch" style="background:#38bdf8"></i>${peLabel} ${pe.toFixed(0)}J</span>
-        <span><i class="legend-swatch" style="background:#fb7185"></i>Step ${ms.toFixed(2)}ms</span>
-      `;
-    }
-  }
-
-  renderTable(bridge, sceneCtx, t) {
-    if (this.mode === 'articulation' && sceneCtx?.joints) {
-      this.headEl.innerHTML = `<tr><th>${t.thJoint}</th><th>${t.thQCmd}</th><th>${t.thQAct}</th><th>${t.thQVel}</th></tr>`;
-      this.bodyEl.innerHTML = sceneCtx.joints
-        .map((jm) => {
-          const q = jm.joint.getJointPosition(jm.axis);
-          const qd = jm.joint.getJointVelocity(jm.axis);
-          return `<tr>
-            <td>${jm.name}</td>
-            <td>${jm.targetRad.toFixed(2)}</td>
-            <td>${q.toFixed(2)}</td>
-            <td>${qd.toFixed(2)}</td>
-          </tr>`;
-        })
-        .join('');
-    } else {
-      this.headEl.innerHTML = `<tr><th>${t.thBody}</th><th>${t.thPos}</th><th>${t.thSpeed}</th><th>${t.thState}</th></tr>`;
-      const sample = bridge.dynamicEntries.slice(0, 4);
-      if (sample.length === 0) {
-        this.bodyEl.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">--</td></tr>';
-        return;
-      }
-      this.bodyEl.innerHTML = sample
-        .map((entry) => {
-          const p = entry.actor.getGlobalPose().get_p();
-          const lv = entry.actor.getLinearVelocity();
-          const speed = Math.hypot(lv.get_x(), lv.get_y(), lv.get_z());
-          const sleeping = entry.actor.isSleeping();
-          return `<tr>
-            <td>${entry.label}</td>
-            <td>${p.get_x().toFixed(1)},${p.get_y().toFixed(1)},${p.get_z().toFixed(1)}</td>
-            <td>${speed.toFixed(2)}</td>
-            <td><span class="state-tag ${sleeping ? 'sleep' : 'active'}">${sleeping ? 'Sleep' : 'Active'}</span></td>
-          </tr>`;
-        })
-        .join('');
-    }
-  }
-}
-
-export function exportSceneSnapshotJson(bridge, sceneCtx, sceneId, simTime) {
-  const payload = {
-    engine: `NVIDIA PhysX ${bridge.versionString} (WASM)`,
-    solver: bridge.solverType,
-    solverIterations: { pos: bridge.solverPosIters, vel: bridge.solverVelIters },
-    scene: sceneId,
-    simTimeSec: Number(simTime.toFixed(4)),
-    gravity: [0, bridge.gravityY, 0],
-    rigidBodies: bridge.dynamicEntries.map((e) => {
-      const pose = e.actor.getGlobalPose();
-      const p = pose.get_p();
-      const q = pose.get_q();
-      const lv = e.actor.getLinearVelocity();
-      const av = e.actor.getAngularVelocity();
-      return {
-        label: e.label,
-        mass: Number(e.actor.getMass().toFixed(4)),
-        sleeping: e.actor.isSleeping(),
-        position: [Number(p.get_x().toFixed(4)), Number(p.get_y().toFixed(4)), Number(p.get_z().toFixed(4))],
-        quaternion: [Number(q.get_x().toFixed(4)), Number(q.get_y().toFixed(4)), Number(q.get_z().toFixed(4)), Number(q.get_w().toFixed(4))],
-        linearVelocity: [Number(lv.get_x().toFixed(4)), Number(lv.get_y().toFixed(4)), Number(lv.get_z().toFixed(4))],
-        angularVelocity: [Number(av.get_x().toFixed(4)), Number(av.get_y().toFixed(4)), Number(av.get_z().toFixed(4))],
-      };
-    }),
-    articulationJoints: sceneCtx?.joints
-      ? sceneCtx.joints.map((jm) => ({
-          name: jm.name,
-          targetRad: Number(jm.targetRad.toFixed(4)),
-          positionRad: Number(jm.joint.getJointPosition(jm.axis).toFixed(4)),
-          velocityRadPerSec: Number(jm.joint.getJointVelocity(jm.axis).toFixed(4)),
-        }))
-      : [],
-  };
-
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
+function download(data, type, filename) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `physx_${sceneId}_t${simTime.toFixed(1)}s.json`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function exportSceneSnapshotJson(bridge, sceneCtx, sceneId, simTime) {
+  const snapshot = sceneSnapshot(bridge, sceneCtx, sceneId, simTime);
+  download(
+    JSON.stringify(snapshot, null, 2),
+    'application/json',
+    `physx_${sceneId}_t${simTime.toFixed(1)}s.json`,
+  );
+}
+
+// Four equal tick intervals including zero. Signed limits handle orbital PE,
+// upward gravity, and joint angles. The step-time channel has its own axis.
+function axis(min, max) {
+  const span = Math.max(0.04, max - min);
+  const base = 10 ** Math.floor(Math.log10(span / 4));
+  for (const factor of [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 20]) {
+    const step = base * factor;
+    const floor = Math.floor(min / step);
+    if ((floor + 4) * step >= max) return { min: floor * step, step };
+  }
+}
+
+function drawPlot(ctx, w, h, rows, art, cursor) {
+  const left = 38,
+    right = w - (art ? 14 : 33);
+  const top = 10,
+    bottom = h - 22;
+  const last = rows.at(-1);
+  const start = Math.max(0, last.time - WIDTH_SEC);
+  const x = (time) => left + ((right - left) * (time - start)) / WIDTH_SEC;
+  const y = (value, scale) => bottom - ((bottom - top) * (value - scale.min)) / (4 * scale.step);
+  let min = art ? -90 : 0,
+    max = art ? 90 : 0,
+    maxMs = 0.4;
+  for (const {
+    values: [a, b, c],
+  } of rows) {
+    min = Math.min(min, a, b, art ? c : 0);
+    max = Math.max(max, a, b, art ? c : 0);
+    if (!art) maxMs = Math.max(maxMs, c);
+  }
+  const primary = axis(min, max);
+  const secondary = art ? primary : axis(0, maxMs);
+  const scales = [primary, primary, secondary];
+
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(157,190,222,0.15)';
+  ctx.beginPath();
+  for (let i = 0; i <= 4; i++) {
+    const py = bottom - ((bottom - top) * i) / 4;
+    ctx.moveTo(left, py);
+    ctx.lineTo(right, py);
+    ctx.fillStyle = '#a0b5ce';
+    ctx.textAlign = 'right';
+    ctx.fillText(compact(primary.min + i * primary.step), left - 6, py, left - 7);
+    if (!art) {
+      ctx.fillStyle = COLORS[2];
+      ctx.textAlign = 'left';
+      ctx.fillText(compact(i * secondary.step), right + 6, py, w - right - 7);
+    }
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#a0b5ce';
+  const interval = (right - left) / WIDTH_SEC >= 46 ? 1 : 2;
+  for (let t = Math.ceil(start / interval) * interval; t <= start + WIDTH_SEC; t += interval) {
+    ctx.moveTo(x(t), top);
+    ctx.lineTo(x(t), bottom);
+    ctx.fillText(t + 's', x(t), bottom + 14, Math.min(42, 2 * (w - x(t) - 1)));
+  }
+  ctx.stroke();
+
+  // Paint the dashed channel first so zero step times can't hide zero KE.
+  for (const i of art ? [0, 2, 1] : [2, 1, 0]) {
+    const dashed = i === (art ? 0 : 2);
+    ctx.strokeStyle = COLORS[i];
+    ctx.lineWidth = dashed ? 1.2 : 1.7;
+    ctx.lineJoin = 'round';
+    ctx.setLineDash(dashed ? [4, 3] : []);
+    ctx.beginPath();
+    for (const row of rows) ctx.lineTo(x(row.time), y(row.values[i], scales[i]));
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  let selected = last;
+  if (cursor !== null) {
+    if (cursor.time !== undefined) selected = rows.find((row) => row.time === cursor.time) ?? last;
+    else {
+      const px = cursor.ratio * w;
+      selected = rows.reduce((best, row) =>
+        Math.abs(px - x(row.time)) < Math.abs(px - x(best.time)) ? row : best,
+      );
+    }
+    const px = x(selected.time);
+    ctx.strokeStyle = '#e0ecff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px, top);
+    ctx.lineTo(px, bottom);
+    ctx.stroke();
+    ctx.fillStyle = '#e0ecff';
+    const tx = Math.max(36, Math.min(w - 36, px));
+    ctx.clearRect(0, bottom + 4, w, h - bottom - 4);
+    ctx.fillText(selected.time.toFixed(3) + ' s', tx, bottom + 14);
+  }
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = COLORS[i];
+    ctx.beginPath();
+    ctx.arc(x(selected.time), y(selected.values[i], scales[i]), cursor ? 3.5 : 2.4, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  return selected;
+}
+
+export class TelemetryOscilloscope extends SampleHistory {
+  constructor(canvas, legendEl, headEl, bodyEl) {
+    super();
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.headEl = headEl;
+    this.bodyEl = bodyEl;
+    this.legend = COLORS.map((color) => {
+      const span = document.createElement('span');
+      const swatch = document.createElement('i');
+      swatch.className = 'legend-swatch';
+      swatch.style.background = color;
+      const label = document.createTextNode('');
+      span.append(swatch, label);
+      legendEl.append(span);
+      return label;
+    });
+
+    // Inspect a frozen copy of the visible trace while sampling continues.
+    canvas.tabIndex = 0;
+    const inspect = (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      this.cursor = { ratio: (ev.clientX - rect.left) / rect.width };
+      this.renderScope(this.lang, this.replayTimeSec);
+    };
+    const resume = () => {
+      this.cursor = this.frozen = null;
+      this.renderScope(this.lang, this.replayTimeSec);
+    };
+    canvas.addEventListener('pointerdown', inspect);
+    canvas.addEventListener('pointermove', inspect);
+    canvas.addEventListener('pointerleave', resume);
+    canvas.addEventListener('pointercancel', resume);
+    canvas.addEventListener('blur', resume);
+    canvas.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') return resume();
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      const rows = this.frozen ?? this.recent(WIDTH_SEC, this.replayTimeSec ?? Infinity);
+      if (!rows.length) return;
+      const current = rows.findIndex((row) => row.time === this.selectedTime);
+      const next = Math.max(0, Math.min(rows.length - 1, current + (ev.key === 'ArrowLeft' ? -1 : 1)));
+      this.cursor = { time: rows[next].time };
+      this.renderScope(this.lang, this.replayTimeSec);
+    });
+  }
+
+  reset(mode) {
+    super.reset(mode);
+    this.cursor = this.frozen = null;
+  }
+
+  exportCsv(sceneId) {
+    if (this.length) download(this.toCsv(), 'text/csv;charset=utf-8', `physx_${sceneId}_telemetry.csv`);
+  }
+
+  renderScope(lang, replayTimeSec = null) {
+    if (this.replayTimeSec !== replayTimeSec) {
+      this.cursor = this.frozen = null;
+      this.replayTimeSec = replayTimeSec;
+    }
+    this.lang = lang;
+    const zh = lang === 'zh',
+      art = this.mode === 'articulation';
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!this.length || !w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) {
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+    }
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.clearRect(0, 0, w, h);
+    const rows = this.frozen ?? this.recent(WIDTH_SEC, this.replayTimeSec ?? Infinity);
+    if (this.cursor) this.frozen = rows;
+    const selected = drawPlot(this.ctx, w, h, rows, art, this.cursor);
+    this.selectedTime = selected.time;
+    const names = art
+      ? [zh ? 'J2目标' : 'J2 cmd', 'J2', 'J3']
+      : zh
+        ? ['动能', '势能', '步耗']
+        : ['KE', 'PE', 'Step'];
+    const labels = selected.values.map((v, i) => {
+      const value = this.cursor ? +v.toFixed(3) : compact(v);
+      return `${names[i]} ${value}${art ? '°' : i === 2 ? 'ms' : 'J'}`;
+    });
+    labels.forEach((label, i) => {
+      if (this.legend[i].data !== label) this.legend[i].data = label;
+    });
+    const hint = zh ? '左右键查值，Esc 返回实时' : 'Arrow keys to inspect, Esc for live data';
+    this.canvas.setAttribute('aria-label', `${selected.time.toFixed(3)} s, ${labels.join(', ')}. ${hint}`);
+  }
+
+  renderTable(bridge, sceneCtx, t) {
+    // Avoid repeated DOM work while the panel is collapsed.
+    if (!this.bodyEl.getClientRects().length) return;
+    const art = this.mode === 'articulation';
+    const headers = art
+      ? [t.thJoint, t.thQCmd + ' °', t.thQAct + ' °', t.thQVel + ' °/s']
+      : [t.thBody, t.thPos + ' m', t.thSpeed + ' m/s', t.thState];
+    const head = headers.join('|');
+    if (head !== this.lastHead) {
+      this.headEl.replaceChildren();
+      this.bodyEl.replaceChildren();
+      const tr = this.headEl.insertRow();
+      headers.forEach((name) => {
+        const th = document.createElement('th');
+        th.textContent = name;
+        tr.append(th);
+      });
+      this.lastHead = head;
+    }
+    const rows = art
+      ? sceneCtx.joints
+      : bridge.dynamicEntries
+          .map(({ actor, label }) => {
+            const v = actor.getLinearVelocity();
+            return { actor, label, speed: Math.hypot(v.get_x(), v.get_y(), v.get_z()) };
+          })
+          .sort((a, b) => b.speed - a.speed)
+          .slice(0, 4);
+    while (this.bodyEl.rows.length > rows.length) this.bodyEl.deleteRow(-1);
+    rows.forEach((item, index) => {
+      const row = this.bodyEl.rows[index] ?? this.bodyEl.insertRow();
+      let values,
+        tag = '';
+      if (art) {
+        const { joint, axis, name, targetRad } = item;
+        const degrees = (rad) => ((rad * 180) / Math.PI).toFixed(1);
+        values = [
+          name,
+          degrees(targetRad),
+          degrees(joint.getJointPosition(axis)),
+          degrees(joint.getJointVelocity(axis)),
+        ];
+      } else {
+        const { actor, label, speed } = item;
+        const p = actor.getGlobalPose().get_p();
+        const pos = [p.get_x(), p.get_y(), p.get_z()].map((v) => v.toFixed(1)).join(', ');
+        const sleep = actor.isSleeping();
+        const status = this.lang === 'zh' ? (sleep ? '休眠' : '活动') : sleep ? 'Sleep' : 'Active';
+        tag = 'state-tag ' + (sleep ? 'sleep' : 'active');
+        values = [label, pos, speed.toFixed(2), status];
+      }
+      values.forEach((value, i) => {
+        const cell = row.cells[i] ?? row.insertCell();
+        const span = cell.firstChild ?? cell.appendChild(document.createElement('span'));
+        if (span.textContent !== value) span.textContent = value;
+        if (i === 3 && span.className !== tag) span.className = tag;
+      });
+    });
+  }
 }

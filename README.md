@@ -1,80 +1,86 @@
-# PhysX 5.12.0 WASM Lab
+# PhysX Lab
 
-Interactive 3D physics laboratory running **genuine NVIDIA PhysX 5.12.0** (compiled to WebAssembly via [`physx-js-webidl`](https://github.com/fabmax/physx-js-webidl)) right in the browser with **Three.js PBR (`RoomEnvironment`)** rendering, live solver comparison (`TGS` vs `PGS`), real PhysX raycast interaction, and a 60 Hz real-time telemetry oscilloscope.
+**14 interactive 3D experiments** running NVIDIA PhysX 5.12.0 WebAssembly and Three.js in a browser. Drive a six-wheel rover, load a suspension bridge, tear a flexible membrane, follow a dam release or test a cargo ship in a beam sea.
 
-> **Live Demo (GitHub Pages)**: [https://felixjiashengfu.github.io/physx-wasm-lab/](https://felixjiashengfu.github.io/physx-wasm-lab/)
+[中文实验手册](./docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Run locally](#run-locally) · [Tests](#development)
 
----
+![PhysX Lab. Two trucks on the instrumented suspension bridge, scene library, time controls and live scope.](./docs/workbench.png)
 
-## Highlights
+## Five large experiments
 
-- **Real NVIDIA PhysX 5.12.0 C++ Solver in WebAssembly** — zero fake JS physics; runs natively on macOS, Windows, and Linux browsers without requiring an NVIDIA GPU.
-- **6 Flagship Physics Scenes**:
-  1. **Rigid Tower & Dominoes (`stack`)**: 72-block layered tower + 16-domino S-curve cascade demonstrating TGS stacking stability and `isSleeping()` optimization.
-  2. **4-DOF Robotic Articulation (`articulation`)**: `PxArticulationReducedCoordinate` (Featherstone reduced-coordinate multibody dynamics) with live **PD Stiffness / Damping** tuning, 3 trajectory modes (`Table Sweep`, `Sine Wave`, `Manual`), and real-time `q_cmd` vs `q` joint tracking plots.
-  3. **Wrecking Ball & 3-Tier Citadel (`wrecking`)**: 6-link `PxSphericalJoint` chain with cone limits swinging a mass-configurable steel wrecking ball through a pillared masonry citadel.
-  4. **Newton's Cradle (`cradle`)**: 5 polished high-restitution steel spheres (`e = 0.988`) constrained via planar `PxRevoluteJoint`s with 1 / 2 / 3-ball release presets and live kinetic/potential energy tracking.
-  5. **Kinematic Spinners & Mixed Chute (`pachinko`)**: Counter-rotating `eKINEMATIC` motor paddles (`setKinematicTarget`) churning 65 mixed `PxBoxGeometry` / `PxSphereGeometry` / `PxCapsuleGeometry` actors.
-  6. **Zero-G Orbital Gravity Well (`orbital`)**: Microgravity (`g = 0`) + central inverse-square gravitational attractor (`addForce`) swirling 55 orbiting bodies with asteroid injection.
-- **3 Real-Time PhysX Interaction Tools**:
-  - **Shoot Heavy Steel Ball**: Click canvas or press `Space` to launch dense projectiles.
-  - **PhysX Raycast Grab & Throw**: Casts a real `pxScene.raycast()` (`PxRaycastBuffer10`) to pick any dynamic body, inspect its live mass/position/velocity, and fling it using a damped spring tether.
-  - **Point Blast**: Click anywhere to detonate a localized radial impulse shockwave right at the raycast hit point.
-- **Solver & Diagnostics Suite**:
-  - Switch live between **TGS** (PhysX 5 default Temporal Gauss-Seidel) and **PGS** (legacy Projected Gauss-Seidel), plus adjustable solver iteration counts.
-  - Toggle **PhysX Debug Wireframe & Contact Normals** streamed straight from `pxScene.getRenderBuffer()`.
-  - Export full rigid-body & articulation state tensors to **JSON** (`Export Pose JSON`).
-  - Full **中文 / English** bilingual UI toggle.
-- **Companion `ovphysx 0.8.1` Python Demo**: Includes [`examples/ovphysx_08_demo.py`](./examples/ovphysx_08_demo.py) for headless OpenUSD + Warp/PyTorch simulation on Linux/Windows hosts.
+Use the scene library or append the fragment in the first column to the app URL. **Export → Copy setup link** captures the current numerical setup and solver for a fresh run. A link inherits the host's access rules. Use your own public deployment when sharing outside a private preview.
 
----
+| Scene | Experiment | What to measure |
+| --- | --- | --- |
+| `#suspension` | Load a **36 m span** with 2–8 trucks of 0.5–8 t. Vary the stiffness of 60 hangers, cut hangers in groups of 12, or rupture the middle hinge. | Compare maximum downward deflection of the 30 deck panels before and after cutting. |
+| `#sluice` | Set up **864–4,320 individual grains**, then lift or close the motorized gate. Change the speed and size of the opening. | Compare the number of grains in the collection basin at the same simulated time. |
+| `#rover` | Drive a **900 kg six-wheel rover** through seven gates on a ramp and staggered obstacles. Engage autopilot to repeat a lap. | Watch suspension travel, speed, gate count and laps. |
+| `#ships` | Load a freighter with **84 unsecured containers**. Vary wave amplitude and heading or apply a roll impulse. | Compare roll angle and cargo centers off deck under head and beam seas. |
+| `#fabric` | Set wind speed and yaw on a membrane with **540 physical nodes and 1,589 constraints**. Open the seam and draw the edges back together. | Inspect deflection, slit length and the 34 released connections during playback. |
 
-## Architecture
+## Nine core experiments
 
-```text
-physx-wasm-lab/
-├── index.html                 # Entry shell & Three.js import map (zero build step)
-├── src/
-│   ├── main.js                # Three.js PBR studio, Raycast Grab / Shoot / Blast tools, loop
-│   ├── physx-bridge.js        # PhysX 5.12.0 WASM loader, TGS/PGS scene factory, Raycast10, debug lines
-│   ├── scenes.js              # 6 interactive PhysX 5.12.0 presets
-│   ├── telemetry.js           # 60 Hz Canvas oscilloscope (KE/PE/Step ms & Joint q_cmd/q) + JSON export
-│   ├── i18n.js                # Bilingual ZH / EN dictionary
-│   └── styles.css             # Dark engineering studio glassmorphic UI
-└── examples/
-    └── ovphysx_08_demo.py     # Official-API ovphysx 0.8.1 Python headless USD example (Linux/Windows)
+| Scene | Try this |
+| --- | --- |
+| `#pendulum` | Release 12 different pendulum lengths together. Compare the measured first and last periods. |
+| `#friction` | Increase the five-lane incline from 24° to 45°. Compare sliding distances against each lane's fixed friction coefficient. |
+| `#galton` | Offset the feed on an eight-row Galton board. Compare first entries across nine bins, up to 96 beads. |
+| `#stack` | Set the tower height and the initial speed of a 16-tile chain, then push the first domino. The default tower has 72 blocks. |
+| `#articulation` | Tune PD gains or manually drive a four-axis reduced-coordinate arm. Compare commanded and actual angles. |
+| `#wrecking` | Vary the mass of a six-link wrecking ball and watch it strike a three-level structure. |
+| `#cradle` | Release one, two or three steel balls on planar revolute joints. |
+| `#pachinko` | Reverse the motor paddles under a 65-body chute. The gap between the ramps lets the pieces reach the paddles. |
+| `#orbital` | Vary the softened central field in zero gravity and inject more orbiting bodies. |
+
+## Run locally
+
+Serve the project root over HTTP. A modern browser with **WebGL 2**, WebAssembly and import maps is required. The runtime files, fonts and icons are local, so a downloaded copy can run without internet access. Opening `index.html` via `file://` will prevent module or WASM loading in most browsers.
+
+```sh
+python3 -m http.server 3000
 ```
 
----
+Open [localhost:3000](http://localhost:3000/). For a quick comparison, try [a lighter bridge load](http://localhost:3000/#suspension?c0=1&c1=4&c2=28) and [a heavier load](http://localhost:3000/#suspension?c0=6&c1=4&c2=28). The static distribution also works in a subdirectory. Serve `.mjs` as JavaScript and `.wasm` as `application/wasm`.
 
-## Run Locally
+## Controls and measurements
 
-No build tools or `npm install` required — serve the root directory with any static HTTP server:
+| Control | Action |
+| --- | --- |
+| Drag, right-drag, wheel | Orbit, pan, zoom. On touch screens, drag or pinch. |
+| 1 / 2 / 3 / 4 | Inspect a body, grab and throw it, fire a sphere, or apply an impulse at the nearest PhysX ray hit. |
+| Space | Shoot toward the center. Projectiles use speculative continuous collision detection. |
+| P / . / R / F | Pause or play, advance one 1/60 s step, reset the scene, restore the camera. |
+| WASD or arrow keys / B | Drive or brake in the rover scene. The on-screen buttons also accept simultaneous touches. |
+| Timeline | Scrub up to 12 seconds of recent poses, play them back and return to the live solver. |
+| Scope | Hover, touch or use arrow keys to inspect a six-second window. Expand to see live joint states or the fastest four bodies. |
 
-```bash
-git clone https://github.com/FelixJiashengFu/physx-wasm-lab.git
-cd physx-wasm-lab
-python3 -m http.server 8000
+- The simulation advances in fixed 1/60 s increments. Telemetry samples every step. Rendering has its own cadence. Stress tests can run slower than wall time on less powerful devices. Lower the grain count or disable debug lines to reduce load.
+- **CSV** holds up to 60 seconds of samples. Rigid-body energy includes translation, rotation and gravitational potential. The orbit scene includes the softened central potential. These channels exclude work by actuators, spring energy, aerodynamic energy and fluid energy. Joint angles use degrees in the UI and radians in data exports.
+- **JSON** exports live body and joint states, including velocities and orientations. **PNG** saves the 3D viewport. Setup links restart an experiment from its parameters. They omit past actions, current body poses and vehicle progress.
+- **Playback is view-only.** Seeking changes render transforms and the scope while leaving PhysX untouched. Replacing a setup, breaking structural connections, or evicting old projectiles can shorten the available history. Switching between TGS and PGS rebuilds the scene. The same seeded initial inputs support comparisons between the two solvers.
+- Friction and restitution sliders control the shared material. Individual demonstrations also use dedicated contact materials, damping and solver settings.
+
+### Physical scope
+
+PhysX handles the bodies, contacts, constraints and integration. The bridge has a prescribed main cable curve, tension-only spring hangers and guided truck traction. The rover uses six ray-sampled spring and tire forces. The dam models **granular flow**. The membrane approximates pressure from relative wind on a deforming mesh. The ship uses sampled buoyancy and damping over a prescribed wave field. These educational models do not predict structural safety or resolve coupled fluid dynamics.
+
+## Development
+
+Runtime dependencies are checked into `vendor/`. Node is only needed for tests and regenerating the browser distribution. Use Node 22 or later.
+
+```sh
+npm ci
+npm test
+npm run vendor
 ```
 
-Then open [http://localhost:8000](http://localhost:8000).
+The Node tests execute the actual WASM build, including scene cleanup, raycasting, thin-wall collisions, replay, data exports and physical behavior in both solvers. For a separate WebGL interaction check, install Python Playwright and Chromium, then run `python tests/browser.py`. It starts a temporary loopback server. Set `CHROMIUM` to an existing browser executable if needed.
 
----
+- [Engine and scene lifecycle](./src/physx-bridge.js) · [Studio renderer](./src/studio.js) · [Tools](./src/tools.js)
+- [Large experiments](./src/large/) · [Core scenes](./src/scenes.js) · [Measurement experiments](./src/experiments.js)
+- [Pose history](./src/history.js) · [Sampling and exports](./src/telemetry-data.js) · [Interactive scope](./src/telemetry.js)
+- [Companion OpenUSD example](./examples/ovphysx_08_demo.py) for Linux or Windows with `ovphysx`, `physx-usd-schemas` and `newton-usd-schemas`. This optional Python workflow is independent of the browser.
 
-## Headless OpenUSD Python Workflow (`ovphysx 0.8.1`)
+## Credits
 
-On Linux (`x86_64` / `aarch64`) or Windows (`x64`) with optional NVIDIA CUDA acceleration:
-
-```bash
-pip install ovphysx physx-usd-schemas newton-usd-schemas
-python examples/ovphysx_08_demo.py
-```
-
----
-
-## Credits & License
-
-- Physics Engine: [NVIDIA-Omniverse/PhysX](https://github.com/NVIDIA-Omniverse/PhysX) (BSD-3-Clause)
-- WebAssembly Bindings: [fabmax/physx-js-webidl](https://github.com/fabmax/physx-js-webidl) (`2.9.1` / PhysX `5.12.0`)
-- 3D Rendering: [Three.js](https://threejs.org/) (`0.170.0`)
-- Project License: [MIT](./LICENSE)
+Project code is [MIT licensed](./LICENSE). Third-party files retain their own notices. [PhysX](./vendor/physx/PhysX-LICENSE.md) · [physx-js-webidl 2.9.1](./vendor/physx/LICENSE) · [Three.js r170](./vendor/three/LICENSE) · [Lucide](./vendor/icons/LICENSE) · [Inter](./vendor/fonts/Inter-LICENSE) · [JetBrains Mono](./vendor/fonts/JetBrainsMono-LICENSE).

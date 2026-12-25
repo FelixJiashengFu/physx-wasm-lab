@@ -1,9 +1,17 @@
 import * as THREE from 'three';
 
-export const PALETTE = [0x76b900, 0x38bdf8, 0xf59e0b, 0xa78bfa, 0xfb7185, 0x2dd4bf];
+import { buildShips } from './large/ships.js';
+import { buildSluice } from './large/sluice.js';
+import { buildSuspension } from './large/bridge.js';
+import { buildRover } from './large/rover.js';
+import { buildFabric } from './large/fabric.js';
+import { buildStackScene } from './tower.js';
+import { buildExperiment } from './experiments.js';
+
+export const PALETTE = [0x1c60ff, 0xff7815, 0x49b7ff, 0xdae9ff, 0x7847ec, 0x0abfaf];
 
 /**
- * Builds one of the 6 flagship PhysX 5.12.0 interactive scenes.
+ * Builds one of the PhysX 5.12.0 interactive scenes.
  * Returns a scene context object with optional hooks:
  *   onBeforeStep(dt, simTime), onAfterSync(), setArticulationPD(k, d),
  *   reSwing(), setWreckMass(m), releaseCradle(n), injectAsteroids()
@@ -11,89 +19,21 @@ export const PALETTE = [0x76b900, 0x38bdf8, 0xf59e0b, 0xa78bfa, 0xfb7185, 0x2dd4
 export function buildScene(sceneId, bridge, camera, controls, options = {}) {
   bridge.clearScene();
 
-  if (sceneId === 'stack') return buildStackScene(bridge, camera, controls);
+  if (sceneId === 'ships') return buildShips(bridge, camera, controls, options);
+  if (sceneId === 'suspension') return buildSuspension(bridge, camera, controls, options);
+  if (sceneId === 'sluice') return buildSluice(bridge, camera, controls, options);
+  if (sceneId === 'fabric') return buildFabric(bridge, camera, controls, options);
+  if (sceneId === 'rover') return buildRover(bridge, camera, controls, options);
+  if (sceneId === 'stack') return buildStackScene(bridge, camera, controls, options);
   if (sceneId === 'articulation') return buildArticulationScene(bridge, camera, controls, options);
   if (sceneId === 'wrecking') return buildWreckingCitadelScene(bridge, camera, controls, options);
   if (sceneId === 'cradle') return buildNewtonsCradleScene(bridge, camera, controls, options);
   if (sceneId === 'pachinko') return buildKinematicPachinkoScene(bridge, camera, controls);
   if (sceneId === 'orbital') return buildOrbitalWellScene(bridge, camera, controls, options);
 
-  return buildStackScene(bridge, camera, controls);
+  return buildExperiment(sceneId, bridge, camera, controls, options);
 }
 
-// ---------------------------------------------------------------------------
-// 1. Rigid Body Tower (72 blocks) & 16-Domino S-Curve Cascade
-// ---------------------------------------------------------------------------
-function buildStackScene(bridge, camera, controls) {
-  const towerX = 2.4;
-  const bw = 0.76;
-  const bh = 0.58;
-  const bd = 0.76;
-  const gap = 0.04;
-  let idx = 0;
-
-  for (let layer = 0; layer < 6; layer++) {
-    const offset = layer % 2 === 1 ? 0.14 : 0.0;
-    for (let ix = 0; ix < 4; ix++) {
-      for (let iz = 0; iz < 3; iz++) {
-        const x = towerX + (ix - 1.5) * (bw + gap) + offset;
-        const y = bh * 0.5 + layer * bh + 0.004;
-        const z = (iz - 1.0) * (bd + gap);
-        bridge.createDynamicActor({
-          type: 'box',
-          dims: [bw, bh, bd],
-          pos: [x, y, z],
-          color: PALETTE[(layer + ix) % PALETTE.length],
-          density: 1.7,
-          roughness: 0.3,
-          metalness: 0.28,
-          label: `Tower_${++idx}`,
-        });
-      }
-    }
-  }
-
-  // 16 Dominoes following a smooth S-curve straight into the tower base
-  const count = 16;
-  const pts = [];
-  for (let i = 0; i < count; i++) {
-    const t = i / (count - 1);
-    const x = -7.6 + t * 8.1;
-    const z = Math.sin(t * Math.PI * 1.45) * 2.15 * (1 - t * 0.75);
-    pts.push([x, z]);
-  }
-
-  for (let i = 0; i < count; i++) {
-    const [x, z] = pts[i];
-    const [nx, nz] = i < count - 1 ? pts[i + 1] : [towerX, 0];
-    const yaw = Math.atan2(-(nz - z), nx - x);
-    const dEntry = bridge.createDynamicActor({
-      type: 'box',
-      dims: [0.2, 1.8, 0.86],
-      pos: [x, 0.91, z],
-      rotEuler: [0, yaw, i === 0 ? -0.18 : 0],
-      color: i === 0 ? 0x97e316 : 0xe2e8f0,
-      density: 2.3,
-      roughness: 0.25,
-      metalness: 0.25,
-      label: `Domino_${i + 1}`,
-    });
-
-    if (i === 0) {
-      const vx = Math.cos(-yaw) * 3.4;
-      const vz = Math.sin(-yaw) * 3.4;
-      dEntry.actor.setLinearVelocity(bridge.scratchVec(vx, 0, vz), true);
-    }
-  }
-
-  camera.position.set(10.5, 8.2, 13.0);
-  controls.target.set(-0.2, 2.0, 0);
-  controls.update();
-
-  return { id: 'stack' };
-}
-
-// ---------------------------------------------------------------------------
 // 2. 4-DOF Articulated Robot Arm (PxArticulationReducedCoordinate + Live PD)
 // ---------------------------------------------------------------------------
 function buildArticulationScene(bridge, camera, controls, options) {
@@ -101,7 +41,7 @@ function buildArticulationScene(bridge, camera, controls, options) {
   const art = bridge.physics.createArticulationReducedCoordinate();
   art.setArticulationFlag(P.PxArticulationFlagEnum.eFIX_BASE, true);
   art.setArticulationFlag(P.PxArticulationFlagEnum.eDISABLE_SELF_COLLISION, true);
-  art.setSolverIterationCounts(16, 4);
+  art.setSolverIterationCounts(Math.max(16, bridge.solverPosIters), Math.max(4, bridge.solverVelIters));
 
   const links = [];
   const initStiffness = options.stiffness ?? 620;
@@ -135,9 +75,9 @@ function buildArticulationScene(bridge, camera, controls, options) {
       baseLink,
       new THREE.Mesh(
         new THREE.BoxGeometry(1.7, 0.7, 1.7),
-        new THREE.MeshStandardMaterial({ color: 0x283546, roughness: 0.45, metalness: 0.55 })
+        new THREE.MeshStandardMaterial({ color: 0x283546, roughness: 0.45, metalness: 0.55 }),
       ),
-      'Arm_Base'
+      'Arm_Base',
     );
   }
 
@@ -155,9 +95,9 @@ function buildArticulationScene(bridge, camera, controls, options) {
       turretLink,
       new THREE.Mesh(
         new THREE.CylinderGeometry(0.56, 0.68, 0.7, 28),
-        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.65 })
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.65 }),
       ),
-      'Arm_Turret'
+      'Arm_Turret',
     );
   }
   const j1 = turretLink.getInboundJoint();
@@ -178,11 +118,11 @@ function buildArticulationScene(bridge, camera, controls, options) {
     P.destroy(g);
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.48, 2.2, 0.48),
-      new THREE.MeshStandardMaterial({ color: 0x76b900, roughness: 0.28, metalness: 0.48 })
+      new THREE.MeshStandardMaterial({ color: 0x195aff, roughness: 0.28, metalness: 0.48 }),
     );
     const hub = new THREE.Mesh(
       new THREE.CylinderGeometry(0.32, 0.32, 0.6, 20),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.7 }),
     );
     hub.rotation.x = Math.PI / 2;
     hub.position.y = -1.05;
@@ -207,11 +147,11 @@ function buildArticulationScene(bridge, camera, controls, options) {
     P.destroy(g);
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.4, 1.9, 0.4),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.28, metalness: 0.52 })
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.28, metalness: 0.52 }),
     );
     const elbow = new THREE.Mesh(
       new THREE.CylinderGeometry(0.28, 0.28, 0.54, 20),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.7 })
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.7 }),
     );
     elbow.rotation.x = Math.PI / 2;
     elbow.position.y = -0.9;
@@ -247,12 +187,12 @@ function buildArticulationScene(bridge, camera, controls, options) {
 
     const palmMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.36, 0.56, 0.72),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.72 })
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.72 }),
     );
     for (const zOff of [-0.24, 0.24]) {
       const prongMesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.16, 0.68, 0.2),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85 })
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85 }),
       );
       prongMesh.position.set(0, 0.48, zOff);
       prongMesh.castShadow = true;
@@ -267,10 +207,46 @@ function buildArticulationScene(bridge, camera, controls, options) {
   j4.setMotion(P.PxArticulationAxisEnum.eSWING2, P.PxArticulationMotionEnum.eLIMITED);
 
   const joints = [
-    { joint: j1, axis: P.PxArticulationAxisEnum.eSWING1, name: 'J1 Yaw',      low: -Math.PI, high: Math.PI, maxEff: 2800, scale: 1.0,  targetRad: 0 },
-    { joint: j2, axis: P.PxArticulationAxisEnum.eSWING2, name: 'J2 Shoulder', low: -1.25,    high: 1.25,    maxEff: 3200, scale: 1.15, targetRad: -0.45 },
-    { joint: j3, axis: P.PxArticulationAxisEnum.eSWING2, name: 'J3 Elbow',    low: -2.1,     high: 2.1,     maxEff: 2400, scale: 0.9,  targetRad: 0.95 },
-    { joint: j4, axis: P.PxArticulationAxisEnum.eSWING2, name: 'J4 Wrist',    low: -1.8,     high: 1.8,     maxEff: 1400, scale: 0.65, targetRad: 0.35 },
+    {
+      joint: j1,
+      axis: P.PxArticulationAxisEnum.eSWING1,
+      name: 'J1 Yaw',
+      low: -Math.PI,
+      high: Math.PI,
+      maxEff: 2800,
+      scale: 1.0,
+      targetRad: 0,
+    },
+    {
+      joint: j2,
+      axis: P.PxArticulationAxisEnum.eSWING2,
+      name: 'J2 Shoulder',
+      low: -1.25,
+      high: 1.25,
+      maxEff: 3200,
+      scale: 1.15,
+      targetRad: -0.45,
+    },
+    {
+      joint: j3,
+      axis: P.PxArticulationAxisEnum.eSWING2,
+      name: 'J3 Elbow',
+      low: -2.1,
+      high: 2.1,
+      maxEff: 2400,
+      scale: 0.9,
+      targetRad: 0.95,
+    },
+    {
+      joint: j4,
+      axis: P.PxArticulationAxisEnum.eSWING2,
+      name: 'J4 Wrist',
+      low: -1.8,
+      high: 1.8,
+      maxEff: 1400,
+      scale: 0.65,
+      targetRad: 0.35,
+    },
   ];
 
   function applyJointParams(stiffness, damping) {
@@ -281,7 +257,7 @@ function buildArticulationScene(bridge, camera, controls, options) {
         stiffness * jm.scale,
         damping * jm.scale,
         env,
-        P.PxArticulationDriveTypeEnum.eFORCE
+        P.PxArticulationDriveTypeEnum.eFORCE,
       );
       jm.joint.setLimitParams(jm.axis, lim);
       jm.joint.setDriveParams(jm.axis, drv);
@@ -318,7 +294,7 @@ function buildArticulationScene(bridge, camera, controls, options) {
     }
   });
 
-  camera.position.set(8.6, 7.2, 10.6);
+  camera.position.set(7.2, 6.4, 10.1);
   controls.target.set(0, 2.3, 0);
   controls.update();
 
@@ -343,8 +319,10 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
 
   // Steel crane frame
   bridge.createStaticBox([1.5, 0.45, 1.5], anchorPos, [0, 0, 0], 0x334155, { metalness: 0.65 });
-  bridge.createStaticBox([0.42, 8.8, 0.42], [-5.4, 4.4, 0], [0, 0, 0], 0x243140, { metalness: 0.55 });
-  bridge.createStaticBox([4.4, 0.36, 0.36], [-3.4, 8.8, 0], [0, 0, 0], 0x243140, { metalness: 0.55 });
+  bridge.createStaticBox([0.42, 8.8, 0.42], [-5.4, 4.4, -1.5], [0, 0, 0], 0x243140, { metalness: 0.55 });
+  bridge.createStaticBox([4.4, 0.36, 0.36], [-3.4, 8.8, -1.5], [0, 0, 0], 0x243140, { metalness: 0.55 });
+
+  bridge.createStaticBox([0.36, 0.36, 1.65], [-2, 8.8, -0.8], [0, 0, 0], 0x243140);
 
   // Static suspension anchor
   const aGeom = new P.PxSphereGeometry(0.24);
@@ -364,7 +342,7 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
   const dirX = Math.sin(angle);
   const dirY = -Math.cos(angle);
   let prevActor = anchorActor;
-  let prevLocal = [0, -0.24, 0];
+  let prevLocal = [dirX * 0.24, dirY * 0.24, 0];
 
   for (let i = 0; i < chainCount; i++) {
     const d = 0.24 + (i + 0.5) * segLen;
@@ -377,18 +355,27 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
       pos: [px, py, 0],
       rotEuler: [0, 0, rotZ],
       color: 0x94a3b8,
-      density: 5.5,
+      mass: 4.0, // keep the mass ratio tractable for the PGS chain
       metalness: 0.82,
       roughness: 0.25,
       label: `Chain_${i + 1}`,
     });
-    link.actor.setSolverIterationCounts(16, 4);
+    link.actor.setSolverIterationCounts(Math.max(16, bridge.solverPosIters), Math.max(4, bridge.solverVelIters));
 
     bridge.tmpLocalPose0.set_p(bridge.scratchVec(prevLocal[0], prevLocal[1], prevLocal[2]));
-    bridge.tmpLocalPose0.set_q(bridge.scratchQuat(0, 0, 0, 1));
+    // The first cone is centered on world down, subsequent cones follow the previous link.
+    bridge.tmpLocalPose0.set_q(
+      i === 0 ? bridge.scratchQuat(0, 0, -Math.SQRT1_2, Math.SQRT1_2) : bridge.scratchQuat(0, 0, 0, 1),
+    );
     bridge.tmpLocalPose1.set_p(bridge.scratchVec(-segLen * 0.5, 0, 0));
     bridge.tmpLocalPose1.set_q(bridge.scratchQuat(0, 0, 0, 1));
-    const joint = P.SphericalJointCreate(bridge.physics, prevActor, bridge.tmpLocalPose0, link.actor, bridge.tmpLocalPose1);
+    const joint = P.SphericalJointCreate(
+      bridge.physics,
+      prevActor,
+      bridge.tmpLocalPose0,
+      link.actor,
+      bridge.tmpLocalPose1,
+    );
     const cone = new P.PxJointLimitCone(Math.PI * 0.42, Math.PI * 0.42);
     joint.setLimitCone(cone);
     joint.setSphericalJointFlag(P.PxSphericalJointFlagEnum.eLIMIT_ENABLED, true);
@@ -406,29 +393,39 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
     dims: [1.02],
     pos: [anchorPos[0] + dirX * ballDist, anchorPos[1] - 0.28 + dirY * ballDist, 0],
     color: 0xf59e0b,
+    rotEuler: [0, 0, Math.atan2(dirY, dirX)],
     mass: ballMass,
     material: bridge.heavyMaterial,
     metalness: 0.88,
     roughness: 0.18,
     label: 'WreckingBall',
   });
-  ballEntry.actor.setSolverIterationCounts(16, 4);
+  ballEntry.actor.setSolverIterationCounts(
+    Math.max(16, bridge.solverPosIters),
+    Math.max(4, bridge.solverVelIters),
+  );
 
   bridge.tmpLocalPose0.set_p(bridge.scratchVec(prevLocal[0], prevLocal[1], prevLocal[2]));
   bridge.tmpLocalPose0.set_q(bridge.scratchQuat(0, 0, 0, 1));
   bridge.tmpLocalPose1.set_p(bridge.scratchVec(-1.02, 0, 0));
   bridge.tmpLocalPose1.set_q(bridge.scratchQuat(0, 0, 0, 1));
   bridge.sceneJoints.push(
-    P.SphericalJointCreate(bridge.physics, prevActor, bridge.tmpLocalPose0, ballEntry.actor, bridge.tmpLocalPose1)
+    P.SphericalJointCreate(
+      bridge.physics,
+      prevActor,
+      bridge.tmpLocalPose0,
+      ballEntry.actor,
+      bridge.tmpLocalPose1,
+    ),
   );
 
   // 3-Tier Pillared Masonry Citadel at X = +1.3
   const cx = 1.3;
   let bIdx = 0;
   const tiers = [
-    { baseY: 0.0, pillarH: 1.55, cols: [-2.1, -0.7, 0.7, 2.1], beamLen: 5.1, colorP: 0xb45309, colorB: 0x92400e },
-    { baseY: 1.9, pillarH: 1.45, cols: [-1.4, 0.0, 1.4],        beamLen: 3.7, colorP: 0xd97706, colorB: 0xb45309 },
-    { baseY: 3.7, pillarH: 1.35, cols: [-0.7, 0.7],             beamLen: 2.3, colorP: 0xf59e0b, colorB: 0xd97706 },
+    { baseY: 0.0, pillarH: 1.55, cols: [-2.1, -0.7, 0.7, 2.1], beamLen: 5.1, colorP: 0x5e94ff, colorB: 0x244ec8 },
+    { baseY: 1.9, pillarH: 1.45, cols: [-1.4, 0.0, 1.4], beamLen: 3.7, colorP: 0xdfeaff, colorB: 0x5e94ff },
+    { baseY: 3.7, pillarH: 1.35, cols: [-0.7, 0.7], beamLen: 2.3, colorP: 0xf59e0b, colorB: 0xdfeaff },
   ];
 
   for (const tier of tiers) {
@@ -464,7 +461,7 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
   for (let i = -2; i <= 2; i++) {
     bridge.createDynamicActor({
       type: 'box',
-      dims: [0.52, 0.52, 0.42],
+      dims: [1.52, 0.52, 0.42],
       pos: [cx, 5.66, i * 0.52],
       color: 0xfbbf24,
       density: 1.2,
@@ -472,8 +469,8 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
     });
   }
 
-  camera.position.set(11.4, 7.6, 13.8);
-  controls.target.set(-0.3, 3.0, 0);
+  camera.position.set(6.1, 7.6, 19.1);
+  controls.target.set(-1.6, 4.0, 0);
   controls.update();
 
   return {
@@ -503,14 +500,29 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
   const liftAngle = 0.92; // ~53 deg
 
   // Sleek metallic frame (two arched side pillars + top twin rails)
-  bridge.createStaticBox([6.4, 0.24, 2.4], [0, 0.12, 0], [0, 0, 0], 0x1e293b, { metalness: 0.55, roughness: 0.4 });
+  bridge.createStaticBox([6.4, 0.24, 2.4], [0, 0.12, 0], [0, 0, 0], 0x1e293b, {
+    metalness: 0.55,
+    roughness: 0.4,
+  });
   for (const xSide of [-2.9, 2.9]) {
     for (const zSide of [-0.95, 0.95]) {
-      bridge.createStaticBox([0.16, 5.8, 0.16], [xSide, 2.95, zSide], [0, 0, 0], 0x334155, { metalness: 0.72, roughness: 0.3 });
+      bridge.createStaticBox([0.16, 5.8, 0.16], [xSide, 2.95, zSide], [0, 0, 0], 0x334155, {
+        metalness: 0.72,
+        roughness: 0.3,
+      });
     }
-    bridge.createStaticBox([0.18, 0.18, 2.08], [xSide, pivotY, 0], [0, 0, 0], 0x475569, { metalness: 0.75, roughness: 0.28 });
+    bridge.createStaticBox([0.18, 0.18, 2.08], [xSide, pivotY, 0], [0, 0, 0], 0x475569, {
+      metalness: 0.75,
+      roughness: 0.28,
+    });
   }
-  const topBar = bridge.createStaticBox([6.0, 0.18, 0.2], [0, pivotY, 0], [0, 0, 0], 0x475569, { metalness: 0.8, roughness: 0.25 });
+  for (const z of [-0.85, 0.85]) {
+    bridge.createStaticBox([6.0, 0.13, 0.13], [0, pivotY, z], [0, 0, 0], 0x536482);
+  }
+  const topBar = bridge.createStaticBox([6.0, 0.18, 0.2], [0, pivotY, 0], [0, 0, 0], 0x475569, {
+    metalness: 0.8,
+    roughness: 0.25,
+  });
 
   // Quaternion rotating joint local X-axis to world Z-axis so spheres swing cleanly in XY plane
   const zAxisQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
@@ -521,7 +533,7 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
   wireLineGeo.setAttribute('position', new THREE.BufferAttribute(wirePositions, 3));
   const wireMesh = new THREE.LineSegments(
     wireLineGeo,
-    new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.75 })
+    new THREE.LineBasicMaterial({ color: 0x294575, transparent: true, opacity: 0.91 }),
   );
   wireMesh.frustumCulled = false;
   bridge.simGroup.add(wireMesh);
@@ -541,7 +553,7 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
       dims: [radius],
       pos: [bx, by, 0],
       quat: [ballQuat.x, ballQuat.y, ballQuat.z, ballQuat.w],
-      color: isLifted ? 0x97e316 : 0xdbe7f3,
+      color: isLifted ? 0xff780a : 0xdbe7f3,
       mass: 2.0,
       material: bridge.cradleMaterial,
       roughness: 0.08,
@@ -550,7 +562,7 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
       angularDamping: 0.002,
       label: `SteelBall_${i + 1}`,
     });
-    entry.actor.setSolverIterationCounts(20, 6);
+    entry.actor.setSolverIterationCounts(Math.max(20, bridge.solverPosIters), Math.max(6, bridge.solverVelIters));
     balls.push({ entry, xPivot });
 
     // Local frame 0 on topBar: pivot point (xPivot, 0, 0), rotation zAxisQuat
@@ -565,7 +577,7 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
       topBar,
       bridge.tmpLocalPose0,
       entry.actor,
-      bridge.tmpLocalPose1
+      bridge.tmpLocalPose1,
     );
     bridge.sceneJoints.push(revJoint);
   }
@@ -576,17 +588,17 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
       const pos = entry.mesh.position;
       const base = i * 12;
       // Wire A: front rail -> ball top
-      wirePositions[base]     = xPivot;
+      wirePositions[base] = xPivot;
       wirePositions[base + 1] = pivotY;
       wirePositions[base + 2] = 0.85;
       wirePositions[base + 3] = pos.x;
       wirePositions[base + 4] = pos.y + radius * 0.72;
       wirePositions[base + 5] = pos.z;
       // Wire B: back rail -> ball top
-      wirePositions[base + 6]  = xPivot;
-      wirePositions[base + 7]  = pivotY;
-      wirePositions[base + 8]  = -0.85;
-      wirePositions[base + 9]  = pos.x;
+      wirePositions[base + 6] = xPivot;
+      wirePositions[base + 7] = pivotY;
+      wirePositions[base + 8] = -0.85;
+      wirePositions[base + 9] = pos.x;
       wirePositions[base + 10] = pos.y + radius * 0.72;
       wirePositions[base + 11] = pos.z;
     }
@@ -594,13 +606,14 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
   }
 
   updateWires();
-  camera.position.set(0.4, 4.4, 11.4);
+  camera.position.set(3.9, 5.4, 13.5);
   controls.target.set(0, 2.9, 0);
   controls.update();
 
   return {
     id: 'cradle',
     onAfterSync: updateWires,
+    onReplay: updateWires,
   };
 }
 
@@ -608,11 +621,11 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
 // 5. Kinematic Spinners & Mixed-Shape Pachinko Chute (65 mixed bodies)
 // ---------------------------------------------------------------------------
 function buildKinematicPachinkoScene(bridge, camera, controls) {
-  // Opposing inclined chutes + containment basin
-  bridge.createStaticBox([8.6, 0.34, 5.6], [-4.1, 4.2, 0], [0, 0, -0.36], 0x223244);
-  bridge.createStaticBox([8.6, 0.34, 5.6], [4.1, 4.2, 0], [0, 0, 0.36], 0x223244);
+  // Leave the center open for mixed bodies to fall through to the paddles.
+  bridge.createStaticBox([6.6, 0.34, 5.6], [-5.15, 4.45, 0], [0, 0, -0.36], 0x223244);
+  bridge.createStaticBox([6.6, 0.34, 5.6], [5.15, 4.45, 0], [0, 0, 0.36], 0x223244);
   bridge.createStaticBox([17.0, 1.7, 0.35], [0, 0.85, -3.2], [0, 0, 0], 0x1a2634);
-  bridge.createStaticBox([17.0, 1.7, 0.35], [0, 0.85, 3.2], [0, 0, 0], 0x1a2634);
+  bridge.createStaticBox([17.0, 1.7, 0.35], [0, 0.85, 3.2], [0, 0, 0], 0x7389ab, { opacity: 0.22 });
   bridge.createStaticBox([0.35, 1.7, 6.6], [-8.4, 0.85, 0], [0, 0, 0], 0x1a2634);
   bridge.createStaticBox([0.35, 1.7, 6.6], [8.4, 0.85, 0], [0, 0, 0], 0x1a2634);
 
@@ -626,15 +639,17 @@ function buildKinematicPachinkoScene(bridge, camera, controls) {
   }
 
   // Twin counter-rotating Kinematic Motor Paddles at basin bottom
+  let speed = 2.1,
+    phase = 0;
   const makePaddle = (xPos, dirSign, colorHex) => {
-    bridge.createKinematicBox([2.8, 0.32, 4.4], [xPos, 1.25, 0], colorHex, (t, actor) => {
-      const angle = t * 2.1 * dirSign;
+    bridge.createKinematicBox([2.8, 0.32, 4.4], [xPos, 1.55, 0], colorHex, (t, actor) => {
+      const angle = phase * dirSign;
       const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle);
-      actor.setKinematicTarget(bridge.scratchPose(xPos, 1.25, 0, q.x, q.y, q.z, q.w));
+      actor.setKinematicTarget(bridge.scratchPose(xPos, 1.55, 0, q.x, q.y, q.z, q.w));
     });
   };
-  makePaddle(-2.35, 1, 0x76b900);
-  makePaddle(2.35, -1, 0x38bdf8);
+  makePaddle(-1.68, 1, 0x195aff);
+  makePaddle(1.68, -1, 0x38bdf8);
 
   // 65 mixed Box / Sphere / Capsule bodies tumbling through pegs & paddles
   const types = ['box', 'sphere', 'capsule'];
@@ -643,10 +658,7 @@ function buildKinematicPachinkoScene(bridge, camera, controls) {
     const x = ((i * 1.37) % 10.4) - 5.2;
     const y = 7.6 + Math.floor(i / 6) * 0.86;
     const z = ((i % 5) - 2) * 0.9;
-    const dims =
-      shapeType === 'box' ? [0.62, 0.62, 0.62] :
-      shapeType === 'sphere' ? [0.35] :
-      [0.22, 0.34];
+    const dims = shapeType === 'box' ? [0.62, 0.62, 0.62] : shapeType === 'sphere' ? [0.35] : [0.22, 0.34];
 
     bridge.createDynamicActor({
       type: shapeType,
@@ -661,11 +673,29 @@ function buildKinematicPachinkoScene(bridge, camera, controls) {
     });
   }
 
-  camera.position.set(0.6, 9.6, 17.6);
-  controls.target.set(0, 3.0, 0);
+  camera.position.set(4.7, 12.8, 28.5);
+  controls.target.set(0, 7.6, 0);
   controls.update();
 
-  return { id: 'pachinko' };
+  return {
+    id: 'pachinko',
+    onBeforeStep(dt) {
+      phase += speed * dt;
+    },
+    controls: [
+      {
+        label: ['拨片转速', 'Paddle speed'],
+        min: -6,
+        max: 6,
+        step: 0.1,
+        value: speed,
+        unit: ' rad/s',
+        onInput(value) {
+          speed = value;
+        },
+      },
+    ],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -695,7 +725,7 @@ function buildOrbitalWellScene(bridge, camera, controls, options) {
       emissiveIntensity: 1.25,
       roughness: 0.15,
       metalness: 0.6,
-    })
+    }),
   );
   coreMesh.position.copy(center);
   bridge.simGroup.add(coreMesh);
@@ -703,34 +733,37 @@ function buildOrbitalWellScene(bridge, camera, controls, options) {
   for (const r of [3.5, 6.2, 9.0]) {
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(r - 0.025, r + 0.025, 80),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x2863fc, transparent: true, opacity: 0.5, side: THREE.DoubleSide }),
     );
     ring.rotation.x = Math.PI / 2;
     ring.position.copy(center);
     bridge.simGroup.add(ring);
   }
 
+  const random = options.random ?? Math.random;
   let asteroidCount = 0;
   function spawnOrbitingBodies(n) {
     const types = ['sphere', 'box', 'capsule'];
     for (let i = 0; i < n; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 2.6 + Math.random() * 6.8;
-      const incl = (Math.random() - 0.5) * 1.9;
+      const angle = random() * Math.PI * 2;
+      const radius = 2.6 + random() * 6.8;
+      const incl = (random() - 0.5) * 1.9;
       const px = center.x + Math.cos(angle) * radius;
       const py = center.y + incl;
       const pz = center.z + Math.sin(angle) * radius;
       const shapeType = types[asteroidCount % 3];
       const dims =
-        shapeType === 'sphere' ? [0.22 + Math.random() * 0.24] :
-        shapeType === 'box' ? [0.42, 0.42, 0.42] :
-        [0.18, 0.26];
+        shapeType === 'sphere'
+          ? [0.22 + random() * 0.24]
+          : shapeType === 'box'
+            ? [0.42, 0.42, 0.42]
+            : [0.18, 0.26];
 
       const entry = bridge.createDynamicActor({
         type: shapeType,
         dims,
         pos: [px, py, pz],
-        rotEuler: [Math.random() * 3, Math.random() * 3, Math.random() * 3],
+        rotEuler: [random() * 3, random() * 3, random() * 3],
         color: PALETTE[asteroidCount % PALETTE.length],
         density: 1.8,
         material: bridge.cradleMaterial,
@@ -742,28 +775,33 @@ function buildOrbitalWellScene(bridge, camera, controls, options) {
       });
 
       // Tangential circular orbital velocity v = sqrt(GM / r)
-      const speed = Math.sqrt(Math.max(5, gm) / radius) * (0.9 + Math.random() * 0.2);
+      const speed = Math.sqrt(Math.max(5, gm) / radius) * (0.9 + random() * 0.2);
       const tx = -Math.sin(angle) * speed;
       const tz = Math.cos(angle) * speed;
-      const ty = (Math.random() - 0.5) * 0.6;
+      const ty = (random() - 0.5) * 0.6;
       entry.actor.setLinearVelocity(bridge.scratchVec(tx, ty, tz), true);
     }
   }
 
   spawnOrbitingBodies(55);
 
-  camera.position.set(11.8, 11.2, 13.8);
+  camera.position.set(15.4, 14.1, 18.3);
   controls.target.copy(center);
   controls.update();
 
   return {
     id: 'orbital',
     preferredGravityY: 0,
+    potentialPerKg({ x, y, z }) {
+      const r = Math.hypot(x - center.x, y - center.y, z - center.z);
+      const r0 = Math.sqrt(2.2);
+      return r >= r0 ? -gm / r : (gm * (r - 2 * r0)) / (r0 * r0);
+    },
     setOrbitalGM(val) {
       gm = val;
     },
     injectAsteroids() {
-      spawnOrbitingBodies(5);
+      if (bridge.dynamicEntries.length <= 295) spawnOrbitingBodies(5);
     },
     onBeforeStep() {
       for (const entry of bridge.dynamicEntries) {
@@ -779,7 +817,7 @@ function buildOrbitalWellScene(bridge, camera, controls, options) {
         entry.actor.addForce(
           bridge.scratchVec((dx / r) * forceMag, (dy / r) * forceMag, (dz / r) * forceMag),
           P.PxForceModeEnum.eFORCE,
-          true
+          true,
         );
       }
     },
