@@ -2,16 +2,31 @@
 
 [中文指南](README.zh-CN.md) · [中文实验手册](./docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Download offline HTML](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [Sample sweep CSV](examples/bridge-load.csv)
 
-Explore **18 experiment topics** with NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The interface switches between English and Chinese.
+Explore **24 experiment topics** with NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The interface switches between English and Chinese.
 
-- **[Workbench](https://felixjiashengfu.github.io/physx-wasm-lab/)** lets you manipulate 3D models and replay the last 12 seconds. Start by sending trucks across the 36 m suspension bridge or releasing thousands of grains.
+- **[Workbench](https://felixjiashengfu.github.io/physx-wasm-lab/)** lets you manipulate 3D models and replay the last 12 seconds. Start with three ion beams in the magnetic sector, or open a double slit in the wave tank.
 - **[Measurement mode](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&lang=en)** provides detailed measurements for 12 of those topics. Pin one run as a reference or [sweep a parameter](#try-a-load-test) across two solvers. The cable-stayed bridge uses a rolling ball to measure midspan sag.
 
 [Run locally](#run-locally) · [Build a standalone HTML file](#standalone-build) · [Tests](#development)
 
-![PhysX Lab. Two trucks on the instrumented suspension bridge, scene library, time controls and live scope.](./docs/workbench.png)
+![PhysX Lab. Three beams entering the magnetic sector and striking the detector at different positions.](./docs/sector.png)
 
-## Five large experiments
+## Six new large-scale experiments
+
+Choose a **dynamic body count** in the experiment panel. The middle setting is the default. Switching counts restarts that experiment. Copy a setup link to share the scale, solver and slider values. The highest settings may run slower than real time. All six add measurements to the 60 Hz CSV and the JSON snapshot’s `measurements` object. A blank CSV cell means that an event has yet to occur.
+
+| Workbench | Dynamic bodies | Experiment |
+| --- | ---: | --- |
+| [Mass spectrometer](https://felixjiashengfu.github.io/physx-wasm-lab/#spectrometer) | 768 / 3,072 / 9,216 | Set the speed spread to zero. For unit positive charge and masses of 1, 1.5 and 2 kg, double the field from 1.6 to 3.2 T. The mean impact distances should halve. |
+| [Diffraction tank](https://felixjiashengfu.github.io/physx-wasm-lab/#diffraction) | 1,080 / 2,460 / 6,240 | Compare one and two apertures at 2.4 Hz. The dotted line samples spatial RMS displacement. Close the slits and watch the transmitted waves decay. |
+| [Gas piston](https://felixjiashengfu.github.io/physx-wasm-lab/#compression) | 588 / 2,000 / 7,168 | Halve the volume and let the thermal speed relax. Compare the estimated kinetic pressure at each endpoint. |
+| [Gyroscope array](https://felixjiashengfu.github.io/physx-wasm-lab/#gyroscopes) | 112 / 302 / 1,022 | Reverse axial spin. Compare signed azimuths of the counter-rotating pair and count upward-pointing axes across the bank. |
+| [Parachute fleet](https://felixjiashengfu.github.io/physx-wasm-lab/#parachutes) | 288 / 1,152 / 3,200 | Apply a gust to 144–1,600 tethered canopy–payload pairs. Compare first landing times and downwind displacement for two mass classes. |
+| [Magnetic domains](https://felixjiashengfu.github.io/physx-wasm-lab/#domains) | 768 / 3,072 / 6,912 | Set the field to +40, wait, return to zero and then try −40. Plot mean horizontal magnetization against field from the CSV to inspect remanence. |
+
+The sector uses scaled, non-interacting test charges. It rotates velocity in the field and recycles particles at the detector. The tank is a driven scalar spring lattice with damped edges. Gas pressure comes from drift-corrected velocity variance in a weak thermal bath. Gyroscopes use annular inertia and spherical collision envelopes. Parachutes model quadratic drag with one tension-only tether per pair. The domain model uses planar rotors, nearest-neighbour coupling and local easy axes. The energy trace excludes field, coupling and spring energies.
+
+## Five more large experiments
 
 Use the scene library or append the fragment in the first column to the app URL. **Export → Copy setup link** captures the current numerical setup and solver for a fresh run. A link inherits the host's access rules.
 

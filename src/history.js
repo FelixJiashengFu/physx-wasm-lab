@@ -56,7 +56,7 @@ export class PoseHistory {
   trail(mesh, positions) {
     const track = this.tracks.get(mesh);
     if (!track) return 0;
-    const start = Math.max(this.first, track.from, this.last - positions.length / 3 + 1);
+    const start = Math.max(this.first, track.from, mesh.userData?.trailFrom ?? 0, this.last - positions.length / 3 + 1);
     for (let i = start; i <= this.last; i++) {
       const offset = (i % this.capacity) * track.stride;
       positions.set(track.data.subarray(offset, offset + 3), (i - start) * 3);

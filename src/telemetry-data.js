@@ -72,6 +72,7 @@ export function sceneSnapshot(bridge, sceneCtx, sceneId, simTime) {
     solver: bridge.solverType,
     solverIterations: { pos: bridge.solverPosIters, vel: bridge.solverVelIters },
     scene: sceneId,
+    ...(sceneCtx?.metrics ? { measurements: sceneCtx.metrics() } : {}),
     simTimeSec: simTime,
     gravity: [0, bridge.gravityY, 0],
     rigidBodies: bridge.dynamicEntries.map(({ actor, label, type, dims }) => ({
@@ -113,6 +114,7 @@ export class SampleHistory {
     const time = simTime ?? (prev ? prev.time + 1 / 60 : 0);
     if (prev && time < prev.time) this.reset(this.mode);
     const sample = { time, stepMs, gravity: bridge.gravityY, count: bridge.dynamicEntries.length };
+    if (sceneCtx?.metrics) sample.metrics = sceneCtx.metrics();
     if (this.mode === 'articulation') {
       sample.joints = readJoints(sceneCtx.joints);
       const [, shoulder, elbow] = sample.joints;
@@ -144,13 +146,15 @@ export class SampleHistory {
     const columns = joints
       ? joints.flatMap((_, i) => [`j${i + 1}_cmd_rad`, `j${i + 1}_q_rad`, `j${i + 1}_velocity_rad_s`])
       : ['linear_ke_J', 'rotational_ke_J', 'ke_J', 'pe_J', 'total_J'];
-    const lines = [['sim_time_s', 'step_ms', 'gravity_y_m_s2', 'dynamic_bodies', ...columns].join(',')];
+    const extra = Object.keys(this.at(0).metrics ?? {});
+    const lines = [['sim_time_s', 'step_ms', 'gravity_y_m_s2', 'dynamic_bodies', ...columns, ...extra].join(',')];
     for (let i = 0; i < this.length; i++) {
       const { time, stepMs, gravity, count, joints, energy } = this.at(i);
       const values = joints
         ? joints.flatMap((j) => [j.targetRad, j.positionRad, j.velocityRadPerSec])
         : [energy.linear, energy.rotational, energy.ke, energy.pe, energy.total];
-      lines.push([time.toFixed(6), stepMs, gravity, count, ...values].join(','));
+      const metrics = this.at(i).metrics;
+      lines.push([time.toFixed(6), stepMs, gravity, count, ...values, ...extra.map(key => metrics[key])].join(','));
     }
     return lines.join('\r\n') + '\r\n';
   }

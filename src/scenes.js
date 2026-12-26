@@ -6,6 +6,12 @@ import { buildSluice } from './large/sluice.js';
 import { buildSuspension } from './large/bridge.js';
 import { buildRover } from './large/rover.js';
 import { buildFabric } from './large/fabric.js';
+import { buildSpectrometer } from './large/spectrometer.js';
+import { buildDiffraction } from './large/diffraction.js';
+import { buildCompression } from './large/compression.js';
+import { buildGyroscopes } from './large/gyroscopes.js';
+import { buildParachutes } from './large/parachutes.js';
+import { buildDomains } from './large/domains.js';
 import { buildStackScene } from './tower.js';
 import { buildExperiment } from './experiments.js';
 
@@ -20,6 +26,12 @@ export const PALETTE = [0x1c60ff, 0xff7815, 0x49b7ff, 0xdae9ff, 0x7847ec, 0x0abf
 export function buildScene(sceneId, bridge, camera, controls, options = {}) {
   bridge.clearScene();
 
+  if (sceneId === 'spectrometer') return buildSpectrometer(bridge, camera, controls, options);
+  if (sceneId === 'diffraction') return buildDiffraction(bridge, camera, controls, options);
+  if (sceneId === 'compression') return buildCompression(bridge, camera, controls, options);
+  if (sceneId === 'gyroscopes') return buildGyroscopes(bridge, camera, controls, options);
+  if (sceneId === 'parachutes') return buildParachutes(bridge, camera, controls, options);
+  if (sceneId === 'domains') return buildDomains(bridge, camera, controls, options);
   if (sharedTrials.includes(sceneId)) return buildTrial(sceneId, bridge, camera, controls, options.trial);
   if (sceneId === 'ships') return buildShips(bridge, camera, controls, options);
   if (sceneId === 'suspension') return buildSuspension(bridge, camera, controls, options);
