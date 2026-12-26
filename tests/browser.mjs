@@ -225,7 +225,7 @@ try {
   // come from the same standalone HTML even when networking is disabled.
   await offline.goto(address + '#bridge?c0=36&solver=PGS');
   await offline.locator('#loadingOverlay').waitFor({ state:'hidden' });
-  assert.equal(await offline.locator('[data-scene]').count(), 24);
+  assert.equal(await offline.locator('[data-scene]').count(), 36);
   assert.ok(await offline.locator('[data-scene] img').evaluateAll(imgs => imgs.every(i => i.naturalWidth > 0)));
   assert.equal(await offline.locator('#customControls input').first().inputValue(), '36');
   for (const [id, counts] of Object.entries(scales)) {

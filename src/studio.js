@@ -180,7 +180,27 @@ export function createStudio(canvas, axis) {
     invalidate();
     updateAxes();
   });
-  function setScale(span = 12) {
+  const fog = scene.fog;
+  // A deterministic sky shell follows the eye, without parallax or ray hits.
+  const stars = new THREE.BufferGeometry();
+  const points = [];
+  for (let i = 0; i < 4400; i++) {
+    const y = 1 - 2 * (i + .5) / 4400;
+    const r = Math.sqrt(1 - y*y);
+    const a = i * 2.39996323 + .017 * Math.sin(i * 34.23);
+    points.push(190 * r * Math.cos(a), 190 * y, 190 * r * Math.sin(a));
+  }
+  stars.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  const sky = new THREE.Points(stars, new THREE.PointsMaterial({
+    color:0xa5bfe5, size:1.45, sizeAttenuation:false, transparent:true, opacity:.65, depthWrite:false,
+  }));
+  scene.add(sky);
+  function setScale(span = 12, space = false, showGrid = true) {
+    scene.background.setHex(space ? 0x050e21 : 0xeff4fc);
+    scene.fog = space ? null : fog;
+    floor.visible = !space;
+    grid.visible = !space && showGrid;
+    sky.visible = space;
     // Extend the studio backdrop beyond the camera frustum at the larger scales.
     // The physical floor bounds remain 72 m square.
     floor.scale.x = floor.scale.z = Math.max(1, span / 12);
@@ -194,10 +214,13 @@ export function createStudio(canvas, axis) {
     controls.update();
     if (!dirty && !force) return;
     dirty = false;
-    shadows.update(entries);
+    if (sky.visible) {
+      sky.position.copy(camera.position);
+      shadows.visible = false;
+    } else shadows.update(entries);
     const distance = camera.position.distanceTo(controls.target);
-    scene.fog.near = distance + 1;
-    scene.fog.far = distance + Math.max(17, key.shadow.camera.right * 1.6);
+    fog.near = distance + 1;
+    fog.far = distance + Math.max(17, key.shadow.camera.right * 1.6);
     renderer.render(scene, camera);
   }
   return { scene, group, camera, controls, draw, grid, renderer, invalidate, setScale };

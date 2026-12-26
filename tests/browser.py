@@ -29,7 +29,7 @@ def exercise(browser, url):
     page.goto(url + '#stack')
     page.wait_for_selector("#loadingOverlay", state="hidden")
     page.wait_for_function("document.getElementById('timeline').max > 1")
-    assert page.locator("[data-scene]").count() == 24
+    assert page.locator("[data-scene]").count() == 36
 
     def click(selector):
         page.locator(selector).click()
@@ -111,6 +111,44 @@ def exercise(browser, url):
         click("#stepOnceBtn")
         assert not errors, errors
     print("all scenes passed", flush=True)
+    labs = {
+        "micro": ["sieve", "settling", "deflector"],
+        "bench": ["breakshot", "beats", "loop"],
+        "engineering": ["rockfall", "damper", "launch"],
+        "celestial": ["binary", "transfer", "flyby"],
+    }
+    for mode, ids in labs.items():
+        click("[data-lab-mode=" + mode + "]")
+        assert page.locator("#stage").get_attribute("data-experiment") == ids[0]
+        for scene in ids:
+            click("[data-scene=" + scene + "]")
+            page.wait_for_function("Number(document.getElementById('timeline').max) >= 3")
+            click("#pauseBtn")
+            assert page.locator("#stage").get_attribute("data-domain") == mode
+            assert page.locator("#physicalTime").inner_text().startswith("t =")
+            assert page.locator("#gravSlider").is_hidden() == (mode == "celestial")
+            page.locator("#timeline").press("ArrowLeft")
+            assert page.locator("#returnLive").is_visible()
+            assert page.locator("#readout").inner_text()
+            click("#stepOnceBtn")
+            assert page.locator("#returnLive").is_hidden(), scene
+            slider = page.locator("#customControls input").first
+            old = slider.input_value()
+            slider.press("ArrowRight")
+            assert slider.input_value() != old, (scene, old, slider.input_value(), slider.is_disabled(), errors)
+            click("#stepOnceBtn")
+            snap = json.loads(export("#exportJsonBtn"))
+            samples = list(csv.DictReader(io.StringIO(export("#csv").decode())))
+            last = samples[-1]
+            assert snap["scale"]["mode"] == mode == last["scale_mode"]
+            assert abs(float(last["sim_time_s"]) - snap["simTimeSec"]) < 1e-6
+            assert set(snap["measurements"]).issubset(last.keys())
+            assert "NaN" not in page.locator("#scopeLegend").inner_text()
+            assert not errors, errors
+    click("#allScenes")
+    assert page.locator("[data-scene]:visible").count() == 36
+    click("[data-scene=stack]")
+    print("four modes, twelve interactive labs, replay and scaled exports passed", flush=True)
     page.set_viewport_size({"width": 390, "height": 844})
     click("#mobileStart")
     click("#scenes")

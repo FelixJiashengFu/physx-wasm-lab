@@ -9,4 +9,4 @@ export const scales = {
   domains: [768, 3072, 6912],
 };
 
-export const zeroGravity = new Set(['orbital', 'spectrometer', 'diffraction', 'compression', 'domains']);
+export const zeroGravity = new Set(['orbital', 'spectrometer', 'diffraction', 'compression', 'domains', 'deflector', 'binary', 'transfer', 'flyby']);

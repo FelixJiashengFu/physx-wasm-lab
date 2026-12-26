@@ -74,9 +74,10 @@
         <div class="section-title">
           <i data-icon="layers"></i>
           <h2 data-i18n="library"></h2>
-          <b id="count"></b>
+          <button id="allScenes" aria-pressed="true"><span data-i18n="allScenes"></span> <b id="count"></b></button>
           <button id="closeLibrary" data-title="close" class="close"><i data-icon="x"></i></button>
         </div>
+        <div id="modeGroup" role="group" data-aria="modeGroup"></div>
         <div id="presetGrid"></div>
         <a id="toMeasure" href="./measure.html?scene=bridge">
           <i data-icon="activity"></i><span data-i18n="measurement"></span><i data-icon="arrow-up-right"></i>
@@ -97,6 +98,7 @@
         <section id="stage">
           <canvas id="viewport" tabindex="0" data-aria="viewport"></canvas>
           <div class="caption">
+            <div id="scaleCaption" hidden><b id="scaleName"></b><span id="scaleUnit"></span><span id="physicalTime"></span></div>
             <h1 id="sceneTitle"></h1>
             <div id="sceneSub"></div>
             <div id="readout"></div>
@@ -293,6 +295,11 @@
                 </button>
               </div>
               <div id="customControls"></div>
+              <details id="unitsHelp" hidden>
+                <summary data-i18n="timeScale"></summary>
+                <p id="scaleNote"></p>
+                <p id="scaleDetails"></p>
+              </details>
               <a id="measureTrial" class="sub-action" hidden><i data-icon="activity"></i><span data-i18n="compare"></span></a>
             </section>
             <section class="environment">
@@ -306,6 +313,7 @@
                 >
                 <input type="range" id="gravSlider" min="-20" max="2" step="0.01" value="-9.81"
               /></label>
+              <p id="fieldOnly" data-i18n="fieldOnly" hidden></p>
               <div class="mini-pills">
                 <button data-grav="-9.81"><i data-icon="earth"></i><span data-i18n="earth"></span></button>
                 <button data-grav="-1.62"><i data-icon="moon"></i><span data-i18n="moon"></span></button>

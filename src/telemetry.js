@@ -1,9 +1,11 @@
+import { duration } from './scales/profiles.js';
 import { SampleHistory, sceneSnapshot } from './telemetry-data.js';
 
 const COLORS = ['#49d3ff', '#ffab50', '#c2a5ff'];
 const WIDTH_SEC = 6;
 const compact = (value) => {
   const n = Math.abs(value);
+  if (n >= 1e9 || (n > 0 && n < .01)) return value.toExponential(1).replace('e+', 'e');
   if (n >= 1e6) return `${+(value / 1e6).toPrecision(3)}M`;
   if (n >= 1000) return `${+(value / 1000).toPrecision(3)}k`;
   return String(+value.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0));
@@ -25,14 +27,14 @@ export function exportSceneSnapshotJson(bridge, sceneCtx, sceneId, simTime) {
   download(
     JSON.stringify(snapshot, null, 2),
     'application/json',
-    `physx_${sceneId}_t${simTime.toFixed(1)}s.json`,
+    `physx_${sceneId}_t${snapshot.simTimeSec.toFixed(sceneCtx?.profile ? 3 : 1)}s.json`,
   );
 }
 
 // Four equal tick intervals including zero. Signed limits handle orbital PE,
 // upward gravity, and joint angles. The step-time channel has its own axis.
 function axis(min, max) {
-  const span = Math.max(0.04, max - min);
+  const span = max - min || 0.04;
   const base = 10 ** Math.floor(Math.log10(span / 4));
   for (const factor of [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 20]) {
     const step = base * factor;
@@ -41,8 +43,8 @@ function axis(min, max) {
   }
 }
 
-function drawPlot(ctx, w, h, rows, art, cursor) {
-  const left = 38,
+function drawPlot(ctx, w, h, rows, art, cursor, profile) {
+  const left = profile ? 47 : 38,
     right = w - (art ? 14 : 33);
   const top = 10,
     bottom = h - 22;
@@ -88,7 +90,7 @@ function drawPlot(ctx, w, h, rows, art, cursor) {
   for (let t = Math.ceil(start / interval) * interval; t <= start + WIDTH_SEC; t += interval) {
     ctx.moveTo(x(t), top);
     ctx.lineTo(x(t), bottom);
-    ctx.fillText(t + 's', x(t), bottom + 14, Math.min(42, 2 * (w - x(t) - 1)));
+    ctx.fillText(profile ? duration(t * profile.T) : t + 's', x(t), bottom + 14, Math.min(42, 2 * (w - x(t) - 1)));
   }
   ctx.stroke();
 
@@ -124,7 +126,7 @@ function drawPlot(ctx, w, h, rows, art, cursor) {
     ctx.fillStyle = '#e0ecff';
     const tx = Math.max(36, Math.min(w - 36, px));
     ctx.clearRect(0, bottom + 4, w, h - bottom - 4);
-    ctx.fillText(selected.time.toFixed(3) + ' s', tx, bottom + 14);
+    ctx.fillText(profile ? duration(selected.time * profile.T) : selected.time.toFixed(3) + ' s', tx, bottom + 14, 70);
   }
   for (let i = 0; i < 3; i++) {
     ctx.fillStyle = COLORS[i];
@@ -210,7 +212,7 @@ export class TelemetryOscilloscope extends SampleHistory {
     this.ctx.clearRect(0, 0, w, h);
     const rows = this.frozen ?? this.recent(WIDTH_SEC, this.replayTimeSec ?? Infinity);
     if (this.cursor) this.frozen = rows;
-    const selected = drawPlot(this.ctx, w, h, rows, art, this.cursor);
+    const selected = drawPlot(this.ctx, w, h, rows, art, this.cursor, this.profile);
     this.selectedTime = selected.time;
     const names = art
       ? [zh ? 'J2目标' : 'J2 cmd', 'J2', 'J3']
@@ -218,23 +220,26 @@ export class TelemetryOscilloscope extends SampleHistory {
         ? ['动能', '势能', '步耗']
         : ['KE', 'PE', 'Step'];
     const labels = selected.values.map((v, i) => {
-      const value = this.cursor ? +v.toFixed(3) : compact(v);
+      const value = this.cursor && !this.profile ? +v.toFixed(3) : compact(v);
       return `${names[i]} ${value}${art ? '°' : i === 2 ? 'ms' : 'J'}`;
     });
     labels.forEach((label, i) => {
       if (this.legend[i].data !== label) this.legend[i].data = label;
     });
     const hint = zh ? '左右键查值，Esc 返回实时' : 'Arrow keys to inspect, Esc for live data';
-    this.canvas.setAttribute('aria-label', `${selected.time.toFixed(3)} s, ${labels.join(', ')}. ${hint}`);
+    this.canvas.setAttribute('aria-label', `${duration(selected.time * (this.profile?.T ?? 1))}, ${labels.join(', ')}. ${hint}`);
   }
 
   renderTable(bridge, sceneCtx, t) {
     // Avoid repeated DOM work while the panel is collapsed.
     if (!this.bodyEl.getClientRects().length) return;
     const art = this.mode === 'articulation';
+    const p = sceneCtx.profile;
+    const unit = p?.mode === 'micro' ? 'mm' : p?.mode === 'celestial' ? 'km' : 'm';
+    const scale = unit === 'mm' ? 1e3 : unit === 'km' ? 1e-3 : 1;
     const headers = art
       ? [t.thJoint, t.thQCmd + ' °', t.thQAct + ' °', t.thQVel + ' °/s']
-      : [t.thBody, t.thPos + ' m', t.thSpeed + ' m/s', t.thState];
+      : [t.thBody, t.thPos + ' ' + unit, t.thSpeed + ' ' + unit + '/s', t.thState];
     const head = headers.join('|');
     if (head !== this.lastHead) {
       this.headEl.replaceChildren();
@@ -272,12 +277,13 @@ export class TelemetryOscilloscope extends SampleHistory {
         ];
       } else {
         const { actor, label, speed } = item;
-        const p = actor.getGlobalPose().get_p();
-        const pos = [p.get_x(), p.get_y(), p.get_z()].map((v) => v.toFixed(1)).join(', ');
+        const point = actor.getGlobalPose().get_p();
+        const pos = [point.get_x(), point.get_y(), point.get_z()]
+          .map(v => p ? compact(v * p.L * scale) : v.toFixed(1)).join(', ');
         const sleep = actor.isSleeping();
         const status = this.lang === 'zh' ? (sleep ? '休眠' : '活动') : sleep ? 'Sleep' : 'Active';
         tag = 'state-tag ' + (sleep ? 'sleep' : 'active');
-        values = [label, pos, speed.toFixed(2), status];
+        values = [label, pos, p ? compact(speed * p.speed * scale) : speed.toFixed(2), status];
       }
       values.forEach((value, i) => {
         const cell = row.cells[i] ?? row.insertCell();

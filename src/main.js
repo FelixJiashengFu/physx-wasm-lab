@@ -9,6 +9,8 @@ import { createTools } from './tools.js';
 import { bindDriving } from './driving.js';
 import { sharedTrials, trialControls, measurementUrl } from './measurement-link.js';
 import { parseSetup, setting } from './recipe.js';
+import { scaleNotes } from './scales/captions.js';
+import { modes, profileFor, duration, measured } from './scales/profiles.js';
 import { scenes, I18N } from './i18n.js';
 import {
   $,
@@ -21,6 +23,7 @@ import {
   toast,
   range,
   setRange,
+  setToolProfile,
   updateRange,
   prepareLayout,
   localize,
@@ -132,12 +135,14 @@ function updateInfo() {
   if (picked) {
     const v = picked.actor.getLinearVelocity();
     const speed = Math.hypot(v.get_x(), v.get_y(), v.get_z());
+    const profile = ctx.profile;
     const coords = picked.mesh.position
       .toArray()
-      .map((n) => n.toFixed(2))
+      .map(n => profile ? measured(n, 'm', profile).split(' ')[0] : n.toFixed(2))
       .join(', ');
     $('objectData').textContent =
-      picked.actor.getMass().toFixed(2) + ' kg  ·  ' + speed.toFixed(2) + ' m/s\n(' + coords + ') m';
+      measured(picked.actor.getMass(), 'kg', profile) + ' · ' + measured(speed, 'm/s', profile) +
+      '\n(' + coords + ') ' + measured(1, 'm', profile).split(' ')[1];
   }
   const total = bridge.dynamicEntries.length;
   let awake = 0;
@@ -146,9 +151,13 @@ function updateInfo() {
   $('mStep').textContent = live() ? stepMs.toFixed(2) : '—';
   $('dofs').textContent = ctx.art ? ctx.art.getDofs() + ' DOF' : '';
   $('readout').textContent =
-    live() || scales[ctx.id] || ['galton', 'sluice', 'suspension', 'friction', 'ships'].includes(ctx.id)
+    live() || ctx.profile || scales[ctx.id] || ['galton', 'sluice', 'suspension', 'friction', 'ships'].includes(ctx.id)
       ? (ctx.readout?.(lang) ?? '')
       : '';
+  if (ctx.profile) {
+    const elapsed = (replayFrame ?? poses.last) / HZ * ctx.profile.T;
+    $('physicalTime').textContent = 't = ' + duration(elapsed);
+  }
   timeline.min = poses.first;
   timeline.max = poses.last;
   timeline.value = replayFrame ?? poses.last;
@@ -181,7 +190,46 @@ function linkMeasurements() {
   $('measureTrial').hidden = !sharedTrials.includes(ctx.id) && !['friction', 'pendulum'].includes(ctx.id);
 }
 
+let selectedMode;
+function showLibrary(mode) {
+  selectedMode = mode;
+  active('[data-lab-mode]', btn => btn.dataset.labMode === mode);
+  $('allScenes').setAttribute('aria-pressed', String(!mode));
+  for (const btn of all('[data-scene]')) {
+    const category = profileFor(btn.dataset.scene)?.mode ?? 'bench';
+    btn.hidden = !!mode && category !== mode;
+  }
+  for (const label of all('#presetGrid .category')) {
+    label.hidden = !!mode && (mode !== 'bench' || label.dataset.i18n === 'modesTitle');
+  }
+  $('presetGrid').dataset.filter = mode ?? '';
+  $('presetGrid').scrollTop = 0;
+}
+
+function showProfile() {
+  const p = ctx.profile;
+  const space = p?.mode === 'celestial';
+  $('stage').dataset.domain = p?.mode ?? '';
+  $('scaleCaption').hidden = $('unitsHelp').hidden = !p;
+  $('gravSlider').closest('label').hidden = document.querySelector('.mini-pills').hidden = space;
+  $('gridChk').closest('label').hidden = space;
+  $('fieldOnly').hidden = !space;
+  setToolProfile(p);
+  if (!p) return;
+  const zh = lang === 'zh';
+  $('scaleName').textContent = modes[p.mode].name[zh ? 0 : 1];
+  $('scaleUnit').textContent = (zh ? '1 单位 = ' : '1 unit = ') + p.grid;
+  const time = duration(p.T);
+  const rate = HZ * p.substeps;
+  $('scaleDetails').textContent = zh
+    ? '时间轴每秒对应 ' + time + ' 的物理时间，计算 ' + rate + ' 步。位置与速度按实际尺度换算，导出使用米、千克和秒。'
+    : 'One timeline second covers ' + time + ' of physical time in ' + rate + ' steps. Exports use metres, kilograms and seconds.';
+  $('scaleNote').textContent = scaleNotes[ctx.id][zh ? 0 : 1];
+}
+
 function showScene() {
+  showProfile();
+  if (selectedMode && (ctx.profile?.mode ?? 'bench') !== selectedMode) showLibrary(ctx.profile?.mode);
   linkMeasurements();
   const [name, , caption] = scenes[ctx.id][lang === 'zh' ? 0 : 1];
   $('sceneTitle').textContent = name;
@@ -189,7 +237,7 @@ function showScene() {
   $('tableCaption').textContent = t()[ctx.art ? 'joints' : 'fastest'];
   $('stage').dataset.experiment = ctx.id;
   // Special material experiments reserve the main panel for their own controls.
-  const compact = scales[ctx.id] || ['articulation', 'suspension', 'sluice', 'rover'].includes(ctx.id);
+  const compact = ctx.profile || scales[ctx.id] || ['articulation', 'suspension', 'sluice', 'rover'].includes(ctx.id);
   const anchor = compact ? $('solverIterSlider').closest('label') : document.querySelector('.solver');
   anchor.before($('materials'));
   labelAction();
@@ -220,6 +268,7 @@ function showScene() {
       (ctx.id === 'pendulum' && control.onClick)
     )
       poses.first = poses.last;
+    if (ctx.profile) ctx.onAfterSync?.(poses.last / HZ);
     if (control.onClick) {
       setPaused(false);
       setDrawer();
@@ -235,6 +284,7 @@ function setGravity(g) {
   setRange('grav', g);
   active('[data-grav]', (btn) => Number(btn.dataset.grav) === g);
   bridge.setGravityY(g);
+  if (ctx?.id === 'loop' && live() && poses.last >= 0) ctx.onAfterSync(poses.last / HZ);
   if (ctx) linkMeasurements();
 }
 
@@ -249,8 +299,9 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
   studio.controls.enableDamping = false;
   studio.controls.update();
   studio.controls.enableDamping = true;
+  const profile = profileFor(id);
   const sceneGravity = keepGravity ? bridge.gravityY : zeroGravity.has(id) ? 0 : gravity;
-  const requestedGravity = params
+  const requestedGravity = profile?.mode === 'celestial' ? 0 : params
     ? setting(params, 'grav', { min: -20, max: 2, step: 0.01, value: sceneGravity })
     : sceneGravity;
   if (params && scales[id]) tiers.set(id, setting(params, 'scale', { min: 1, max: 3, step: 1, value: 2 }));
@@ -263,7 +314,11 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
         trialControls(id).map((d, i) => setting(params, 'c' + i, d)),
       );
   }
-  ctx = buildScene(id, bridge, studio.camera, studio.controls, {
+  if (profile) {
+    bridge.setGravityY(requestedGravity);
+    if (params) sceneSettings.delete(id);
+  }
+  const build = () => buildScene(id, bridge, studio.camera, studio.controls, {
     random,
     scale: tierFor(id),
     trial: sceneSettings.get(id),
@@ -276,17 +331,27 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
     cradleDrop: drop,
     orbitalGM: value('orbitalGM'),
   });
-  if (params && ctx.controls && !sharedTrials.includes(id)) {
+  ctx = build();
+  if (params && profile) {
+    // Validate against the actual controls before a saved value changes geometry.
+    const values = ctx.controls.map((d, i) => d.onClick ? undefined : setting(params, 'c' + i, d));
+    sceneSettings.set(id, values);
+    if (ctx.controls.some((d, i) => d.restart && values[i] !== d.value)) {
+      ctx.dispose?.();
+      random = seededRandom(12345);
+      ctx = build();
+    }
+  } else if (params && ctx.controls && !sharedTrials.includes(id)) {
     sceneSettings.set(
       id,
       ctx.controls.map((d, i) => (d.onInput ? setting(params, 'c' + i, d) : undefined)),
     );
   }
   bridge.bodyLimit = Math.max(300, bridge.dynamicEntries.length + 100);
-  studio.setScale({
+  studio.setScale(profile?.span ?? {
     suspension: 34, fabric: 19, rover: 38, sluice: 22, ships: 36,
     spectrometer: 22, diffraction: 19, compression: 19, gyroscopes: 38, parachutes: 42, domains: 20,
-  }[id]);
+  }[id], profile?.mode === 'celestial', $('gridChk').checked);
   const saved = sceneSettings.get(id);
   if (saved)
     ctx.controls.forEach((d, i) => {
@@ -345,17 +410,22 @@ function advance() {
   }
   const dt = 1 / HZ;
   const time = poses.last / HZ;
-  for (const k of bridge.kinematicEntries) k.update(time, k.actor);
+  const substeps = ctx.profile?.substeps ?? 1;
   if (ctx.art) driveArm(time);
   // Keep the 60 Hz solver and samples running when the visible scene is idle.
   const moving =
     ctx.art || bridge.kinematicEntries.length || bridge.dynamicEntries.some((e) => !e.actor.isSleeping());
   tools.beforeStep();
-  ctx.onBeforeStep?.(dt, time);
-  const start = performance.now();
-  bridge.pxScene.simulate(dt);
-  bridge.pxScene.fetchResults(true);
-  stepMs = performance.now() - start;
+  stepMs = 0;
+  for (let j = 0; j < substeps; j++) {
+    const t0 = time + j * dt / substeps;
+    for (const k of bridge.kinematicEntries) k.update(t0, k.actor);
+    ctx.onBeforeStep?.(dt / substeps, t0);
+    const start = performance.now();
+    bridge.pxScene.simulate(dt / substeps);
+    bridge.pxScene.fetchResults(true);
+    stepMs += performance.now() - start;
+  }
   bridge.syncMeshes($('sleepColorChk').checked);
   ctx.onAfterSync?.(time + dt);
   if (moving || bridge.dynamicEntries.some((e) => !e.actor.isSleeping())) studio.invalidate();
@@ -450,6 +520,7 @@ function setupLink() {
 
 function openSetup() {
   const { id, params, solver, drop: count, mode: drive } = parseSetup(location.hash || '#spectrometer');
+  showLibrary(profileFor(id)?.mode);
   if (!params) return load(id);
   for (const [key, initial] of defaults) {
     const el = $(key + 'Slider');
@@ -607,10 +678,24 @@ function focusMode() {
 }
 
 function setupActions() {
+  on('allScenes', () => showLibrary());
+  for (const btn of all('[data-lab-mode]')) {
+    btn.onclick = () => {
+      const next = btn.dataset.labMode;
+      showLibrary(next);
+      if (ctx.profile?.mode === next) return;
+      load(modes[next].ids[0]);
+      window.history.replaceState(null, '', '#' + ctx.id);
+      document.querySelector('.scroll').scrollTop = 0;
+      setPaused(false);
+    };
+  }
   for (const btn of all('[data-scene]'))
     btn.onclick = () => {
       setDrawer();
       if (ctx.id !== btn.dataset.scene) {
+        const profile = profileFor(btn.dataset.scene);
+        if (profile) showLibrary(profile.mode);
         load(btn.dataset.scene);
         window.history.replaceState(null, '', '#' + ctx.id);
         document.querySelector('.scroll').scrollTop = 0;
@@ -631,7 +716,12 @@ function setupActions() {
   on('unpick', () => tools.clear());
   on('spawnBatchBtn', spawn);
   on('shockwaveBtn', () => tools.blastCenter(new THREE.Vector3(0, ctx.id === 'orbital' ? 5.2 : 0.5, 0)));
-  on('pauseBtn', () => setPaused(!paused));
+  on('pauseBtn', () => {
+    setPaused(!paused);
+    // The live readout is throttled. Freeze the range at the actual last
+    // sample so a single back/forward pair always returns to the live pose.
+    updateInfo();
+  });
   on('stepOnceBtn', () => {
     setPaused(true);
     advance();

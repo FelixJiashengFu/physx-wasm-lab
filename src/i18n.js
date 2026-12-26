@@ -1,3 +1,5 @@
+import { scaleCaptions } from './scales/captions.js';
+
 // Scene titles, library subtitles and viewport captions.
 export const scenes = {
   spectrometer: [
@@ -96,10 +98,16 @@ export const scenes = {
     ['轨道引力井', '中心引力场', '调节中心引力，观察轨道形状的变化。'],
     ['Gravity well', 'Orbital dynamics', 'Vary the central attraction to reshape the orbits.'],
   ],
+  ...scaleCaptions,
 };
 
 const strings = {
-  arrays: ['大型实验 · 新增', 'New large-scale labs'],
+  arrays: ['大规模实验', 'Many-body labs'],
+  allScenes: ['全部', 'All'],
+  modeGroup: ['选择物理尺度', 'Select physical scale'],
+  modesTitle: ['尺度实验', 'Scale labs'],
+  timeScale: ['实验提示与单位', 'Experiment notes & units'],
+  fieldOnly: ['天体引力由轨道模型计算', 'Gravity from the orbital model'],
   scale: ['刚体数量', 'Dynamic bodies'],
   resize: ['切换规模会重新开始', 'Resets the run'],
   large: ['大型实验', 'Large-scale experiments'],
@@ -240,6 +248,8 @@ export const I18N = Object.fromEntries(
 );
 
 export const guide = [
+  ['在场景库选择尺度可进入对应实验。标题上方显示每个模型单位的长度和已过的物理时间。底部时间轴按播放秒计，导出使用国际单位制。',
+   'Choose a scale in the library. The caption shows length per model unit and elapsed physical time. The timeline uses playback seconds. Exports use SI units.'],
   ['越野车驾驶、制动', 'WASD / B', 'Rover drive, brake', 'WASD / B'],
   ['旋转、平移、缩放', '左键拖动、右键拖动、滚轮', 'Orbit, pan, zoom', 'Drag, right-drag, scroll'],
   ['选择、抓取、发射、爆破', '1 / 2 / 3 / 4', 'Inspect, grab, shoot, blast', '1 / 2 / 3 / 4'],

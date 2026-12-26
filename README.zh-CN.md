@@ -2,14 +2,31 @@
 
 [English](README.md) · [实验台操作手册](docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [桥梁载荷实验数据](examples/bridge-load.csv)
 
-浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js 驱动 **24 个实验主题**。界面支持中文和英文。
+浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js 驱动 **36 个实验主题**。界面支持中文和英文。
 
 - **[实验台](https://felixjiashengfu.github.io/physx-wasm-lab/)** 可以直接操纵刚体、回放最近 12 秒，导出最近 60 秒的采样。试试让重卡通过 36 米悬索桥、驾驶六轮越野车，或让 4,320 颗粒子通过闸门。[实验台操作手册](docs/experiments.zh-CN.md)介绍所有场景与模型假设。
 - **[测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)** 提供其中 12 个主题的测量装置，可固定曲线、对比试次、自动扫参。实验台的五轨斜面使用固定材料，测量模式的双轨斜面可以调整两条轨道的摩擦系数。多摆波在测量模式下还可以改变摆长和摆球数。
 
 从实验台的场景库进入「测量模式」，或打开 `measure.html?scene=bridge`。旧版 `?scene=wave&count=12` 等设置链接会进入测量模式。
 
-## 六个新增大型实验
+## 四种尺度，12 个新实验
+
+点击场景库上方的尺度即可切换实验组。选「全部 36」回到完整列表。下表中每个实验都可直接打开。
+
+| 模式 | 实验一 | 实验二 | 实验三 |
+| --- | --- | --- | --- |
+| **微观** | [振动筛分](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) | [微珠沉降](https://felixjiashengfu.github.io/physx-wasm-lab/#settling) | [带电微滴分选](https://felixjiashengfu.github.io/physx-wasm-lab/#deflector) |
+| **常规** | [台球开球](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) | [耦合振子](https://felixjiashengfu.github.io/physx-wasm-lab/#beats) | [回环轨道](https://felixjiashengfu.github.io/physx-wasm-lab/#loop) |
+| **工程** | [落石拦截试验](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) | [摩天楼减振对照](https://felixjiashengfu.github.io/physx-wasm-lab/#damper) | [磁力滑跃发射](https://felixjiashengfu.github.io/physx-wasm-lab/#launch) |
+| **天体** | [双星共舞](https://felixjiashengfu.github.io/physx-wasm-lab/#binary) | [霍曼变轨](https://felixjiashengfu.github.io/physx-wasm-lab/#transfer) | [木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby) |
+
+[<img src="assets/sieve.webp" width="23%" alt="振动筛分">](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) [<img src="assets/breakshot.webp" width="23%" alt="台球开球">](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) [<img src="assets/rockfall.webp" width="23%" alt="落石拦截试验">](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) [<img src="assets/binary.webp" width="23%" alt="双星共舞">](https://felixjiashengfu.github.io/physx-wasm-lab/#binary)
+
+**从一个对照开始。** 进入「回环轨道」，在地球重力下比较 9 m/s 与 14 m/s。再切换「木星引力弹弓」，把飞掠侧从 +1 改为 −1，等待探测器飞出参考圈，比较两次的日心速率变化。
+
+展开「实验提示与单位」查看模型假设。标题处显示物理时间，底部时间轴以播放秒计。CSV 的 `sim_time_s` 与 JSON 的 `simTimeSec` 都是换算后的物理秒。新实验的 JSON 还提供 `scale` 和各刚体的 SI 数据，专属测量字段的单位见字段名。[实验手册](docs/experiments.zh-CN.md)列出了每组的尺度与复现实验步骤。
+
+## 六个可调规模的大型实验
 
 ![磁扇形质谱仪的三束离子轨迹与探测器](docs/sector.png)
 

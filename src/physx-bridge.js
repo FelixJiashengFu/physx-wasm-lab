@@ -183,6 +183,13 @@ export class PhysXBridge {
     this.setDebugVisualization(this.debugEnabled);
   }
 
+  enableFloor(enabled) {
+    const P = this.PhysX;
+    const shape = P.SupportFunctions.prototype.PxActor_getShape(this.groundActor, 0);
+    shape.setFlag(P.PxShapeFlagEnum.eSCENE_QUERY_SHAPE, enabled);
+    shape.setFlag(P.PxShapeFlagEnum.eSIMULATION_SHAPE, enabled);
+  }
+
   rebuildWithSolver(solverType) {
     this.solverType = solverType === 'PGS' ? 'PGS' : 'TGS';
     this.clearScene();

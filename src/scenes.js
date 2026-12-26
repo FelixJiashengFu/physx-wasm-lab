@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import { micro } from './scales/micro.js';
+import { bench } from './scales/bench.js';
+import { engineering } from './scales/engineering.js';
+import { celestial } from './scales/celestial.js';
+import { profileFor } from './scales/profiles.js';
 
 import { sharedTrials, buildTrial } from './measurement-link.js';
 import { buildShips } from './large/ships.js';
@@ -15,6 +20,8 @@ import { buildDomains } from './large/domains.js';
 import { buildStackScene } from './tower.js';
 import { buildExperiment } from './experiments.js';
 
+const scaleBuilders = { ...micro, ...bench, ...engineering, ...celestial };
+
 export const PALETTE = [0x1c60ff, 0xff7815, 0x49b7ff, 0xdae9ff, 0x7847ec, 0x0abfaf];
 
 /**
@@ -25,6 +32,14 @@ export const PALETTE = [0x1c60ff, 0xff7815, 0x49b7ff, 0xdae9ff, 0x7847ec, 0x0abf
  */
 export function buildScene(sceneId, bridge, camera, controls, options = {}) {
   bridge.clearScene();
+  const profile = profileFor(sceneId);
+  bridge.enableFloor(profile?.mode !== 'celestial');
+  if (profile) {
+    const ctx = scaleBuilders[sceneId](bridge, camera, controls, options);
+    ctx.profile = profile;
+    return ctx;
+  }
+
 
   if (sceneId === 'spectrometer') return buildSpectrometer(bridge, camera, controls, options);
   if (sceneId === 'diffraction') return buildDiffraction(bridge, camera, controls, options);
