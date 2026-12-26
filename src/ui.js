@@ -1,3 +1,4 @@
+import { modes, profileFor, measured } from './scales/profiles.js';
 import { PER_LAYER } from './large/sluice.js';
 import { guide, I18N, scenes } from './i18n.js';
 
@@ -20,9 +21,13 @@ export function active(selector, match) {
 
 export function prepareLayout() {
   for (const el of all('[data-icon]')) el.outerHTML = icon(el.dataset.icon);
+  $('modeGroup').innerHTML = Object.entries(modes).map(([id, m]) =>
+    '<button data-lab-mode="' + id + '" aria-pressed="false"><b></b><small>' + m.range + '</small></button>',
+  ).join('');
   $('presetGrid').innerHTML = Object.keys(scenes)
     .map(
       (id) =>
+        (id === 'sieve' ? '<div class="category" data-i18n="modesTitle"></div>' : '') +
         (id === 'spectrometer' ? '<div class="category" data-i18n="arrays"></div>' : '') +
         (id === 'suspension'
           ? '<div class="category" data-i18n="large"></div>'
@@ -31,7 +36,7 @@ export function prepareLayout() {
             : id === 'stack'
               ? '<div class="category" data-i18n="basic"></div>'
               : '') +
-        '<button data-scene="' +
+        '<button data-family="' + (profileFor(id)?.mode ?? 'original') + '" data-scene="' +
         id +
         '"><img src="' +
         preview((sharedTrials.includes(id) ? './src/previews/' : './assets/') + id + '.webp') +
@@ -109,6 +114,9 @@ export function localize(lang) {
     if (!el.textContent.trim()) el.setAttribute('aria-label', el.title);
   }
   for (const el of all('[data-aria]')) el.setAttribute('aria-label', t[el.dataset.aria]);
+  for (const btn of all('[data-lab-mode]')) {
+    btn.querySelector('b').textContent = modes[btn.dataset.labMode].name[idx];
+  }
   for (const btn of all('[data-scene]')) {
     const [title, sub] = scenes[btn.dataset.scene][idx];
     btn.querySelector('b').textContent = title;
@@ -137,11 +145,19 @@ const formats = {
   solverIter: (v) => v + ' / ' + Math.max(1, Math.round(v / 4)),
 };
 const units = { power: ' m/s', blastRadius: ' m', wreckMass: ' kg', j1: '°', j2: '°', j3: '°', j4: '°' };
+let toolProfile;
+export function setToolProfile(profile) {
+  toolProfile = profile;
+  setRange('power');
+  setRange('blastRadius');
+}
 export function setRange(name, next) {
   const el = $(name + 'Slider');
   if (next !== undefined) el.value = String(next);
   const v = Number(el.value);
-  $(name + 'Val').textContent = formats[name]?.(v) ?? v + (units[name] ?? '');
+  $(name + 'Val').textContent = toolProfile && (name === 'power' || name === 'blastRadius')
+    ? measured(v, units[name].trim(), toolProfile)
+    : formats[name]?.(v) ?? v + (units[name] ?? '');
   updateRange(el);
 }
 

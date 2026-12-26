@@ -2,9 +2,74 @@
 
 [返回中文指南](../README.zh-CN.md) · [实验台](https://felixjiashengfu.github.io/physx-wasm-lab/) · [测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)
 
-实验台包含 24 个主题，其中 11 个是大型实验。手机上点「场景库」或「实验设置」打开对应面板。下载源码后在项目根目录运行 `python3 -m http.server 3000`，再访问 [localhost:3000](http://localhost:3000/)。浏览器需要支持 WebGL 2 和 WebAssembly。
+实验台包含 36 个主题，包含原有的 24 项和四组尺度实验。手机上点「场景库」或「实验设置」打开对应面板。下载源码后在项目根目录运行 `python3 -m http.server 3000`，再访问 [localhost:3000](http://localhost:3000/)。浏览器需要支持 WebGL 2 和 WebAssembly。
 
-## 新增的六个大型实验
+## 如何切换尺度
+
+在场景库选择「微观」「常规」「工程」「天体」，点击「全部 36」恢复完整列表。四个尺度对应各自的实验和模型。切换时重建场景，原有 24 项保持原来的尺寸和操作。场景库上的范围表示实验类别，不能用作求解器精度保证。可在「实验提示与单位」内查看当前换算。
+
+| 模型 | 一个长度单位 | 时间轴每秒对应物理时间 | 每帧求解步数 |
+| --- | ---: | ---: | ---: |
+| 微观 | 1 mm | 约 31.62 ms | 4 |
+| 常规 | 1 m | 1 s | 耦合振子 1，台球和回环 4 |
+| 工程 | 100 m | 10 s | 1 |
+| 双星共舞 | 0.1 AU | 2,000,000 s | 1 |
+| 霍曼变轨 | 2,000 km | 2,000 s | 1 |
+| 木星引力弹弓 | 100,000 km | 10,000 s | 1 |
+
+每个时间轴秒记录 60 帧。标题里的 t 和示波器的横轴显示物理时间，暂停后可用单步键推进一帧。新实验 CSV 中的 `timeline_s` 记录时间轴秒，`sim_time_s` 记录物理秒。JSON 的 `scale` 记录换算因子，刚体位置、质量、速度按 m、kg、m/s 输出。天体的外观和点选包络有放大，`dims` 描述模型几何，不能据此推算星体密度。专属测量可能使用 mm、km、天等单位，见各字段名。
+
+### [振动筛分](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve)
+
+固定振频为 70 Hz，比较 0.25、0.55 和 0.95 mm 的筛缝。在相同时间轴时刻比较筛下数量。青珠直径为 0.36 mm，橙珠为 0.76 mm，各 120 颗。颗粒按硬球接触，未模拟黏附力。
+
+### [微珠沉降](https://felixjiashengfu.github.io/physx-wasm-lab/#settling)
+
+在零逆流下，将液体黏度从 90 提高到 180 mPa·s，观察三种直径的微珠接近终端速度的过程。斯托克斯模型预测沉速与直径平方成正比，与黏度成反比。流体速度由用户指定，忽略壁面修正和流体反馈。
+
+### [带电微滴分选](https://felixjiashengfu.github.io/physx-wasm-lab/#deflector)
+
+固定入射速度为 260 mm/s，比较 +16 和 −16 kV/m。红、青、蓝微滴电荷分别为 +1、0、−1 pC。对比探测器上的平均横向偏移。忽略空气阻力和微滴之间的作用力。
+
+### [台球开球](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot)
+
+在无袋放大练习台上固定击球速度，只把角度改变 2°，再点击「重新摆球并开球」。对比同一时刻 15 个彩球的均方根位移和运动球数。计数阈值为 0.1 m/s，阻尼近似表示台面损耗。
+
+### [耦合振子](https://felixjiashengfu.github.io/physx-wasm-lab/#beats)
+
+两车质量各 1 kg，外侧弹簧刚度 24 N/m。先将中央弹簧设为 0，重新释放蓝车，再以 6 N/m 重复。查看橙车位移和两车间的能量交换。只保留沿轨道方向的一维运动。
+
+### [回环轨道](https://felixjiashengfu.github.io/physx-wasm-lab/#loop)
+
+保持地球重力，先试 9 m/s，再试 14 m/s。球心路径半径为 3.15 m，理想无摩擦临界入环速度为 √(5gR)，约 12.43 m/s。128 段真实接触面会引入数值损耗，临界附近两种求解器可能出现不同结果。
+
+### [落石拦截试验](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall)
+
+保持相同的 72 颗岩块初态，对比 0、60、300 m 高的挡墙。岩块用球形碰撞体近似，岩心越过橙线后累计一次。结果适合比较参数对模型的影响。
+
+### [摩天楼减振对照](https://felixjiashengfu.github.io/physx-wasm-lab/#damper)
+
+橙塔无附加阻尼器，蓝塔装有调谐质量阻尼器。风载周期设为 10 s，将调谐频率比从 50% 改为 95%，比较两个屋顶的峰值位移。模型只保留一阶横向振动，楼层外观由模态形状重建。
+
+### [磁力滑跃发射](https://felixjiashengfu.github.io/physx-wasm-lab/#launch)
+
+先设零阻力，调节直线电机的净加速度，再加入线性阻力。对照离轨速率、最高点和首次着地的水平射程。轨道驱动补偿沿坡重力，测量完成后附加制动。三项工程实验均为教学近似，不可用作工程设计依据。
+
+### [双星共舞](https://felixjiashengfu.github.io/physx-wasm-lab/#binary)
+
+主星质量为一个太阳质量。固定质量比改变双星间距，用实测首圈周期检查 T² 与间距三次方的比例。两星围绕共同质心运动，显示半径为示意大小。
+
+### [霍曼变轨](https://felixjiashengfu.github.io/physx-wasm-lab/#transfer)
+
+从半径 8,000 km 的起始轨道出发，选定 18,000 km 目标轨道。比较第二次点火量 0% 和 100% 对轨道半径的影响。点火视为瞬时速度增量。
+
+### [木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby)
+
+近木点半径设为 250,000 km，双曲线余速设为 18 km/s，比较两侧飞掠。系统在木星参考系中积分，在距木星中心 120 万 km 的进出口比较日心速率，木星公转速度近似恒定。探测器出界后重复发射，保留上一次结果。
+
+天体实验使用局部二体模型。引力参数参见 [JPL 天体动力学参数](https://ssd.jpl.nasa.gov/astro_par.html)和 [JPL 卫星系统参数](https://ssd.jpl.nasa.gov/sats/phys_par/)。轨道外观与读数用于教学对照。
+
+## 六个可调规模的大型实验
 
 这组实验在「实验设置」顶部显示三档动态刚体数量，默认使用中档。切换档位会重新开始计算。做对照时请固定档位、求解器和重力，只改变一个变量。复制参数链接可以重建相同的数值设置。CSV 按 60 Hz 保存实验读数，JSON 的 `measurements` 包含当前值。尚未发生的命中或落地事件在 CSV 中留空，在 JSON 中为 `null`。
 

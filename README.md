@@ -2,7 +2,7 @@
 
 [中文指南](README.zh-CN.md) · [中文实验手册](./docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Download offline HTML](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [Sample sweep CSV](examples/bridge-load.csv)
 
-Explore **24 experiment topics** with NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The interface switches between English and Chinese.
+Explore **36 experiment topics** with NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The interface switches between English and Chinese.
 
 - **[Workbench](https://felixjiashengfu.github.io/physx-wasm-lab/)** lets you manipulate 3D models and replay the last 12 seconds. Start with three ion beams in the magnetic sector, or open a double slit in the wave tank.
 - **[Measurement mode](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&lang=en)** provides detailed measurements for 12 of those topics. Pin one run as a reference or [sweep a parameter](#try-a-load-test) across two solvers. The cable-stayed bridge uses a rolling ball to measure midspan sag.
@@ -11,7 +11,24 @@ Explore **24 experiment topics** with NVIDIA PhysX 5.12.0 WebAssembly and Three.
 
 ![PhysX Lab. Three beams entering the magnetic sector and striking the detector at different positions.](./docs/sector.png)
 
-## Six new large-scale experiments
+## Four scales and 12 new experiments
+
+Choose a scale in the library to open its first experiment. **All 36** restores the full list. Follow a link below to open a specific setup.
+
+| Mode | Experiment 1 | Experiment 2 | Experiment 3 |
+| --- | --- | --- | --- |
+| **Micro** | [Vibrating sieve](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) | [Bead settling](https://felixjiashengfu.github.io/physx-wasm-lab/#settling) | [Droplet sorter](https://felixjiashengfu.github.io/physx-wasm-lab/#deflector) |
+| **Everyday** | [Pool break](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) | [Coupled carts](https://felixjiashengfu.github.io/physx-wasm-lab/#beats) | [Loop the loop](https://felixjiashengfu.github.io/physx-wasm-lab/#loop) |
+| **Engineering** | [Rockfall barrier](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) | [Skyscraper dampers](https://felixjiashengfu.github.io/physx-wasm-lab/#damper) | [Maglev launch](https://felixjiashengfu.github.io/physx-wasm-lab/#launch) |
+| **Celestial** | [Binary stars](https://felixjiashengfu.github.io/physx-wasm-lab/#binary) | [Hohmann transfer](https://felixjiashengfu.github.io/physx-wasm-lab/#transfer) | [Jupiter flyby](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby) |
+
+[<img src="assets/sieve.webp" width="23%" alt="Vibrating sieve">](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) [<img src="assets/breakshot.webp" width="23%" alt="Pool break">](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) [<img src="assets/rockfall.webp" width="23%" alt="Rockfall barrier">](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) [<img src="assets/binary.webp" width="23%" alt="Binary stars">](https://felixjiashengfu.github.io/physx-wasm-lab/#binary)
+
+**Try a comparison.** Under Earth gravity, launch into the loop at 9 and 14 m/s. Then switch to the Jupiter flyby. Change the side from +1 to −1 and compare heliocentric speed changes after exit.
+
+Open **Experiment notes & units** for scaling and assumptions. The caption displays physical time. The transport clock counts timeline seconds. CSV `sim_time_s` and JSON `simTimeSec` give physical seconds. New JSON snapshots include `scale` and SI body states. Measurement keys identify their own units. The micro labs, pool and loop take four PhysX substeps per sample. Engineering uses 100 m and 10 s per model unit. The three two-body demonstrations use local frames and enlarged stars or spacecraft. The scale ranges describe experiment families. Each model has its own geometry, dynamics and conversion factors.
+
+## Six scalable many-body experiments
 
 Choose a **dynamic body count** in the experiment panel. The middle setting is the default. Switching counts restarts that experiment. Copy a setup link to share the scale, solver and slider values. The highest settings may run slower than real time. All six add measurements to the 60 Hz CSV and the JSON snapshot’s `measurements` object. A blank CSV cell means that an event has yet to occur.
 
@@ -73,7 +90,7 @@ Use the scene library or append the fragment in the first column to the app URL.
 | Timeline | Scrub up to 12 seconds of recent poses, play them back and return to the live solver. |
 | Scope | Hover, touch or use arrow keys to inspect a six-second window. Expand to see live joint states or the fastest four bodies. |
 
-- The simulation advances in fixed 1/60 s increments. Telemetry samples every step. Rendering has its own cadence. Stress tests can run slower than wall time on less powerful devices. Lower the grain count or disable debug lines to reduce load.
+- The workbench samples every 1/60 timeline second. Scaled scenes convert time and may take several physics steps per sample. Rendering has its own cadence. Stress tests can run slower than wall time on less powerful devices. Lower the grain count or disable debug lines to reduce load.
 - **CSV** holds up to 60 seconds of samples. Rigid-body energy includes translation, rotation and gravitational potential. The orbit scene includes the softened central potential. These channels exclude work by actuators, spring energy, aerodynamic energy and fluid energy. Joint angles use degrees in the UI and radians in data exports.
 - **JSON** exports live body and joint states, including velocities and orientations. **PNG** saves the 3D viewport. Setup links restart an experiment from its parameters. They omit past actions, current body poses and vehicle progress.
 - **Playback is view-only.** Seeking changes render transforms and the scope while leaving PhysX untouched. Replacing a setup, breaking structural connections, or evicting old projectiles can shorten the available history. Switching between TGS and PGS rebuilds the scene. The same seeded initial inputs support comparisons between the two solvers.

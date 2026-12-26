@@ -42,6 +42,11 @@ export function computeMechanicalEnergy(bridge, sceneCtx) {
     rotational += 0.5 * omega.multiply(omega).dot(inertia);
     pe += mass * (-bridge.gravityY * center.y + (sceneCtx?.potentialPerKg?.(center) ?? 0));
   }
+  pe += sceneCtx?.extraPotential?.() ?? 0;
+  const joules = sceneCtx?.profile?.energy ?? 1;
+  linear *= joules;
+  rotational *= joules;
+  pe *= joules;
   return { linear, rotational, ke: linear + rotational, pe, total: linear + rotational + pe };
 }
 
@@ -54,35 +59,40 @@ function readJoints(joints) {
   }));
 }
 
-function bodyState(actor, label) {
+function bodyState(actor, label, profile) {
   const pose = actor.getGlobalPose();
   return {
     label,
-    mass: actor.getMass(),
-    position: vec(pose.get_p(), position).toArray(),
+    mass: actor.getMass() * (profile?.M ?? 1),
+    position: vec(pose.get_p(), position).multiplyScalar(profile?.L ?? 1).toArray(),
     quaternion: quat(pose.get_q(), orientation).toArray(),
-    linearVelocity: vec(actor.getLinearVelocity(), velocity).toArray(),
-    angularVelocity: vec(actor.getAngularVelocity(), omega).toArray(),
+    linearVelocity: vec(actor.getLinearVelocity(), velocity).multiplyScalar(profile?.speed ?? 1).toArray(),
+    angularVelocity: vec(actor.getAngularVelocity(), omega).divideScalar(profile?.T ?? 1).toArray(),
   };
 }
 
 export function sceneSnapshot(bridge, sceneCtx, sceneId, simTime) {
+  const p = sceneCtx?.profile;
   return {
+    ...(p ? {
+      scale: { mode: p.mode, metresPerUnit: p.L, secondsPerUnit: p.T, kgPerUnit: p.M,
+        stepsPerFrame: p.substeps, timelineSec: simTime, units: 'SI' },
+    } : {}),
     engine: `NVIDIA PhysX ${bridge.versionString} (WASM)`,
     solver: bridge.solverType,
     solverIterations: { pos: bridge.solverPosIters, vel: bridge.solverVelIters },
     scene: sceneId,
     ...(sceneCtx?.metrics ? { measurements: sceneCtx.metrics() } : {}),
-    simTimeSec: simTime,
+    simTimeSec: simTime * (p?.T ?? 1),
     gravity: [0, bridge.gravityY, 0],
     rigidBodies: bridge.dynamicEntries.map(({ actor, label, type, dims }) => ({
-      ...bodyState(actor, label),
+      ...bodyState(actor, label, p),
       type,
-      dims: [...dims],
+      dims: dims.map(n => n * (p?.L ?? 1)),
       sleeping: actor.isSleeping(),
     })),
     kinematicBodies: bridge.kinematicEntries.map(({ actor, label }, i) =>
-      bodyState(actor, label ?? `Kinematic_${i + 1}`),
+      bodyState(actor, label ?? `Kinematic_${i + 1}`, p),
     ),
     articulationLinks: bridge.sceneArticulations.flatMap(({ links }) =>
       links.map(({ link, label }) => bodyState(link, label)),
@@ -101,6 +111,7 @@ export class SampleHistory {
 
   reset(mode) {
     this.mode = mode;
+    this.profile = null;
     this.rows = new Array(this.capacity);
     this.start = this.length = 0;
   }
@@ -113,6 +124,7 @@ export class SampleHistory {
     const prev = this.length && this.at(this.length - 1);
     const time = simTime ?? (prev ? prev.time + 1 / 60 : 0);
     if (prev && time < prev.time) this.reset(this.mode);
+    this.profile = sceneCtx?.profile;
     const sample = { time, stepMs, gravity: bridge.gravityY, count: bridge.dynamicEntries.length };
     if (sceneCtx?.metrics) sample.metrics = sceneCtx.metrics();
     if (this.mode === 'articulation') {
@@ -146,6 +158,7 @@ export class SampleHistory {
     const columns = joints
       ? joints.flatMap((_, i) => [`j${i + 1}_cmd_rad`, `j${i + 1}_q_rad`, `j${i + 1}_velocity_rad_s`])
       : ['linear_ke_J', 'rotational_ke_J', 'ke_J', 'pe_J', 'total_J'];
+    if (this.profile) columns.push('timeline_s', 'scale_mode');
     const extra = Object.keys(this.at(0).metrics ?? {});
     const lines = [['sim_time_s', 'step_ms', 'gravity_y_m_s2', 'dynamic_bodies', ...columns, ...extra].join(',')];
     for (let i = 0; i < this.length; i++) {
@@ -154,7 +167,9 @@ export class SampleHistory {
         ? joints.flatMap((j) => [j.targetRad, j.positionRad, j.velocityRadPerSec])
         : [energy.linear, energy.rotational, energy.ke, energy.pe, energy.total];
       const metrics = this.at(i).metrics;
-      lines.push([time.toFixed(6), stepMs, gravity, count, ...values, ...extra.map(key => metrics[key])].join(','));
+      if (this.profile) values.push(time, this.profile.mode);
+      const seconds = time * (this.profile?.T ?? 1);
+      lines.push([seconds.toFixed(this.profile ? 9 : 6), stepMs, gravity, count, ...values, ...extra.map(key => metrics[key])].join(','));
     }
     return lines.join('\r\n') + '\r\n';
   }

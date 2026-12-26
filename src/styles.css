@@ -1600,3 +1600,38 @@ code,
     min-height: 38px;
   }
 }
+
+#presetGrid[data-filter=bench] [data-family=bench] { order:-1 }
+/* Physical scale selector. Keep the full library one click away. */
+#allScenes { margin-left:auto; font-size:12px; gap:5px; color:var(--sub); padding:4px 6px; min-height:30px }
+#allScenes[aria-pressed=true] { color:var(--blue); background:var(--active) }
+#allScenes #count { color:inherit; background:none; padding:0; font-size:11px }
+#modeGroup { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 12px 12px }
+#modeGroup button {
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  padding:6px 9px; gap:1px; border:1px solid var(--line); border-radius:8px;
+}
+#modeGroup b { font-size:13px; font-weight:620 }
+#modeGroup small { font:10px/1.5 var(--mono); color:#596b86; white-space:nowrap }
+#modeGroup button:hover { border-color:#aac6ff }
+#modeGroup button.active { background:var(--active); color:#154fd1; border-color:#82adff }
+#modeGroup button.active small { color:#285fbe }
+#scaleCaption { display:flex; align-items:center; flex-wrap:wrap; gap:5px 9px; font-size:12px; color:#475e7e; margin-bottom:6px }
+#scaleCaption b { color:#1755d6 }
+#scaleCaption span { font:11px var(--mono) }
+#physicalTime { padding-left:9px; border-left:1px solid #91a4c4 }
+#unitsHelp { margin-top:12px; color:#465e80; font-size:12px; line-height:1.65 }
+#unitsHelp summary { cursor:pointer; font-weight:600; font-size:12px }
+#unitsHelp p { margin:5px 0 }
+#fieldOnly { font-size:12px; color:var(--sub) }
+#stage[data-domain=celestial] .caption { color:#f8fbff; text-shadow:0 1px 4px #050e21 }
+#stage[data-domain=celestial] :is(#scaleCaption, #sceneSub, #hintTool) { color:#c2d5f2 }
+#stage[data-domain=celestial] :is(#scaleCaption b, #readout) { color:#6ad5ff }
+@media (max-height:570px) {
+  #modeGroup button { padding:2px 6px }
+  #modeGroup small { display:none }
+  #scaleCaption { margin-bottom:1px }
+}
+#unitsHelp summary { height:24px; gap:6px }
+#unitsHelp summary::before { content:'+'; font:14px var(--mono) }
+#unitsHelp[open] summary::before { content:'−' }
