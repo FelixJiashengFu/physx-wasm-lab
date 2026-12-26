@@ -1,7 +1,7 @@
-<h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab 三维物理实验室</h1>
+<h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  从振动筛上的微珠到绕共同质心公转的双星，在浏览器里动手做 <strong>36 个物理实验</strong>。
+  <strong>三维物理实验室</strong> · 在浏览器里做 36 个实验，从微珠筛分到双星公转。
 </p>
 
 <p align="center">
@@ -9,23 +9,23 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> &nbsp; · &nbsp;
-  <a href="docs/experiments.zh-CN.md">实验手册</a> &nbsp; · &nbsp;
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">完整源码</a> &nbsp; · &nbsp;
+  <a href="README.md">English</a> ·
+  <a href="docs/experiments.zh-CN.md">实验手册</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">源码 ZIP</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">发布说明</a>
 </p>
 
 <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="双星实验中橙、蓝两颗恒星环绕白色标记的共同质心公转"></a>
 
 <p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">打开双星实验</a> &nbsp; 双星间距 1.1 AU，伴星质量 0.85 M☉。本次模拟测得首圈周期为 <strong>309.8 天</strong>。
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">打开双星实验</a> · 双星间距 1.1 AU，伴星质量 0.85 M☉，首圈实测周期为 <strong>309.8&nbsp;天</strong>。
 </p>
 
 <p align="center">
-  <a href="#四种尺度12-个新实验">四种尺度</a> &nbsp; · &nbsp;
-  <a href="#实验索引">实验索引</a> &nbsp; · &nbsp;
-  <a href="#实验台操作与数据">操作与导出</a> &nbsp; · &nbsp;
-  <a href="#测量模式入门">测量模式</a> &nbsp; · &nbsp;
+  <a href="#四种尺度12-个新实验">截图</a> ·
+  <a href="#实验索引">目录</a> ·
+  <a href="#实验台操作与数据">操作</a> ·
+  <a href="#测量模式入门">测量</a> ·
   <a href="#本地运行与复测">本地运行</a>
 </p>
 
@@ -36,15 +36,15 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>01 · 微观</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#sieve">振动筛分</a>
-      <br><br>
+      <strong>01 · 微观</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#sieve">振动筛分</a><br>
       <a href="docs/gallery/sieve-zh.webp"><img src="docs/gallery/sieve-zh.webp" width="100%" alt="青色微珠穿过筛缝，较大的橙色微珠留在振动筛面上。"></a>
       <br>
       筛缝宽 0.55 mm。这一帧中，51 颗青珠已落下，橙珠全部留在筛上。
     </td>
     <td width="50%" valign="top">
-      <strong>02 · 常规</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#loop">回环轨道</a>
-      <br><br>
+      <strong>02 · 常规</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#loop">回环轨道</a><br>
       <a href="docs/gallery/loop-zh.webp"><img src="docs/gallery/loop-zh.webp" width="100%" alt="橙色小球以 14 m/s 入环，沿轨道内侧接近最高点。"></a>
       <br>
       小球以 14 m/s 入环，接近顶点。改成 9 m/s，看看它在哪里脱轨。
@@ -52,15 +52,15 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>03 · 工程</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall">落石拦截</a>
-      <br><br>
+      <strong>03 · 工程</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall">落石拦截</a><br>
       <a href="docs/gallery/rockfall-zh.webp"><img src="docs/gallery/rockfall-zh.webp" width="100%" alt="72 个岩块沿坡面滚向公路旁的橙色挡墙。"></a>
       <br>
       72 个岩块滚向 100 m 高的挡墙。降低挡墙，比较越线数量。
     </td>
     <td width="50%" valign="top">
-      <strong>04 · 天体</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#transfer">霍曼变轨</a>
-      <br><br>
+      <strong>04 · 天体</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#transfer">霍曼变轨</a><br>
       <a href="docs/gallery/transfer-zh.webp"><img src="docs/gallery/transfer-zh.webp" width="100%" alt="探测器到达远地点并完成第二次点火，进入外侧目标轨道。"></a>
       <br>
       第二次点火后，探测器距地心约 18,000 km。将点火量降到零，再看轨迹。

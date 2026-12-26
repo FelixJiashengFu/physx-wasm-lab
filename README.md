@@ -1,7 +1,7 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  Run <strong>36 interactive physics experiments</strong> in your browser, from a vibrating sieve to a pair of orbiting stars.
+  Run <strong>36 physics experiments</strong> in your browser, from sorting tiny beads to tracking binary stars.
 </p>
 
 <p align="center">
@@ -9,25 +9,24 @@
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp;
-  <a href="docs/experiments.zh-CN.md">实验手册 · 中文</a> &nbsp; · &nbsp;
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">Source ZIP</a> &nbsp; · &nbsp;
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">Release notes</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="docs/experiments.zh-CN.md">中文手册</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">Source ZIP</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">Releases</a>
 </p>
 
 <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="Two stars in the binary experiment, with their shared centre of mass marked in white"></a>
 
 <p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">Run this binary system</a> &nbsp; At 1.1 AU separation and 0.85 M☉ companion mass, one orbit took <strong>309.8 simulated days</strong>.
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">Run the binary experiment</a> · With the stars 1.1 AU apart and a 0.85 M☉ companion, one orbit took <strong>309.8 simulated days</strong>.
 </p>
 
 <p align="center">
-  <a href="#four-scales-and-12-new-experiments">Four scales</a> &nbsp; · &nbsp;
-  <a href="#experiment-index">All experiments</a> &nbsp; · &nbsp;
-  <a href="#workbench-controls-and-data">Controls</a> &nbsp; · &nbsp;
-  <a href="#measurement-mode">Measurements</a> &nbsp; · &nbsp;
-  <a href="#run-locally">Local setup</a> &nbsp; · &nbsp;
-  <a href="#development">Tests</a>
+  <a href="#four-scales-and-12-new-experiments">Gallery</a> ·
+  <a href="#experiment-index">Index</a> ·
+  <a href="#workbench-controls-and-data">Controls</a> ·
+  <a href="#measurement-mode">Measure</a> ·
+  <a href="#run-locally">Build</a>
 </p>
 
 ## Four scales and 12 new experiments
@@ -37,15 +36,15 @@ Select a screenshot for a closer look, or open the experiment from its title. Al
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>01 · Micro</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#sieve">Vibrating sieve</a>
-      <br><br>
+      <strong>01 · Micro</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#sieve">Vibrating sieve</a><br>
       <a href="docs/gallery/sieve-en.webp"><img src="docs/gallery/sieve-en.webp" width="100%" alt="Cyan beads drop through the slots while larger orange beads remain on the moving screen."></a>
       <br>
-      With a 0.55 mm gap, 51 cyan beads and no orange beads have passed in this frame.
+      At 0.55 mm, 51 cyan beads have passed through the sieve. All 120 orange beads remain above it.
     </td>
     <td width="50%" valign="top">
-      <strong>02 · Everyday</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#loop">Loop the loop</a>
-      <br><br>
+      <strong>02 · Everyday</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#loop">Loop the loop</a><br>
       <a href="docs/gallery/loop-en.webp"><img src="docs/gallery/loop-en.webp" width="100%" alt="An orange ball launched at 14 m/s approaches the top of the circular track."></a>
       <br>
       At 14 m/s the ball nears the top. Try 9 m/s and watch where contact breaks.
@@ -53,15 +52,15 @@ Select a screenshot for a closer look, or open the experiment from its title. Al
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>03 · Engineering</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall">Rockfall barrier</a>
-      <br><br>
+      <strong>03 · Engineering</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall">Rockfall barrier</a><br>
       <a href="docs/gallery/rockfall-en.webp"><img src="docs/gallery/rockfall-en.webp" width="100%" alt="A field of falling rocks approaches a striped barrier above the road."></a>
       <br>
       A 100 m barrier stands between 72 rocks and the road. Lower it and compare the count.
     </td>
     <td width="50%" valign="top">
-      <strong>04 · Celestial</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#transfer">Hohmann transfer</a>
-      <br><br>
+      <strong>04 · Celestial</strong><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#transfer">Hohmann transfer</a><br>
       <a href="docs/gallery/transfer-en.webp"><img src="docs/gallery/transfer-en.webp" width="100%" alt="A spacecraft reaches the outer orbit after a second burn near apoapsis."></a>
       <br>
       At 18,000 km from Earth’s centre, the probe fires again. What if it skips this burn?
@@ -91,7 +90,7 @@ Open **Experiment notes & units** for scaling and assumptions. The caption displ
 
 ## Experiment index
 
-PhysX Lab runs on NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The 24 experiments below and the [12 scale experiments](#the-12-scale-experiments) make up the **36-topic library**. Use the top bar to switch between English and Chinese.
+PhysX Lab runs on NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The 24 experiments below and the [12 scale experiments](#the-12-scale-experiments) make up the full library. Use the top bar to switch between English and Chinese.
 
 - **[Workbench](https://felixjiashengfu.github.io/physx-wasm-lab/)** lets you manipulate 3D models and replay the last 12 seconds. Start with three ion beams in the magnetic sector, or open a double slit in the wave tank.
 - **[Measurement mode](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&lang=en)** provides detailed measurements for 12 of those topics. Pin one run as a reference or [sweep a parameter](#try-a-load-test) across two solvers. The cable-stayed bridge uses a rolling ball to measure midspan sag.
