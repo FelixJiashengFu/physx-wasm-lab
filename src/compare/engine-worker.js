@@ -3,8 +3,8 @@
 self.onmessage = async ({ data }) => {
   const { profile, config, paths } = data;
   try {
-    const [{ runSuite }, { default: init }, library, bytes] = await Promise.all([
-      import(paths.protocol), import(paths.adapter), import(paths.module),
+    const [[{ runSuite }, { default: init }, library], bytes] = await Promise.all([
+      self.labBindings ?? Promise.all([import(paths.protocol), import(paths.adapter), import(paths.module)]),
       paths.wasm instanceof ArrayBuffer ? paths.wasm : paths.wasm ? fetch(paths.wasm).then(response => {
         if (!response.ok) throw Error('WASM HTTP ' + response.status);
         return response.arrayBuffer();
@@ -33,5 +33,7 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ result }, transfer);
   } catch (error) {
     self.postMessage({ error: String(error?.message || error).slice(0, 320), detail: error?.stack?.slice(0, 600) });
+  } finally {
+    self.close();
   }
 };

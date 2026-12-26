@@ -2,10 +2,6 @@ import { profiles, resources } from './catalog.js';
 import { settings } from './protocol.js';
 import { checkRecording } from './results.js';
 
-function script(name) {
-  return globalThis.labScripts?.['lab/src/compare/' + name] ?? new URL('./' + name, import.meta.url).href;
-}
-
 // Shared entry point for the interactive lab and the Playwright benchmark.
 // Only catalog entries can determine module paths, never raw query parameters.
 export async function runProfile(id, input, { signal, onProgress, timeout = 120000 } = {}) {
@@ -19,20 +15,19 @@ export async function runProfile(id, input, { signal, onProgress, timeout = 1200
     ...resources(profile),
   };
   const paths = {};
-  let worker, timer, abort;
+  let worker, timer, abort, localUrl;
   try {
-    for (const [key, path] of Object.entries(assets)) {
-      if (!path) continue;
-      if (globalThis.labEngineAsset) {
-        paths[key] = await globalThis.labEngineAsset(path);
-      } else {
-        paths[key] = new URL('../../' + path, import.meta.url).href;
+    if (globalThis.labEngineWorker) {
+      const { source, wasm } = await globalThis.labEngineWorker(profile.library, assets.wasm);
+      localUrl = URL.createObjectURL(source);
+      paths.wasm = wasm;
+    } else {
+      for (const [key, path] of Object.entries(assets)) {
+        if (path) paths[key] = new URL('../../' + path, import.meta.url).href;
       }
     }
     signal?.throwIfAborted();
-    // The entry has no static imports. A classic worker can bootstrap from
-    // a local file's opaque blob origin and then import the ESM assets.
-    worker = new Worker(script('engine-worker.js'), { name: 'lab-' + profile.id });
+    worker = new Worker(localUrl || new URL('./engine-worker.js', import.meta.url), { name: 'lab-' + profile.id });
     const result = await new Promise((resolve, reject) => {
       abort = () => reject(signal.reason);
       timer = setTimeout(() => reject(Error('Engine timeout')), timeout);
@@ -51,5 +46,6 @@ export async function runProfile(id, input, { signal, onProgress, timeout = 1200
     clearTimeout(timer);
     if (abort) signal?.removeEventListener('abort', abort);
     worker?.terminate();
+    if (localUrl) URL.revokeObjectURL(localUrl);
   }
 }

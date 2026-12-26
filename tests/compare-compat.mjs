@@ -51,15 +51,18 @@ async function verify(browser, name, offline) {
 try {
   for (const name of names.length ? names : Object.keys(browsers)) {
     if (!Object.hasOwn(browsers, name)) throw Error('Unknown browser');
-    const browser = await browsers[name].launch(name === 'chromium' ? {
-      executablePath: process.env.CHROME_PATH || (existsSync(chrome) ? chrome : undefined),
-      args: ['--disable-webgl'],
-    } : {});
-    try {
-      await verify(browser, name, false);
-      await verify(browser, name, true);
-    } finally {
-      await browser.close();
+    // Use fresh browser processes so the file test cannot inherit a cached
+    // module, compiled WASM instance or browser state from the hosted test.
+    for (const offline of [false, true]) {
+      const browser = await browsers[name].launch(name === 'chromium' ? {
+        executablePath: process.env.CHROME_PATH || (existsSync(chrome) ? chrome : undefined),
+        args: ['--disable-webgl'],
+      } : {});
+      try {
+        await verify(browser, name, offline);
+      } finally {
+        await browser.close();
+      }
     }
   }
 } finally {

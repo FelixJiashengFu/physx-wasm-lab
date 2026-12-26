@@ -2,6 +2,9 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { profiles, resources } from '../src/compare/catalog.js';
 
 const dist = new URL('../dist/', import.meta.url);
 const file = (name) => new URL(name, dist);
@@ -43,28 +46,19 @@ async function startLab() {
     map.type = 'importmap';
     map.textContent = JSON.stringify({ imports });
     document.head.append(map);
-    // A file worker cannot import the page's opaque-origin object URLs.
-    // Send self-contained ESM URLs and transfer the WASM bytes separately.
+    // Unpack one prelinked worker at a time. No nested file imports or
+    // multi-megabyte module URLs need to cross an opaque origin.
     if (view === compare) {
-      globalThis.labScripts = imports;
-      globalThis.labEngineAsset = async path => {
-        if (path.startsWith('src/')) return 'data:text/javascript;charset=utf-8,' + encodeURIComponent(modules['lab/' + path]);
-        const physx = path.startsWith('vendor/physx/');
-        const wasm = path.endsWith('.wasm');
-        const bytes = physx && !wasm ? modules['lab/physx-core']
-          : await unpack(physx ? 'lab-wasm' : path, true).arrayBuffer();
-        if (wasm) return bytes;
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(new Blob([bytes], { type: 'text/javascript' }));
-        });
+      globalThis.labEngineWorker = async (library, wasmPath) => {
+        const source = await unpack('worker-' + library, true).blob();
+        const id = library === 'physx' ? 'lab-wasm' : wasmPath;
+        const wasm = id ? await unpack(id, true).arrayBuffer() : null;
+        return { source: source.slice(0, source.size, 'text/javascript'), wasm };
       };
     }
     await import(view.entry);
   } finally {
-    if (view !== compare) for (const url of Object.values(imports)) URL.revokeObjectURL(url);
+    for (const url of Object.values(imports)) URL.revokeObjectURL(url);
   }
 }
 
@@ -104,6 +98,7 @@ for (const dir of ['src', 'vendor/three']) {
   for (const relative of readdirSync(file(dir), { recursive: true })) {
     if (!relative.endsWith('.js')) continue;
     const name = relative.replaceAll('\\', '/');
+    if (name.startsWith('compare/adapters/') || name === 'compare/engine-worker.js') continue;
     const path = dir + '/' + name;
     if (dir === 'vendor/three') {
       const key = name === 'three.module.min.js' ? 'three' : 'three/addons/' + name;
@@ -148,11 +143,35 @@ const notices = [
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;');
 
-const engines = readdirSync(file('vendor/engines'))
-  .filter(name => /\.(mjs|wasm)$/.test(name))
-  .map(name => 'vendor/engines/' + name)
-  .map(path => payload(path, readFileSync(file(path))))
-  .join('\n');
+const workers = new Map();
+for (const profile of profiles) {
+  const { library, adapter } = profile;
+  if (workers.has(library)) continue;
+  const { module, wasm } = resources(profile);
+  const bundled = await build({
+    stdin: {
+      resolveDir: fileURLToPath(dist),
+      contents: `
+        import * as protocol from './src/compare/protocol.js';
+        import * as adapter from './src/compare/adapters/${adapter}.js';
+        import * as library from './${module}';
+        import './src/compare/engine-worker.js';
+        self.labBindings = [protocol, adapter, library];
+      `,
+    },
+    bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020',
+    define: { 'import.meta.url': 'self.location.href' },
+    external: ['node:*', 'fs', 'path', 'url', 'module', 'crypto', 'worker_threads'],
+    // Legacy loaders retain a guarded CommonJS branch and Oimo 1.0.9
+    // defines multiplyScalar twice. Preserve upstream semantics unchanged.
+    logOverride: ['ammo', 'ode'].includes(library) ? { 'commonjs-variable-in-esm': 'silent' }
+      : library === 'oimo' ? { 'duplicate-object-key': 'silent' } : {},
+    minifyWhitespace: true, legalComments: 'inline',
+  });
+  const source = payload('worker-' + library, bundled.outputFiles[0].contents);
+  const binary = wasm && library !== 'physx' ? payload(wasm, readFileSync(file(wasm))) : '';
+  workers.set(library, source + binary);
+}
 
 const output = `<!doctype html>
 <html lang="zh-CN">
@@ -167,7 +186,7 @@ const output = `<!doctype html>
   <pre id="licenses" hidden>${notices}</pre>
   ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure, compare }))}
   ${payload('lab-wasm', readFileSync(file(physx + '.wasm')))}
-  ${engines}
+  ${[...workers.values()].join('\n')}
   <script>
   ${unpack}
   ${startLab}

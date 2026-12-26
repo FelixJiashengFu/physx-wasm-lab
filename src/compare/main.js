@@ -7,7 +7,7 @@ import { makeView, plot } from './replay.js';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-const standalone = Boolean(globalThis.labScripts);
+const standalone = Boolean(globalThis.labEngineWorker);
 let lang = query.get('lang') === 'en' ? 'en' : 'zh';
 if (!query.has('lang')) {
   try { if (localStorage.getItem('physx-lang') === 'en') lang = 'en'; } catch { /* optional */ }
@@ -202,6 +202,9 @@ function board() {
 
 async function run(ids, autoPlay = true) {
   if (active) return;
+  // Jolt reserves a fixed 128 MiB heap at startup. In a batch give it
+  // first use of memory instead of starting it behind several WASM heaps.
+  if (ids.length > 2 && ids.includes('jolt')) ids = ['jolt', ...ids.filter(id => id !== 'jolt')];
   stopped = false;
   const controller = new AbortController();
   active = { controller };
@@ -210,6 +213,11 @@ async function run(ids, autoPlay = true) {
   $('progress').value = 0;
   for (const id of ids) results.delete(id);
   for (const [index, id] of ids.entries()) {
+    // Give the browser a rendering turn to retire the previous worker and
+    // release its WASM memory. No waiting is included in the timed samples.
+    if (index && document.visibilityState === 'visible') {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
     if (controller.signal.aborted) break;
     active.id = id;
     board();
