@@ -58,7 +58,7 @@ function path(parent, color, width, capacity) {
   parent.add(mesh);
   const axis = new THREE.Vector3(0, 1, 0), segment = new THREE.Object3D();
   const delta = new THREE.Vector3();
-  return (from, to) => {
+  const append = (from, to) => {
     if (mesh.count === capacity) return;
     delta.subVectors(to, from);
     segment.scale.y = delta.length();
@@ -69,6 +69,12 @@ function path(parent, color, width, capacity) {
     mesh.setMatrixAt(mesh.count++, segment.matrix);
     mesh.instanceMatrix.needsUpdate = true;
   };
+  let recorded = 0;
+  append.seek = (time) => {
+    recorded = Math.max(recorded, mesh.count);
+    mesh.count = Math.min(recorded,Math.round(time*60));
+  };
+  return append;
 }
 
 function projectile(bridge, camera, controls, { speed, angle, height }) {
@@ -128,13 +134,14 @@ function projectile(bridge, camera, controls, { speed, angle, height }) {
   controls.update();
   return {
     id: 'projectile',
+    onReplay: trace.seek,
     sweepValue: () => landed ? previous.x - x0 : null,
     signal: {
       key: 'projectile_center_y_m', label: ['球心高度', 'Center height'], unit: 'm',
       value: () => ball.mesh.position.y,
     },
     onAfterSync(t) {
-      if (landed || t <= previousTime) return;
+      if (landed || t <= previousTime) { trace.seek(t); return; }
       const current = ball.mesh.position;
       const velocityY = ball.actor.getLinearVelocity().get_y();
       next.copy(current);
@@ -277,6 +284,7 @@ function collision(bridge, camera, controls, { massA, massB, speed, restitution 
   controls.update();
   return {
     id: 'collision',
+    onReplay() { for (const {arrow} of carts) arrow.visible=false; },
     sweepValue: () => measured?.[1] ?? null,
     signal: {
       key: 'cart_A_vx_m_s', label: ['A 车速度', 'Cart A velocity'], unit: 'm/s',

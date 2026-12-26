@@ -1,16 +1,21 @@
 # PhysX Lab 三维物理实验室
 
-[English](README.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [桥梁载荷实验数据](examples/bridge-load.csv)
+[English](README.md) · [实验台操作手册](docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [桥梁载荷实验数据](examples/bridge-load.csv)
 
-12 个互动实验使用浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js。可以直接操作刚体、追踪轨迹、逐步测量，再比较不同初始条件与求解器的结果。
+浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js 驱动 **18 个实验主题**。界面支持中文和英文。
+
+- **[实验台](https://felixjiashengfu.github.io/physx-wasm-lab/)** 可以直接操纵刚体、回放最近 12 秒，导出最近 60 秒的采样。试试让重卡通过 36 米悬索桥、驾驶六轮越野车，或让 4,320 颗粒子通过闸门。[实验台操作手册](docs/experiments.zh-CN.md)介绍所有场景与模型假设。
+- **[测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)** 提供其中 12 个主题的测量装置，可固定曲线、对比试次、自动扫参。实验台的五轨斜面使用固定材料，测量模式的双轨斜面可以调整两条轨道的摩擦系数。多摆波在测量模式下还可以改变摆长和摆球数。
+
+从实验台的场景库进入「测量模式」，或打开 `measure.html?scene=bridge`。旧版 `?scene=wave&count=12` 等设置链接会进入测量模式。
 
 ![斜拉桥载荷试验](docs/bridge.png)
 
-## 第一次实验
+## 测量模式入门
 
 1. 打开「斜拉桥载荷试验」，按 **R** 重新开始。观察 24 kg 滚珠经过桥中央时的跨中下挠。这个读数取两块中央桥板的平均高度相对初始位置的下降量。
 2. 点击「固定曲线」，把质量改为 48 kg。松手后新一轮实验开始，虚线保留上次的读数。按 **P** 暂停，再放大示波器，用方向键逐点检查。
-3. 点击「自动扫参」，选择滚珠质量，范围设为 2 至 50 kg，最多取 9 点，同时运行 TGS 和 PGS。浏览器会在单独的 PhysX 实例中运行 18 组实验。点 CSV 保存数据，关闭弹窗回到原来的场景。
+3. 点击「自动扫参」，选择滚珠质量，范围设为 2 至 50 kg，取 9 点，勾选「两种求解器」，点击「运行实验」。浏览器会在单独的 PhysX 实例中分别用 TGS 和 PGS 运行共 18 组实验。点 CSV 保存数据，关闭弹窗回到原来的场景。
 
 ![同一载荷下比较 TGS 和 PGS](docs/sweep.png)
 
@@ -29,7 +34,7 @@
 
 每个取值都从初始状态重新计算，保留当前实验的其他参数。取点遵循滑块步长，重复值只跑一次。若测量在时限内没有完成，表格显示破折号，CSV 对应字段留空。中途停止后仍能导出已完成的组别。
 
-## 另外六个互动场景
+## 另外六个测量场景
 
 | 实验 | 建议操作 |
 | --- | --- |
@@ -40,7 +45,7 @@
 | 旋转分拣台 | 改变拨片转速，观察 65 个混合刚体的平均速率和进入槽内的数量。 |
 | 轨道引力井 | 固定种子重建同一初始星群，改变引力参数或追加小行星，观察首颗天体的轨道半径。 |
 
-## 常用操作
+## 测量模式常用操作
 
 - 拖动背景旋转视角，右键拖动平移，滚轮或双指缩放。**C** 恢复视角，**F** 切换专注模式。窄屏下点左上角菜单切换实验。
 - 数字键 **1–4** 分别选择探针、抓取、发射和定点爆破。探针可显示质量、位置、速率及最近约 6 秒的轨迹。还可以从状态表按名称选中刚体。点爆破工具旁的调节按钮可修改发射和爆破参数。
@@ -49,7 +54,7 @@
 - 示波器的 CSV 保存当前时间窗口内的测量数据。JSON 保存当前设置、动态刚体位姿和速度及机械臂关节状态。相机按钮保存不含面板的 PNG。
 - 「分享设置」在网页中生成链接，在单文件离线版中生成参数串。将它粘贴到另一份实验室的同一面板，点击「载入设置」即可从零时刻开始。设置不包含此前施加的外力、额外刚体和历史曲线。
 
-## 怎样读数
+## 测量模式的读数范围
 
 能量总和只统计普通动态刚体的平动能与匀强重力势能，势能零点为 y = 0。转动能、弹性势能、中心引力势能和机械臂连杆能量不计入。引力井在中心附近限制引力大小。牛顿摆球之间留有 10 cm 间隙，以便在固定步长下区分相继碰撞。斜抛按离散样本估计首次落地，低重力时可能飞出展示范围。摆波的理论周期包含球体转动惯量和有限摆角的近似修正。
 
@@ -57,9 +62,9 @@
 
 ## 本地运行与复测
 
-拿到 **PhysX-Lab.html** 时，直接用支持 WebGL 2、WebAssembly、导入映射和 gzip 解压的现代浏览器打开。文件已包含引擎、缩略图和许可文本。
+[下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html)指向最近发布的版本。合并到 `main` 不会自动替换发布附件。拿到 **PhysX-Lab.html** 时，直接用支持 WebGL 2、WebAssembly、导入映射和 gzip 解压的现代浏览器打开。文件已包含引擎、缩略图和许可文本。
 
-从源码启动可运行 `python start.py`，Windows 也可双击 `Start Lab.cmd`。源码入口使用固定版本的 CDN 依赖。使用 Node.js 22 或以上版本和 npm 可生成离线版与运行测试。
+从源码启动可运行 `python start.py`，Windows 也可双击 `Start Lab.cmd`。浏览器运行依赖、字体和图标均随源码提供。使用 Node.js 22 或以上版本和 npm 可以从当前源码打包包含两种模式的单文件，并运行测试。
 
 ```sh
 npm ci
@@ -69,6 +74,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-生成的 `dist/PhysX-Lab.html` 可以直接打开。要以本机服务器方式访问离线版，可运行 `python dist/start.py`。测试支持标准安装位置的 Windows Chrome，也可以通过 `CHROME_PATH` 指定浏览器。独立的 [Python 示例](examples/ovphysx_08_demo.py) 使用 ovphysx 和 OpenUSD，依赖见文件开头。
+生成的 `dist/PhysX-Lab.html` 可以直接打开。要以本机服务器方式访问离线版，可运行 `python dist/start.py`。测试支持标准安装位置的 Windows Chrome，也可以通过 `CHROME_PATH` 指定浏览器。如需单独验证实验台交互，安装 Python Playwright 和 Chromium 后运行 `python tests/browser.py`，可用 `CHROMIUM` 指定浏览器。
 
-项目采用 [MIT 许可](LICENSE)。第三方许可分别见 [PhysX](licenses/PhysX.txt)、[physx-js-webidl](licenses/physx-js-webidl.txt) 和 [Three.js](licenses/Three.txt)。
+独立的 [Python 示例](examples/ovphysx_08_demo.py) 使用 ovphysx 和 OpenUSD，依赖见文件开头。
+
+项目采用 [MIT 许可](LICENSE)。第三方许可分别见 [PhysX](licenses/PhysX.txt)、[physx-js-webidl](licenses/physx-js-webidl.txt)、[Three.js](licenses/Three.txt)、[Lucide](vendor/icons/LICENSE)、[Inter](vendor/fonts/Inter-LICENSE) 和 [JetBrains Mono](vendor/fonts/JetBrainsMono-LICENSE)。

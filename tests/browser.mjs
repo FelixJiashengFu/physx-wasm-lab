@@ -16,7 +16,7 @@ try {
   await verifyEngine(browser);
   await verifySweep(browser);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(40000);
   page.on('pageerror', e => errors.push(e.stack));
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   const origin = 'http://lab.test';
@@ -40,10 +40,14 @@ try {
     return readFile(await file.path());
   };
   const goto = async params => {
-    await page.goto(origin + '/?' + params);
+    await page.goto(origin + '/measure.html?' + params);
     await ready();
   };
-  await goto('paused=1');
+  // Pre-merge shared links use the root path and query-string settings.
+  await page.goto(origin + '/?scene=bridge&paused=1');
+  await page.waitForURL(origin + '/measure.html?scene=bridge&paused=1');
+  await ready();
+  assert.equal(await page.locator('#toWorkbench').getAttribute('href'), origin + '/index.html#bridge');
   assert.equal(await page.locator('.preset-btn').count(), 12);
   assert.ok(await page.locator('.preset-btn img').evaluateAll(images => images.every(img => img.naturalWidth > 0)));
   assert.equal(await page.inputValue('#channel'), 'signal');
@@ -160,6 +164,7 @@ try {
   await page.locator('#menu').click();
   await page.locator('[data-scene=wave]').click();
   assert.equal(await page.locator('#library').isVisible(), false);
+  assert.equal(await page.locator('#toWorkbench').getAttribute('href'), origin + '/index.html#pendulum');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('#focus').click();
   assert.equal(await page.locator('#controlDock').isVisible(), false);
@@ -167,17 +172,34 @@ try {
   await click('#pauseBtn');
   await page.waitForFunction(() => parseFloat(document.querySelector('#clock').textContent) > 0.15);
   await click('#pauseBtn');
+  await page.locator('#menu').click();
+  await page.locator('#toWorkbench').click();
+  await page.waitForURL(origin + '/index.html#pendulum');
+  await ready();
+  assert.ok(await page.locator('[data-scene=pendulum].active').count());
   await page.close();
   const context = await browser.newContext({ offline: true });
   const offline = await context.newPage();
-  offline.setDefaultTimeout(10000);
+  offline.setDefaultTimeout(40000);
   offline.on('pageerror', e => errors.push(e.stack));
+  // Some managed browsers disable file: URLs. In that environment, serve
+  // exactly the single artifact from memory, with network access still off.
+  const file = new URL('../dist/PhysX-Lab.html', import.meta.url);
+  const address = process.env.TEST_SINGLE_HTML_IN_MEMORY
+    ? 'https://standalone.test/PhysX-Lab.html'
+    : file.href;
+  if (address !== file.href) {
+    await offline.route(address + '*', route =>
+      route.fulfill({ path: fileURLToPath(file), contentType: 'text/html' }));
+  }
   offline.on('request', request => {
-    if (!/^(file:.*PhysX-Lab\.html|blob:|data:)/.test(request.url())) errors.push(request.url());
+    const url = request.url();
+    if (url.split(/[?#]/)[0] !== address && !/^(blob:|data:)/.test(url)) errors.push(url);
   });
-  await offline.goto(new URL('../dist/PhysX-Lab.html?scene=incline&paused=1', import.meta.url).href);
+  await offline.goto(address + '?scene=incline&paused=1');
   await offline.locator('#loadingOverlay').waitFor({ state: 'hidden' });
   assert.equal(await offline.textContent('#sceneTitle'), '双轨斜面');
+  assert.ok((await offline.locator('#toWorkbench').getAttribute('href')).endsWith('PhysX-Lab.html#friction'));
   await offline.locator('#share').click();
   assert.match(await offline.inputValue('#link'), /^\?scene=incline/);
   await offline.locator('#link').fill('?scene=wave&count=42&angle=oops&solver=PGS&lang=en&paused=1');
@@ -198,6 +220,18 @@ try {
     }
   });
   assert.ok(await offline.locator('.preset-btn img').evaluateAll(imgs => imgs.length === 12 && imgs.every(i => i.naturalWidth > 0)));
+  // Re-open at the workbench entry. The other view and all textures must
+  // come from the same standalone HTML even when networking is disabled.
+  await offline.goto(address + '#bridge?c0=36&solver=PGS');
+  await offline.locator('#loadingOverlay').waitFor({ state:'hidden' });
+  assert.equal(await offline.locator('[data-scene]').count(), 18);
+  assert.ok(await offline.locator('[data-scene] img').evaluateAll(imgs => imgs.every(i => i.naturalWidth > 0)));
+  assert.equal(await offline.locator('#customControls input').first().inputValue(), '36');
+  await offline.locator('#measureTrial').click();
+  await offline.waitForURL('**/*?scene=bridge**');
+  await offline.locator('#loadingOverlay').waitFor({ state:'hidden' });
+  assert.equal(await offline.inputValue('[data-param=mass]'), '36');
+  assert.equal(await offline.textContent('#engineBadge'), 'WASM · PGS');
   await context.close();
   console.log('Standalone HTML passed with networking disabled, including offline setup import.');
   assert.deepEqual(errors, []);

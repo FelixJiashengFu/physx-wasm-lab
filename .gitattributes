@@ -1,0 +1,4 @@
+vendor/** linguist-vendored
+*.wasm binary
+*.woff2 binary
+*.webp binary

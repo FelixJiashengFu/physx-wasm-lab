@@ -32,7 +32,7 @@ export async function verifyEngine(browser) {
       const { mechanics } = await import('./src/mechanics.js');
       const { structures } = await import('./src/structures.js');
       const presets = { ...mechanics, ...structures };
-      const { buildScene } = await import('./src/scenes.js');
+      const { buildScene } = await import('./src/measure/scenes.js');
       const group = new THREE.Group();
       const b = new PhysXBridge(new THREE.Scene(), group);
       const camera = new THREE.PerspectiveCamera(45, 1.5, 0.1, 240);

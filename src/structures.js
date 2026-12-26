@@ -179,6 +179,7 @@ function buildBridge(b, camera, controls, { mass, speed, stiffness }) {
   controls.update();
   return {
     id: 'bridge',
+    onReplay: () => trim.sync(),
     sweepValue: () => 100 * peak,
     signal: {
       key: 'midspan_sag_cm', label: ['跨中下挠', 'Midspan sag'], unit: 'cm',
@@ -348,6 +349,7 @@ function buildQuake(b, camera, controls, { amplitude, frequency, floors }) {
   controls.update();
   return {
     id: 'quake',
+    onReplay: () => trim.sync(),
     sweepValue: () => towers[0].story.mesh.position.y,
     signal: {
       key: 'narrow_roof_y_m', label: ['窄塔顶层高度', 'Narrow roof'], unit: 'm',

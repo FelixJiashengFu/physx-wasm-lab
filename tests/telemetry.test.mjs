@@ -1,123 +1,116 @@
-import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TelemetryOscilloscope } from '../src/telemetry.js';
+import assert from 'node:assert/strict';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { buildScene } from '../src/scenes.js';
+import { makeBridge } from './wasm.mjs';
+import { computeMechanicalEnergy, SampleHistory, sceneSnapshot } from '../src/telemetry-data.js';
 
-function scope() {
-  const canvas = { getContext() {}, addEventListener() {} };
-  return new TelemetryOscilloscope(canvas);
-}
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-4, `${a} differs from ${b}`);
 
-function body(mass, y, vx, vy, asleep = false) {
-  return { actor: {
-    getMass: () => mass,
-    getGlobalPose: () => ({ get_p: () => ({ get_y: () => y }) }),
-    getLinearVelocity: () => ({ get_x: () => vx, get_y: () => vy, get_z: () => 0 }),
-    isSleeping: () => asleep,
-  } };
-}
+test('uses the PhysX mass frame for both rotational KE and gravitational PE', async () => {
+  const bridge = await makeBridge();
+  const { actor } = bridge.createDynamicActor({
+    type: 'box',
+    dims: [2, 4, 6],
+    mass: 3,
+    pos: [1, 1, 3],
+    rotEuler: [0, 0, Math.PI / 2],
+  });
+  actor.setLinearVelocity(bridge.scratchVec(3, 4, 0), true);
+  actor.setAngularVelocity(bridge.scratchVec(2, 0, 0), true);
+  // World X spin maps to the box's Y axis, where Iyy = 3 * (4 + 36) / 12.
+  const initial = computeMechanicalEnergy(bridge);
+  close(initial.linear, 37.5);
+  close(initial.rotational, 20);
+  close(initial.pe, 3 * 9.81);
 
-const bridge = {
-  gravityY: -10,
-  solverPosIters: 10,
-  solverVelIters: 2,
-  dynamicEntries: [body(2, 3, 3, 4), body(1, -2, 0, 0, true)],
-};
-
-test('dynamic body telemetry uses a signed height datum and distinguishes missing timing from zero', () => {
-  const lab = scope();
-  lab.pushSample(bridge, {}, 0, 0);
-  lab.pushSample(bridge, {}, 0, 1 / 60);
-  lab.pushSample({ ...bridge, gravityY: 3 }, {}, 0.25, 2 / 60);
-  const [initial, first, second] = lab.samples;
-  assert.equal(initial.ke, 25);
-  assert.equal(initial.pe, 40);
-  assert.equal(initial.sum, 65);
-  assert.equal(initial.activity, 50);
-  assert.equal(initial.meanSpeed, 2.5);
-  assert.equal(initial.peakSpeed, 5);
-  assert.equal(initial.stepMs, null);
-  assert.equal(first.stepMs, 0);
-  assert.equal(second.meanMs, 0.125);
-  assert.equal(second.pe, -12);
+  // Shift COM by one world metre upwards and rotate mass axes independently.
+  actor.setCMassLocalPose(bridge.scratchPose(1, 0, 0, Math.SQRT1_2, 0, 0, Math.SQRT1_2));
+  const moved = computeMechanicalEnergy(bridge);
+  close(moved.rotational, 10);
+  close(moved.pe, 3 * 9.81 * 2);
+  close(moved.total, moved.ke + moved.pe);
+  bridge.setGravityY(2);
+  const field = computeMechanicalEnergy(bridge, { potentialPerKg: (p) => -10 / p.y });
+  close(field.pe, -27);
+  bridge.clearScene();
 });
 
-test('the 30 s window and 60-step average roll over chronologically, without duplicate timestamps', () => {
-  const lab = scope();
-  for (let i = 0; i <= 4000; i++) lab.pushSample(bridge, {}, i, i / 60);
-  lab.pushSample(bridge, {}, 12345, 4000 / 60);
-  const samples = lab.samples;
-  assert.equal(samples.length, 1801);
-  samples.forEach((row, i) => assert.equal(row.time, (2200 + i) / 60));
-  assert.equal(samples.at(-1).meanMs, (3941 + 4000) / 2);
-  const csv = lab.toCsv('incline', 'PGS').trim().split('\r\n');
-  assert.equal(csv.length, samples.length + 1);
-  assert.ok(csv.every(row => row.split(',').length === csv[0].split(',').length));
-  assert.match(csv[1], /^incline,PGS,36\.6666/);
+test('snapshots own copies of velocity vectors and include kinematic transforms', async () => {
+  const bridge = await makeBridge();
+  const { actor } = bridge.createDynamicActor({ type: 'sphere', dims: [1], pos: [1, 2, 3] });
+  bridge.createKinematicBox([1, 1, 1], [4, 5, 6]);
+  actor.setLinearVelocity(bridge.scratchVec(1, 2, 3), true);
+  actor.setAngularVelocity(bridge.scratchVec(-4, 5, 6), true);
+  const data = sceneSnapshot(bridge, null, 'pachinko', 1 / 60);
+  bridge.clearScene();
+  assert.equal(data.simTimeSec, 1 / 60);
+  assert.deepEqual(data.rigidBodies[0].linearVelocity, [1, 2, 3]);
+  assert.deepEqual(data.rigidBodies[0].angularVelocity, [-4, 5, 6]);
+  assert.deepEqual(data.rigidBodies[0].dims, [1]);
+  assert.deepEqual(data.kinematicBodies[0].position, [4, 5, 6]);
 });
 
-test('a reference and channel survive the same scene rebuilding but never transfer to another experiment', () => {
-  const lab = scope();
-  lab.reset('rigid', 'wave');
-  assert.equal(lab.pinReference('TGS'), false);
-  assert.equal(lab.setChannel('joints'), false);
-  assert.equal(lab.setChannel('motion'), true);
-  lab.pushSample(bridge, {}, 0, 0);
-  assert.equal(lab.pinReference('TGS'), true);
-  lab.reset('rigid', 'wave');
-  lab.pushSample({ ...bridge, gravityY: 0 }, {}, 0, 0);
-  assert.equal(lab.channel, 'motion');
-  assert.equal(lab.referenceLabel, 'TGS');
-  assert.equal(lab.reference.rows[0].pe, 40);
-  assert.equal(lab.samples[0].pe, 0);
-  lab.reset('rigid', 'bridge');
-  assert.equal(lab.referenceLabel, '');
-  assert.equal(lab.channel, 'energy');
-  assert.equal(lab.size, 0);
+test('CSV follows simulation time with bounded history, duplicate replacement and reset', () => {
+  const bridge = { dynamicEntries: [], gravityY: -9.81 };
+  const history = new SampleHistory();
+  for (let i = 0; i <= 4000; i++) history.pushSample(bridge, null, 0.6, i / 60);
+  history.pushSample(bridge, null, 0.4, 4000 / 60);
+  assert.equal(history.length, 3601);
+  assert.equal(history.recent(6).length, 361);
+  const replay = history.recent(6, 59.999999999);
+  assert.equal(replay.length, 361);
+  assert.equal(replay[0].time, 54);
+  assert.equal(replay.at(-1).time, 60);
+  assert.equal(history.recent(6).at(-1).time, 4000 / 60);
+  const lines = history.toCsv().trim().split('\r\n');
+  assert.equal(lines.length, 3602);
+  assert.match(lines[0], /linear_ke_J,rotational_ke_J,ke_J,pe_J,total_J/);
+  assert.match(lines[1], /^6.666667,0.6,/);
+  assert.match(lines.at(-1), /^66.666667,0.4,/);
+  history.pushSample(bridge, null, 0, 0);
+  assert.equal(history.length, 1);
+  history.reset('articulation');
+  assert.equal(history.toCsv(), '');
 });
 
-test('arm CSV carries every joint, keeps units and leaves undefined motion fields empty', () => {
-  const lab = scope();
-  lab.reset('articulation', 'articulation');
-  assert.equal(lab.channel, 'joints');
-  const joints = [1, 2, 3, 4].map(axis => ({
-    targetRad: axis + 0.5,
-    axis,
-    joint: { getJointPosition: n => n, getJointVelocity: n => -n },
-  }));
-  lab.pushSample({ ...bridge, dynamicEntries: [] }, { joints }, 0, 0);
-  const [header, row] = lab.toCsv('articulation', 'TGS').trim().split('\r\n').map(line => line.split(','));
-  assert.equal(row.length, header.length);
-  const values = Object.fromEntries(header.map((name, i) => [name, row[i]]));
-  assert.equal(values.awake_pct, '');
-  assert.equal(values.mean_speed_m_s, '');
-  assert.equal(values.step_ms, '');
-  assert.equal(values.j2_target_rad, '2.5');
-  assert.equal(values.j3_position_rad, '3');
-  assert.equal(values.j4_velocity_rad_s, '-4');
+test('arm snapshot has all five links and tracks degrees in the UI but radians in CSV', async () => {
+  const bridge = await makeBridge();
+  const controls = { target: new Vector3(), update() {} };
+  const ctx = buildScene('articulation', bridge, new PerspectiveCamera(), controls);
+  bridge.pxScene.simulate(1 / 60);
+  bridge.pxScene.fetchResults(true);
+  const history = new SampleHistory();
+  history.reset('articulation');
+  history.pushSample(bridge, ctx, 0.23, 1 / 60);
+  const json = sceneSnapshot(bridge, ctx, ctx.id, 1 / 60);
+  bridge.clearScene();
+  assert.equal(json.articulationLinks.length, 5);
+  assert.equal(json.articulationJoints.length, 4);
+  const [, j2, j3, j4] = json.articulationJoints;
+  const [target, shoulder, elbow] = history.at(0).values;
+  close(target, (j2.targetRad * 180) / Math.PI);
+  close(shoulder, (j2.positionRad * 180) / Math.PI);
+  close(elbow, (j3.positionRad * 180) / Math.PI);
+  const [columns, data] = history.toCsv().trim().split('\r\n');
+  assert.match(columns, /j4_cmd_rad,j4_q_rad,j4_velocity_rad_s$/);
+  assert.deepEqual(data.split(',').slice(-3).map(Number), [j4.targetRad, j4.positionRad, j4.velocityRadPerSec]);
 });
 
-test('scene signal is sampled on every step, exported by its own key and pinned independently of the live actor', () => {
-  const lab = scope();
-  lab.reset('rigid', 'bridge');
-  assert.equal(lab.setChannel('signal'), false);
-  let sag = 0;
-  const signal = { key: 'midspan_sag_cm', label: ['下挠', 'Sag'], unit: 'cm', value: () => sag };
-  for (const [i, value] of [0, -0.4, 2.25, NaN].entries()) {
-    sag = value;
-    lab.pushSample(bridge, { signal }, 0.2, i / 60);
-  }
-  assert.equal(lab.setChannel('signal'), true);
-  const rows = lab.toCsv('bridge', 'TGS').trim().split('\r\n').map(line => line.split(','));
-  assert.ok(rows.every(row => row.length === rows[0].length));
-  assert.deepEqual(rows.map(row => row.at(-1)), ['midspan_sag_cm', '0', '-0.4', '2.25', '']);
-  lab.pinReference('TGS');
-  lab.reset('rigid', 'bridge');
-  lab.pushSample(bridge, { signal: { ...signal, value: () => 1.5 } }, 0, 0);
-  assert.equal(lab.channel, 'signal');
-  assert.equal(lab.reference.rows[2].signal, 2.25);
-  assert.equal(lab.samples[0].signal, 1.5);
-  lab.reset('rigid', 'stack');
-  lab.pushSample(bridge, {}, 0, 0);
-  assert.equal(lab.setChannel('signal'), false);
-  assert.doesNotMatch(lab.toCsv('stack', 'TGS'), /midspan_sag_cm/);
+test('dense sphere energy agrees with a full PhysX mass-frame read', async () => {
+  const b = await makeBridge();
+  const grain = b.createDynamicActor({
+    type: 'sphere',
+    dims: [0.215],
+    mass: 0.23,
+    pos: [1, 3, 0],
+    visual: false,
+  });
+  grain.actor.setAngularVelocity(b.scratchVec(2, 3, 4), true);
+  grain.actor.setLinearVelocity(b.scratchVec(1, 2, -0.5), true);
+  const fast = computeMechanicalEnergy(b);
+  grain.pointVisual = false;
+  const reference = computeMechanicalEnergy(b);
+  for (const key in reference) close(fast[key], reference[key]);
+  b.clearScene();
 });
