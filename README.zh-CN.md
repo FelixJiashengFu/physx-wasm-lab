@@ -1,34 +1,110 @@
-# PhysX Lab 三维物理实验室
+<h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab 三维物理实验室</h1>
 
-[English](README.md) · [实验台操作手册](docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [桥梁载荷实验数据](examples/bridge-load.csv)
+<p align="center">
+  从振动筛上的微珠到绕共同质心公转的双星，在浏览器里动手做 <strong>36 个物理实验</strong>。
+</p>
 
-浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js 驱动 **36 个实验主题**。界面支持中文和英文。
+<p align="center">
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/"><img src="docs/gallery/start-zh.svg" alt="打开实验台" height="38"></a> &nbsp; <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-zh.svg" alt="下载离线版" height="38"></a>
+</p>
 
-- **[实验台](https://felixjiashengfu.github.io/physx-wasm-lab/)** 可以直接操纵刚体、回放最近 12 秒，导出最近 60 秒的采样。试试让重卡通过 36 米悬索桥、驾驶六轮越野车，或让 4,320 颗粒子通过闸门。[实验台操作手册](docs/experiments.zh-CN.md)介绍所有场景与模型假设。
-- **[测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)** 提供其中 12 个主题的测量装置，可固定曲线、对比试次、自动扫参。实验台的五轨斜面使用固定材料，测量模式的双轨斜面可以调整两条轨道的摩擦系数。多摆波在测量模式下还可以改变摆长和摆球数。
+<p align="center">
+  <a href="README.md">English</a> &nbsp; · &nbsp;
+  <a href="docs/experiments.zh-CN.md">实验手册</a> &nbsp; · &nbsp;
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">完整源码</a> &nbsp; · &nbsp;
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">发布说明</a>
+</p>
 
-从实验台的场景库进入「测量模式」，或打开 `measure.html?scene=bridge`。旧版 `?scene=wave&count=12` 等设置链接会进入测量模式。
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="双星实验中橙、蓝两颗恒星环绕白色标记的共同质心公转"></a>
+
+<p align="center">
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">打开双星实验</a> &nbsp; 双星间距 1.1 AU，伴星质量 0.85 M☉。本次模拟测得首圈周期为 <strong>309.8 天</strong>。
+</p>
+
+<p align="center">
+  <a href="#四种尺度12-个新实验">四种尺度</a> &nbsp; · &nbsp;
+  <a href="#实验索引">实验索引</a> &nbsp; · &nbsp;
+  <a href="#实验台操作与数据">操作与导出</a> &nbsp; · &nbsp;
+  <a href="#测量模式入门">测量模式</a> &nbsp; · &nbsp;
+  <a href="#本地运行与复测">本地运行</a>
+</p>
 
 ## 四种尺度，12 个新实验
+
+以下截图均来自在线实验台。点图片查看大图，点实验名直接运行。
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>01 · 微观</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#sieve">振动筛分</a>
+      <br><br>
+      <a href="docs/gallery/sieve-zh.webp"><img src="docs/gallery/sieve-zh.webp" width="100%" alt="青色微珠穿过筛缝，较大的橙色微珠留在振动筛面上。"></a>
+      <br>
+      筛缝宽 0.55 mm。这一帧中，51 颗青珠已落下，橙珠全部留在筛上。
+    </td>
+    <td width="50%" valign="top">
+      <strong>02 · 常规</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#loop">回环轨道</a>
+      <br><br>
+      <a href="docs/gallery/loop-zh.webp"><img src="docs/gallery/loop-zh.webp" width="100%" alt="橙色小球以 14 m/s 入环，沿轨道内侧接近最高点。"></a>
+      <br>
+      小球以 14 m/s 入环，接近顶点。改成 9 m/s，看看它在哪里脱轨。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>03 · 工程</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall">落石拦截</a>
+      <br><br>
+      <a href="docs/gallery/rockfall-zh.webp"><img src="docs/gallery/rockfall-zh.webp" width="100%" alt="72 个岩块沿坡面滚向公路旁的橙色挡墙。"></a>
+      <br>
+      72 个岩块滚向 100 m 高的挡墙。降低挡墙，比较越线数量。
+    </td>
+    <td width="50%" valign="top">
+      <strong>04 · 天体</strong> &nbsp; <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#transfer">霍曼变轨</a>
+      <br><br>
+      <a href="docs/gallery/transfer-zh.webp"><img src="docs/gallery/transfer-zh.webp" width="100%" alt="探测器到达远地点并完成第二次点火，进入外侧目标轨道。"></a>
+      <br>
+      第二次点火后，探测器距地心约 18,000 km。将点火量降到零，再看轨迹。
+    </td>
+  </tr>
+</table>
+
+### 12 个尺度实验入口
 
 点击场景库上方的尺度即可切换实验组。选「全部 36」回到完整列表。下表中每个实验都可直接打开。
 
 | 模式 | 实验一 | 实验二 | 实验三 |
 | --- | --- | --- | --- |
-| **微观** | [振动筛分](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) | [微珠沉降](https://felixjiashengfu.github.io/physx-wasm-lab/#settling) | [带电微滴分选](https://felixjiashengfu.github.io/physx-wasm-lab/#deflector) |
-| **常规** | [台球开球](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) | [耦合振子](https://felixjiashengfu.github.io/physx-wasm-lab/#beats) | [回环轨道](https://felixjiashengfu.github.io/physx-wasm-lab/#loop) |
-| **工程** | [落石拦截试验](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) | [摩天楼减振对照](https://felixjiashengfu.github.io/physx-wasm-lab/#damper) | [磁力滑跃发射](https://felixjiashengfu.github.io/physx-wasm-lab/#launch) |
-| **天体** | [双星共舞](https://felixjiashengfu.github.io/physx-wasm-lab/#binary) | [霍曼变轨](https://felixjiashengfu.github.io/physx-wasm-lab/#transfer) | [木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby) |
+| [<img src="assets/sieve.webp" alt="振动筛分" width="78">](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve)<br>**微观** | [振动筛分](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) | [微珠沉降](https://felixjiashengfu.github.io/physx-wasm-lab/#settling) | [带电微滴分选](https://felixjiashengfu.github.io/physx-wasm-lab/#deflector) |
+| [<img src="assets/breakshot.webp" alt="台球开球" width="78">](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot)<br>**常规** | [台球开球](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) | [耦合振子](https://felixjiashengfu.github.io/physx-wasm-lab/#beats) | [回环轨道](https://felixjiashengfu.github.io/physx-wasm-lab/#loop) |
+| [<img src="assets/rockfall.webp" alt="落石拦截试验" width="78">](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall)<br>**工程** | [落石拦截试验](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) | [摩天楼减振对照](https://felixjiashengfu.github.io/physx-wasm-lab/#damper) | [磁力滑跃发射](https://felixjiashengfu.github.io/physx-wasm-lab/#launch) |
+| [<img src="assets/binary.webp" alt="双星共舞" width="78">](https://felixjiashengfu.github.io/physx-wasm-lab/#binary)<br>**天体** | [双星共舞](https://felixjiashengfu.github.io/physx-wasm-lab/#binary) | [霍曼变轨](https://felixjiashengfu.github.io/physx-wasm-lab/#transfer) | [木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby) |
 
-[<img src="assets/sieve.webp" width="23%" alt="振动筛分">](https://felixjiashengfu.github.io/physx-wasm-lab/#sieve) [<img src="assets/breakshot.webp" width="23%" alt="台球开球">](https://felixjiashengfu.github.io/physx-wasm-lab/#breakshot) [<img src="assets/rockfall.webp" width="23%" alt="落石拦截试验">](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) [<img src="assets/binary.webp" width="23%" alt="双星共舞">](https://felixjiashengfu.github.io/physx-wasm-lab/#binary)
+> **从一个对照开始。** 进入「回环轨道」，在地球重力下比较 [9 m/s](https://felixjiashengfu.github.io/physx-wasm-lab/#loop?c0=9) m/s 与 [14 m/s](https://felixjiashengfu.github.io/physx-wasm-lab/#loop?c0=14)。再切换[木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby)，把飞掠侧从 +1 改为 −1，等待探测器飞出参考圈，比较两次的日心速率变化。
 
-**从一个对照开始。** 进入「回环轨道」，在地球重力下比较 9 m/s 与 14 m/s。再切换「木星引力弹弓」，把飞掠侧从 +1 改为 −1，等待探测器飞出参考圈，比较两次的日心速率变化。
+<details>
+<summary><strong>如何读懂物理时间、播放时间和导出单位</strong></summary>
 
 展开「实验提示与单位」查看模型假设。标题处显示物理时间，底部时间轴以播放秒计。CSV 的 `sim_time_s` 与 JSON 的 `simTimeSec` 都是换算后的物理秒。新实验的 JSON 还提供 `scale` 和各刚体的 SI 数据，专属测量字段的单位见字段名。[实验手册](docs/experiments.zh-CN.md)列出了每组的尺度与复现实验步骤。
 
-## 六个可调规模的大型实验
+微观实验、台球和回环轨道每个采样间隔计算 4 个物理子步。工程实验每个长度单位代表 100 m，每个时间轴秒代表 10 个物理秒。三个天体实验采用局部参考系和二体近似，恒星或探测器外观经过放大。尺度范围用于划分实验类别，各模型有自己的几何尺寸、运动规律和单位换算。
+
+</details>
+
+## 实验索引
+
+实验台由 NVIDIA PhysX 5.12.0 WebAssembly 和 Three.js 驱动。顶栏可切换中英文。下方 24 个实验与上面的 [12 个尺度实验](#12-个尺度实验入口) 合计 **36 项**。
+
+- **[实验台](https://felixjiashengfu.github.io/physx-wasm-lab/)** 可以直接操纵刚体、按时间轴回放最近 12 秒，导出最近 60 秒的采样。试试让重卡通过 36 米悬索桥、驾驶六轮越野车，或让 4,320 颗粒子通过闸门。[实验台操作手册](docs/experiments.zh-CN.md)介绍所有场景与模型假设。
+- **[测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)** 提供其中 12 个主题的测量装置，可固定曲线、对比试次、自动扫参。实验台的五轨斜面使用固定材料，测量模式的双轨斜面可以调整两条轨道的摩擦系数。多摆波在测量模式下还可以改变摆长和摆球数。
+
+从实验台的场景库进入「测量模式」，或打开 `measure.html?scene=bridge`。旧版 `?scene=wave&count=12` 等设置链接会进入测量模式。
 
 ![磁扇形质谱仪的三束离子轨迹与探测器](docs/sector.png)
+
+<a name="六个可调规模的大型实验"></a>
+
+<details>
+<summary><strong>六个可调规模的大型实验 · 最多 9,216 个刚体</strong></summary>
 
 在「实验设置」里点选刚体数量即可切换规模。默认使用中档，切换后从头运行。复制实验参数链接可保留档位、滑块和求解器。高档运行较慢时可以改用低档，所有档位都按 1/60 秒的仿真步长采样。
 
@@ -38,33 +114,119 @@
 | [双缝衍射波槽](https://felixjiashengfu.github.io/physx-wasm-lab/#diffraction) | 1,080 / 2,460 / 6,240 | 切换单双缝，比较探测线位移的空间均方根。 |
 | [气体活塞压缩](https://felixjiashengfu.github.io/physx-wasm-lab/#compression) | 588 / 2,000 / 7,168 | 把体积减半，等热运动速率恢复后再比较压强。 |
 | [陀螺进动阵列](https://felixjiashengfu.github.io/physx-wasm-lab/#gyroscopes) | 112 / 302 / 1,022 | 反转自旋，比较两台参考陀螺的方位角。 |
-| [集群空投](https://felixjiashengfu.github.io/physx-wasm-lab/#parachutes) | 288 / 1,152 / 3,200 | 向最多 1,600 套伞具施加阵风，比较轻重载荷的落地时间。 |
+| [集群空投](https://felixjiashengfu.github.io/physx-wasm-lab/#parachutes) | 288 / 1,152 / 3,200 | 向最多 1,600 套伞具施加阵风，比较轻重载荷的平均首次落地时间。 |
 | [磁畴翻转阵列](https://felixjiashengfu.github.io/physx-wasm-lab/#domains) | 768 / 3,072 / 6,912 | 令外场从正到零再到负，观察剩磁和磁化反转。 |
 
 这六项的专属读数随 CSV 逐步导出，也能在 JSON 快照的 `measurements` 中查看。实验假设、变量含义和对照步骤见[实验手册](docs/experiments.zh-CN.md)。
 
-![斜拉桥载荷试验](docs/bridge.png)
+**这六项实验如何建模**
+
+质谱仪用缩放的独立测试电荷模拟束流，按磁场旋转速度矢量，在探测器处重新注入粒子。波槽由带边缘阻尼的标量弹簧点阵驱动。活塞根据扣除整体漂移后的速度方差估算气压，并用弱热浴调节热运动。陀螺采用环形惯量和球形碰撞包络。降落伞使用二次阻力，每组伞与载荷由一根只受拉的绳索连接。磁畴用平面转子、近邻耦合和局部易轴近似。这六项实验的能量曲线不计外场、耦合和弹簧能量。
+
+</details>
+
+<details>
+<summary><strong>五个大型实验 · 桥梁、泄流、越野、海浪与风洞</strong></summary>
+
+点击场景名直接运行，或给实验台网址加上首列的片段。通过「导出 → 复制实验参数链接」分享参数和求解器，打开后从初始状态运行。链接沿用所在站点的访问权限。
+
+| 场景 | 实验操作 | 观察指标 |
+| --- | --- | --- |
+| [悬索桥载荷试验](https://felixjiashengfu.github.io/physx-wasm-lab/#suspension)<br><code>#suspension</code> | 在 **36 m 主跨**上安排 2–8 辆 0.5–8 吨的卡车。调整 60 根吊索的刚度，按每组 12 根切断吊索，或断开中部铰链。 | 比较切断前后 30 块桥面板的最大下挠。 |
+| [千粒泄流试验](https://felixjiashengfu.github.io/physx-wasm-lab/#sluice)<br><code>#sluice</code> | 放入 **864–4,320 颗**粒子，改变闸门开度、速度与升降方向。 | 在相同仿真时刻，比较下游集料槽的粒子数。 |
+| [六轮越野场](https://felixjiashengfu.github.io/physx-wasm-lab/#rover)<br><code>#rover</code> | 驾驶 **900 kg 六轮车**穿过坡道和交错路障上的 7 道门，开启自动驾驶重复绕圈。 | 记录悬架行程、车速、通过的门数和圈数。 |
+| [海浪与货轮](https://felixjiashengfu.github.io/physx-wasm-lab/#ships)<br><code>#ships</code> | 装载 **84 个未固定的货箱**，改变波幅、航向或施加横摇冲量。 | 比较迎浪和横浪下的横摇角及中心已越出甲板的货箱数量。 |
+| [风洞撕裂试验](https://felixjiashengfu.github.io/physx-wasm-lab/#fabric)<br><code>#fabric</code> | 改变风速与偏航角。膜面含 **540 个物理节点、1,589 条约束**，可撕开接缝，再拉回两侧。 | 回看挠度、裂口长度和打开接缝时释放的 34 条连接。 |
+
+</details>
+
+<details>
+<summary><strong>四个对照实验 · 载荷、振动、抛体与碰撞</strong></summary>
+
+| 场景 | 试试看 |
+| --- | --- |
+| [斜拉桥载荷试验](https://felixjiashengfu.github.io/physx-wasm-lab/#bridge)<br><code>#bridge</code> | 让滚珠通过 16 块铰接桥面板，比较两种载荷下的跨中下挠。 |
+| [地震振动台](https://felixjiashengfu.github.io/physx-wasm-lab/#quake)<br><code>#quake</code> | 逐步增大水平振幅，比较三种塔宽的抗倾覆表现。 |
+| [抛体射程](https://felixjiashengfu.github.io/physx-wasm-lab/#projectile)<br><code>#projectile</code> | 改变发射角，对照理论轨迹与第一次落地的实测位置。 |
+| [一维碰撞](https://felixjiashengfu.github.io/physx-wasm-lab/#collision)<br><code>#collision</code> | 让小车沿无摩擦轨道撞向另一辆车，在两种恢复系数下比较碰后速度与动量。 |
+
+</details>
+
+<details>
+<summary><strong>九个基础实验 · 多摆波、斜面摩擦、机械臂等</strong></summary>
+
+| 场景 | 试试看 |
+| --- | --- |
+| [多摆波](https://felixjiashengfu.github.io/physx-wasm-lab/#pendulum)<br><code>#pendulum</code> | 同时释放 12 个不同长度的摆，对比两端摆的实测周期。 |
+| [斜面摩擦](https://felixjiashengfu.github.io/physx-wasm-lab/#friction)<br><code>#friction</code> | 将五条轨道的坡角从 24° 增加到 45°，比较各固定摩擦系数下的滑程。 |
+| [高尔顿钉板](https://felixjiashengfu.github.io/physx-wasm-lab/#galton)<br><code>#galton</code> | 移动入料口，最多让 96 颗球经过 8 排钉子，记录每颗球首次进入 9 个槽中的哪一个。 |
+| [高塔与多米诺](https://felixjiashengfu.github.io/physx-wasm-lab/#stack)<br><code>#stack</code> | 调整塔高与 16 块骨牌的起始速度，再推动第一块。默认塔身有 72 块积木。 |
+| [四轴机械臂](https://felixjiashengfu.github.io/physx-wasm-lab/#articulation)<br><code>#articulation</code> | 调整 PD 增益或手动驱动四轴机械臂，对照目标角和实测角度。 |
+| [破拆摆球](https://felixjiashengfu.github.io/physx-wasm-lab/#wrecking)<br><code>#wrecking</code> | 改变六节链条末端的摆球质量，观察它撞击三层结构。 |
+| [牛顿摆](https://felixjiashengfu.github.io/physx-wasm-lab/#cradle)<br><code>#cradle</code> | 在平面转动关节上分别释放 1、2、3 颗钢球，观察另一端的反弹。 |
+| [旋转滑道](https://felixjiashengfu.github.io/physx-wasm-lab/#pachinko)<br><code>#pachinko</code> | 反转 65 个刚体下方的拨片。观察不同形状的物体穿过坡道间隙，落到拨片上。 |
+| [轨道引力井](https://felixjiashengfu.github.io/physx-wasm-lab/#orbital)<br><code>#orbital</code> | 在零重力环境中调整经软化处理的中心引力，再注入更多环绕天体。 |
+
+</details>
+
+## 实验台操作与数据
+
+| 操作 | 实验台功能 |
+| --- | --- |
+| 拖动、右键拖动、滚轮 | 旋转、平移、缩放。触屏可以拖动或双指缩放。 |
+| <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> | 选择、抓取并抛出、发射球体、在射线最近命中点施加冲量。 |
+| <kbd>Space</kbd> | 向视图中央发射。弹丸启用推测式连续碰撞检测。 |
+| <kbd>P</kbd> / <kbd>.</kbd> / <kbd>R</kbd> / <kbd>F</kbd> | 暂停或继续、推进一个采样帧、重置实验、恢复视角。 |
+| <kbd>WASD</kbd> / <kbd>B</kbd> | 在越野场中驾驶和制动。方向键也可驾驶，触屏按钮支持同时按下。 |
+| 时间轴 | 按时间轴回看最近 12 秒的位姿，回放后可返回实时求解。 |
+| 示波器 | 悬停、触摸或用方向键查看时间轴上最近 6 秒。放大后可看关节状态或速度最快的四个刚体。 |
+
+<details>
+<summary><strong>采样、导出与回放</strong></summary>
+
+- 实验台按时间轴每秒采样 60 次，渲染单独计时。部分场景会在每次采样之间执行多个物理子步。设备负载高时，可减少颗粒数量或关闭调试线。
+- **CSV** 保留时间轴上最近 60 秒的样本。能量包括平动能、转动能和重力势能。引力井包含软化的中心势能，天体场景计入引力势能，耦合振子和楼顶阻尼器计入弹性势能。其他弹簧能量、驱动做功、空气动力和流体能量不计入。关节角在界面上以度显示，导出时用弧度。
+- **JSON** 保存实时刚体与关节状态，包括速度和朝向。**PNG** 只保存三维画面。分享链接从设定的初始条件重新开始，不记录之前的操作、当前位姿和驾驶进度。
+- **回放只改变显示。** 拖动时间轴时求解器保留现场。更改初始条件、断开结构连接或移除旧弹丸可能缩短可回看的时长。切换 TGS 与 PGS 将重建场景，固定的随机种子有助于对比。
+- 摩擦和恢复系数滑块调整通用材质。部分场景使用独立的接触材质、阻尼和求解参数。
+
+</details>
+
+<details>
+<summary><strong>物理模型的适用范围</strong></summary>
+
+PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形状、只受拉的弹簧吊索与导向牵引。越野车沿六条射线计算悬挂弹力与轮胎力。闸门演示颗粒流。膜面根据相对风速估算风压。货轮在给定波场中采样浮力和阻尼。模型用于教学，不能据此评估真实结构安全，也没有求解完整的流固耦合。
+
+</details>
 
 ## 测量模式入门
 
-1. 打开「斜拉桥载荷试验」，按 **R** 重新开始。观察 24 kg 滚珠经过桥中央时的跨中下挠。这个读数取两块中央桥板的平均高度相对初始位置的下降量。
-2. 点击「固定曲线」，把质量改为 48 kg。松手后新一轮实验开始，虚线保留上次的读数。按 **P** 暂停，再放大示波器，用方向键逐点检查。
+测量模式包含 12 个实验，其中 6 项支持自动扫参。试着固定一次载荷曲线，只改变滚珠质量，再比较两次试验的桥面下挠。
+
+[![斜拉桥载荷试验](docs/bridge.png)](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)
+
+### 桥梁载荷测试 · 18 组对照
+
+[打开斜拉桥测量台](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge) · [桥梁载荷实验数据](examples/bridge-load.csv)
+
+1. 打开「斜拉桥载荷试验」，按 <kbd>R</kbd> 重新开始。观察 24 kg 滚珠经过桥中央时的跨中下挠。这个读数取两块中央桥板的平均高度相对初始位置的下降量。
+2. 点击「固定曲线」，把质量改为 48 kg。松手后新一轮实验开始，虚线保留上次的读数。按 <kbd>P</kbd> 暂停，再放大示波器，用方向键逐点检查。
 3. 点击「自动扫参」，选择滚珠质量，范围设为 2 至 50 kg，取 9 点，勾选「两种求解器」，点击「运行实验」。浏览器会在单独的 PhysX 实例中分别用 TGS 和 PGS 运行共 18 组实验。点 CSV 保存数据，关闭弹窗回到原来的场景。
 
 ![同一载荷下比较 TGS 和 PGS](docs/sweep.png)
 
-[实测示例](examples/bridge-load.csv)中，初速度为 3.5 m/s，单索刚度为 550 N/m，重力加速度为 −9.81 m/s²，默认位置迭代为 10 次。50 kg 载荷下，两种求解器给出的峰值下挠分别为 23.42 cm 和 24.33 cm。这些读数描述的是由 16 节铰接刚体和 32 根只受拉弹性索组成的教学模型，不能用于评定真实桥梁的承载能力。
+> [实测示例](examples/bridge-load.csv)中，初速度为 3.5 m/s，单索刚度为 550 N/m，重力加速度为 −9.81 m/s²，默认位置迭代为 10 次。50 kg 载荷下，两种求解器给出的峰值下挠分别为 23.42 cm 和 24.33 cm。这些读数描述的是由 16 节铰接刚体和 32 根只受拉弹性索组成的教学模型，不能用于评定真实桥梁的承载能力。
 
 ## 六项自动扫参实验
 
 | 实验 | 可改变的起始条件 | 每组记录的结果 |
 | --- | --- | --- |
-| 斜拉桥载荷 | 滚珠质量、初速度、拉索刚度 | 6 秒内跨中下挠最大值 |
-| 地震振动台 | 位移振幅、频率、层数 | 第 8 秒窄塔顶层质心高度 |
-| 斜抛运动 | 初速度、仰角、球底离地高度 | 8 秒内首次落地的估计射程 |
-| 双轨斜面 | 坡度、滑块 A 的摩擦系数 | 8 秒内沿 A 轨滑行 8 米的用时 |
-| 一维碰撞 | 两车质量、A 车初速度、恢复系数 | 4 秒内首次碰撞后的 B 车速度 |
-| 摆波阵列 | 释放角、最大摆长、摆球数 | 10 秒内根据长摆同向过零时刻测得的周期 |
+| [斜拉桥载荷](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&lang=zh) | 滚珠质量、初速度、拉索刚度 | 6 秒内跨中下挠最大值 |
+| [地震振动台](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=quake&lang=zh) | 位移振幅、频率、层数 | 第 8 秒窄塔顶层质心高度 |
+| [斜抛运动](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=projectile&lang=zh) | 初速度、仰角、球底离地高度 | 8 秒内首次落地的估计射程 |
+| [双轨斜面](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=incline&lang=zh) | 坡度、滑块 A 的摩擦系数 | 8 秒内沿 A 轨滑行 8 米的用时 |
+| [一维碰撞](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=collision&lang=zh) | 两车质量、A 车初速度、恢复系数 | 4 秒内首次碰撞后的 B 车速度 |
+| [摆波阵列](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=wave&lang=zh) | 释放角、最大摆长、摆球数 | 10 秒内根据长摆同向过零时刻测得的周期 |
 
 每个取值都从初始状态重新计算，保留当前实验的其他参数。取点遵循滑块步长，重复值只跑一次。若测量在时限内没有完成，表格显示破折号，CSV 对应字段留空。中途停止后仍能导出已完成的组别。
 
@@ -72,33 +234,62 @@
 
 | 实验 | 建议操作 |
 | --- | --- |
-| 高塔与多米诺 | 改变层数和第一块骨牌的初速度，比较倾斜超过 45° 的骨牌数量及位移超过 40 cm 的积木数量。 |
-| 破拆摆球 | 用不同质量的摆球冲击三层结构，观察摆球的水平位置和链条的运动。 |
-| 牛顿摆 | 分别释放 1、2、3 个球，比较两端摆角与最右侧球的速度。 |
-| 四轴机械臂 | 切换扫击、正弦或手动模式，改变 PD 刚度和阻尼，对照关节目标与实际角度。 |
-| 旋转分拣台 | 改变拨片转速，观察 65 个混合刚体的平均速率和进入槽内的数量。 |
-| 轨道引力井 | 固定种子重建同一初始星群，改变引力参数或追加小行星，观察首颗天体的轨道半径。 |
+| [高塔与多米诺](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=stack&lang=zh) | 改变层数和第一块骨牌的初速度，比较倾斜超过 45° 的骨牌数量及位移超过 40 cm 的积木数量。 |
+| [破拆摆球](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=wrecking&lang=zh) | 用不同质量的摆球冲击三层结构，观察摆球的水平位置和链条的运动。 |
+| [牛顿摆](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=cradle&lang=zh) | 分别释放 1、2、3 个球，比较两端摆角与最右侧球的速度。 |
+| [四轴机械臂](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=articulation&lang=zh) | 切换扫击、正弦或手动模式，改变 PD 刚度和阻尼，对照关节目标与实际角度。 |
+| [旋转分拣台](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=pachinko&lang=zh) | 改变拨片转速，观察 65 个混合刚体的平均速率和进入槽内的数量。 |
+| [轨道引力井](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=orbital&lang=zh) | 固定种子重建同一初始星群，改变引力参数或追加小行星，观察首颗天体的轨道半径。 |
 
-## 测量模式常用操作
+<a name="测量模式常用操作"></a>
 
-- 拖动背景旋转视角，右键拖动平移，滚轮或双指缩放。**C** 恢复视角，**F** 切换专注模式。窄屏下点左上角菜单切换实验。
-- 数字键 **1–4** 分别选择探针、抓取、发射和定点爆破。探针可显示质量、位置、速率及最近约 6 秒的轨迹。还可以从状态表按名称选中刚体。点爆破工具旁的调节按钮可修改发射和爆破参数。
-- **P** 暂停或继续，**.** 单步推进 1/60 秒，**R** 从初始条件重启。画布获得焦点时按空格键从中央发射。切换求解器会重启当前实验。
+<details>
+<summary><strong>测量模式常用操作</strong></summary>
+
+- 拖动背景旋转视角，右键拖动平移，滚轮或双指缩放。<kbd>C</kbd> 恢复视角，<kbd>F</kbd> 切换专注模式。窄屏下点左上角菜单切换实验。
+- 数字键 <kbd>1–4</kbd> 分别选择探针、抓取、发射和定点爆破。探针可显示质量、位置、速率及最近约 6 秒的轨迹。还可以从状态表按名称选中刚体。点爆破工具旁的调节按钮可修改发射和爆破参数。
+- <kbd>P</kbd> 暂停或继续，<kbd>.</kbd> 单步推进 1/60 秒，<kbd>R</kbd> 从初始条件重启。画布获得焦点时按空格键从中央发射。切换求解器会重启当前实验。
 - 示波器每个物理步采样一次。窗口保留最近 30 秒，含两端最多 1,801 个采样点。用鼠标悬停或按左右方向键读取数值，配合 Shift 每次移动一秒。切换实验会清除参考曲线。
 - 示波器的 CSV 保存当前时间窗口内的测量数据。JSON 保存当前设置、动态刚体位姿和速度及机械臂关节状态。相机按钮保存不含面板的 PNG。
 - 「分享设置」在网页中生成链接，在单文件离线版中生成参数串。将它粘贴到另一份实验室的同一面板，点击「载入设置」即可从零时刻开始。设置不包含此前施加的外力、额外刚体和历史曲线。
 
-## 测量模式的读数范围
+</details>
+
+<a name="测量模式的读数范围"></a>
+
+<details>
+<summary><strong>测量模式的读数范围</strong></summary>
 
 能量总和只统计普通动态刚体的平动能与匀强重力势能，势能零点为 y = 0。转动能、弹性势能、中心引力势能和机械臂连杆能量不计入。引力井在中心附近限制引力大小。牛顿摆球之间留有 10 cm 间隙，以便在固定步长下区分相继碰撞。斜抛按离散样本估计首次落地，低重力时可能飞出展示范围。摆波的理论周期包含球体转动惯量和有限摆角的近似修正。
 
 物理时间与屏幕刷新分开计算。每个渲染帧最多推进六步，较慢设备上仿真时间可能落后于实际时间。浏览器计时精度会影响单步耗时。机械臂和破拆链的最低位置、速度迭代次数为 16、4，牛顿摆为 20、6。默认材质滑块不影响独立材质。
 
+</details>
+
+[本地运行与复测](#本地运行与复测) · [源码导航](#源码导航) · [许可与致谢](#许可与致谢)
+
 ## 本地运行与复测
+
+| 附件 | 用途 |
+| --- | --- |
+| [`PhysX-Lab.html`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) | 单文件离线版，直接用浏览器打开全部 36 个实验。 |
+| [`PhysX-Lab-offline.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-offline.zip) | 离线整包，含单文件版、静态站点、本地启动脚本及手册。 |
+| [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | 发布版完整源码，含测试、构建脚本和浏览器运行依赖。 |
+| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | 校验下载文件的 SHA-256。 |
 
 [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html)指向最近发布的版本。合并到 `main` 不会自动替换发布附件。拿到 **PhysX-Lab.html** 时，直接用支持 WebGL 2、WebAssembly、导入映射和 gzip 解压的现代浏览器打开。文件已包含引擎、缩略图和许可文本。
 
 从源码启动可运行 `python start.py`，Windows 也可双击 `Start Lab.cmd`。浏览器运行依赖、字体和图标均随源码提供。使用 Node.js 22 或以上版本和 npm 可以从当前源码打包包含两种模式的单文件，并运行测试。
+
+### 用本机服务器运行
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+打开 [localhost:3000](http://localhost:3000/)，试试[悬索桥轻载](http://localhost:3000/#suspension?c0=1&c1=4&c2=28)和[重载](http://localhost:3000/#suspension?c0=6&c1=4&c2=28)。静态站点可以部署在子目录。服务器应将 `.mjs` 作为 JavaScript、`.wasm` 作为 `application/wasm` 提供。直接双击源码的 `index.html` 可能被浏览器拦截，单文件版可以直接打开。
+
+### 构建和测试
 
 ```sh
 npm ci
@@ -110,6 +301,16 @@ npm run test:browser
 
 生成的 `dist/PhysX-Lab.html` 可以直接打开。要以本机服务器方式访问离线版，可运行 `python dist/start.py`。测试支持标准安装位置的 Windows Chrome，也可以通过 `CHROME_PATH` 指定浏览器。如需单独验证实验台交互，安装 Python Playwright 和 Chromium 后运行 `python tests/browser.py`，可用 `CHROMIUM` 指定浏览器。
 
+### 源码导航
+
+- [尺度换算](src/scales/profiles.js) · [微观](src/scales/micro.js) · [常规](src/scales/bench.js) · [工程](src/scales/engineering.js) · [天体](src/scales/celestial.js)
+- [引擎与场景生命周期](src/physx-bridge.js) · [渲染](src/studio.js) · [交互工具](src/tools.js)
+- [大型实验](src/large/) · [核心场景](src/scenes.js) · [摆、斜面与钉板](src/experiments.js)
+- [测量模式](src/measure/) · [实验目录](src/catalog.js) · [参数扫描](src/sweep.js)
+- [位姿历史](src/history.js) · [采样与导出](src/telemetry-data.js) · [交互示波器](src/telemetry.js)
+
 独立的 [Python 示例](examples/ovphysx_08_demo.py) 使用 ovphysx 和 OpenUSD，依赖见文件开头。
+
+## 许可与致谢
 
 项目采用 [MIT 许可](LICENSE)。第三方许可分别见 [PhysX](licenses/PhysX.txt)、[physx-js-webidl](licenses/physx-js-webidl.txt)、[Three.js](licenses/Three.txt)、[Lucide](vendor/icons/LICENSE)、[Inter](vendor/fonts/Inter-LICENSE) 和 [JetBrains Mono](vendor/fonts/JetBrainsMono-LICENSE)。
