@@ -1,4 +1,4 @@
-// Browser bundle of matter-js 0.20.0 · see matter-LICENSE.txt
+// Browser bundle of matter-js 0.20.0 · see accompanying notices in vendor/engines
 var ge=(D,L)=>()=>{try{return L||D((L={exports:{}}).exports,L),L.exports}catch(g){throw L=0,g}};var xe=ge((X,ee)=>{/*!
  * matter-js 0.20.0 by @liabru
  * http://brm.io/matter-js/

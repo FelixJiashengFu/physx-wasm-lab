@@ -8,6 +8,7 @@ import { createStudio } from './studio.js';
 import { createTools } from './tools.js';
 import { bindDriving } from './driving.js';
 import { sharedTrials, trialControls, measurementUrl } from './measurement-link.js';
+import { comparisonUrl } from './compare/link.js';
 import { parseSetup, setting } from './recipe.js';
 import { scaleNotes } from './scales/captions.js';
 import { modes, profileFor, duration, measured } from './scales/profiles.js';
@@ -185,6 +186,7 @@ function labelAction() {
 }
 
 function linkMeasurements() {
+  $('toCompare').href = comparisonUrl(lang, ctx.id, bridge.solverType);
   const url = measurementUrl(ctx, lang, bridge.solverType, bridge.gravityY, location.href);
   $('toMeasure').href = $('measureTrial').href = url;
   $('measureTrial').hidden = !sharedTrials.includes(ctx.id) && !['friction', 'pendulum'].includes(ctx.id);

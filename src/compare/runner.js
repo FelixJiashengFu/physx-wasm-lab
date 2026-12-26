@@ -13,24 +13,26 @@ export async function runProfile(id, input, { signal, onProgress, timeout = 1200
   if (!profile) throw Error('Unknown engine');
   const config = settings(input);
   signal?.throwIfAborted();
-  const paths = {
-    protocol: script('protocol.js'),
-    adapter: script('adapters/' + profile.adapter + '.js'),
+  const assets = {
+    protocol: 'src/compare/protocol.js',
+    adapter: 'src/compare/adapters/' + profile.adapter + '.js',
+    ...resources(profile),
   };
-  const urls = [];
+  const paths = {};
   let worker, timer, abort;
   try {
-    for (const [key, path] of Object.entries(resources(profile))) {
+    for (const [key, path] of Object.entries(assets)) {
       if (!path) continue;
       if (globalThis.labEngineAsset) {
         paths[key] = await globalThis.labEngineAsset(path);
-        urls.push(paths[key]);
       } else {
         paths[key] = new URL('../../' + path, import.meta.url).href;
       }
     }
     signal?.throwIfAborted();
-    worker = new Worker(script('engine-worker.js'), { type: 'module', name: 'lab-' + profile.id });
+    // The entry has no static imports. A classic worker can bootstrap from
+    // a local file's opaque blob origin and then import the ESM assets.
+    worker = new Worker(script('engine-worker.js'), { name: 'lab-' + profile.id });
     const result = await new Promise((resolve, reject) => {
       abort = () => reject(signal.reason);
       timer = setTimeout(() => reject(Error('Engine timeout')), timeout);
@@ -38,17 +40,16 @@ export async function runProfile(id, input, { signal, onProgress, timeout = 1200
       worker.onerror = event => reject(Error(event.message || 'Worker failed'));
       worker.onmessageerror = () => reject(Error('Worker communication failed'));
       worker.onmessage = ({ data }) => {
-        if (data.error) reject(Error(data.detail || data.error));
+        if (data.error) reject(Error(data.error + (data.detail ? '\n' + data.detail : '')));
         else if (data.result) resolve({ ...data.result, id, config });
         else onProgress?.(data);
       };
-      worker.postMessage({ profile, config, paths });
+      worker.postMessage({ profile, config, paths }, paths.wasm instanceof ArrayBuffer ? [paths.wasm] : []);
     });
     return checkRecording(result);
   } finally {
     clearTimeout(timer);
     if (abort) signal?.removeEventListener('abort', abort);
     worker?.terminate();
-    for (const url of urls) URL.revokeObjectURL(url);
   }
 }

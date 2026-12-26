@@ -113,6 +113,7 @@ const strings = {
   large: ['大型实验', 'Large-scale experiments'],
   trials: ['对照实验', 'Controlled trials'],
   measurement: ['测量模式', 'Measurements'],
+  engineComparison: ['引擎对比', 'Compare engines'],
   compare: ['测量与自动扫参', 'Measure and sweep'],
   basic: ['基础实验', 'Core experiments'],
   grainLayers: ['颗粒数量', 'Grain count'],

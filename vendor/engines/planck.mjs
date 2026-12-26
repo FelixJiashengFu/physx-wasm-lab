@@ -1,4 +1,4 @@
-// Browser bundle of planck 1.5.1 · see planck-LICENSE.txt
+// Browser bundle of planck 1.5.1 · see accompanying notices in vendor/engines
 /**
  * Planck.js v1.5.1
  * @license The MIT license

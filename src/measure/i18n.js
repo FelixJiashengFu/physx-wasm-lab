@@ -1,5 +1,6 @@
 const labels = {
   workbench: ['返回实验台', 'Back to workbench'],
+  engineComparison: ['引擎对比', 'Compare engines'],
   sweep: ['自动扫参', 'Sweep'],
   sweepKey: ['变量', 'Parameter'],
   sweepFrom: ['起点', 'Start'],

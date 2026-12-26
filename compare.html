@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>引擎对比 · PhysX Lab</title>
+  <meta name="description" content="Compare open-source 3D and 2D physics engines on this device. Replay synchronized trajectories and export raw benchmark trials.">
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./src/compare/styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/" } }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" id="workbench" href="./index.html"><img alt="" src="./assets/mark.svg">PhysX<span>Lab</span></a>
+      <nav>
+        <a id="home" href="./index.html" data-t="home"></a>
+        <a id="measure" href="./measure.html" data-t="measure"></a>
+        <span aria-current="page" data-t="compare"></span>
+      </nav>
+      <button id="lang" class="quiet">EN</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1 data-t="title"></h1>
+      <div class="switch" id="dimensions" role="group" data-label="dimension">
+        <button data-dim="3">3D</button><button data-dim="2">2D</button>
+      </div>
+      <a href="#method" id="how" data-t="how"></a>
+    </div>
+    <section class="bench" data-label="compare">
+      <div class="toolbar">
+        <div class="tabs" id="scenes" role="group" data-label="case">
+          <button data-case="stack" data-t="stack"></button>
+          <button data-case="flight" data-t="flight"></button>
+          <button data-case="bounce" data-t="bounce"></button>
+          <button data-case="collision" data-t="collision"></button>
+        </div>
+        <div class="controls">
+          <label><span data-t="count"></span><select id="count"></select></label>
+          <label><span data-t="rate"></span><select id="hz"></select></label>
+          <label><span data-t="trials"></span><select id="trials"></select></label>
+        </div>
+      </div>
+      <div class="views">
+        <div id="left" class="view">
+          <div class="engine"><strong>A</strong><select id="a" data-label="left"></select><span class="version"></span></div>
+          <div class="stage">
+            <canvas data-label="left"></canvas>
+            <div class="warning" hidden></div>
+            <div class="message" role="status"></div>
+            <div class="result"><span class="metric"></span><b></b></div>
+          </div>
+        </div>
+        <div id="right" class="view">
+          <div class="engine"><strong>B</strong><select id="b" data-label="right"></select><span class="version"></span></div>
+          <div class="stage">
+            <canvas data-label="right"></canvas>
+            <div class="warning" hidden></div>
+            <div class="message" role="status"></div>
+            <div class="result"><span class="metric"></span><b></b></div>
+          </div>
+        </div>
+      </div>
+      <div class="timeline">
+        <button id="play" class="solid" data-label="play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>
+        </button>
+        <button id="restart" class="quiet" data-label="restart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 2.4-6L3 8M3 3v5h5"/>
+          </svg>
+        </button>
+        <input type="range" id="time" min="0" max="180" value="0" step="1" data-label="time">
+        <output for="time" id="clock"></output>
+        <select id="speed" data-label="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+      </div>
+      <div class="trace">
+        <div class="trace-head">
+          <h2 id="signal"></h2>
+          <span class="a-value">A <b id="valA"></b></span><span class="b-value">B <b id="valB"></b></span>
+        </div>
+        <div class="plot"><canvas id="graph" data-label="graph"></canvas></div>
+        <p id="caption"></p>
+      </div>
+    </section>
+    <section class="records" aria-labelledby="boardTitle">
+      <div class="row">
+        <h2 id="boardTitle" data-t="results"></h2>
+        <span id="completed"></span>
+        <div class="actions">
+          <button id="pair" data-t="runPair"></button>
+          <button id="group"></button>
+          <button id="all" class="solid"></button>
+          <button id="stop" class="stop" data-t="stop" hidden></button>
+        </div>
+      </div>
+      <div class="progress" hidden><progress id="progress" value="0" max="1" data-label="progress"></progress></div>
+      <div class="bar">
+        <p id="status" role="status"></p>
+        <div class="exports"><button id="csv" disabled>CSV ↓</button><button id="json" disabled>JSON ↓</button></div>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" data-label="results">
+        <table>
+          <thead><tr>
+            <th data-t="engine"></th>
+            <th><button id="sort" class="sort" data-t="cost"></button></th>
+            <th data-t="spread"></th>
+            <th data-t="error"></th>
+            <th data-t="rebound"></th>
+            <th data-t="impact"></th>
+            <th data-t="height"></th>
+            <th data-t="quality"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="footnote" data-t="footnote"></p>
+    </section>
+    <details id="method">
+      <summary data-t="method"></summary>
+      <div id="notes"></div>
+      <a id="report" href="https://github.com/FelixJiashengFu/physx-wasm-lab/tree/main/docs/benchmarks" target="_blank" rel="noopener" data-t="report"></a>
+    </details>
+  </main>
+  <script type="module" src="./src/compare/main.js"></script>
+</body>
+</html>

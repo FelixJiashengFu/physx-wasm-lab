@@ -16,6 +16,7 @@ for (const [k, v] of Object.entries(values)) {
 const config = settings(values);
 const ids = positionals.length ? positionals : profiles.map(p => p.id);
 if (!ids.every(id => profiles.some(p => p.id === id))) throw Error('Unknown profile');
+if (new Set(ids).size !== ids.length) throw Error('Duplicate profile');
 const browser = await launch();
 const server = await serve();
 try {
@@ -24,11 +25,13 @@ try {
   page.on('pageerror', e => console.error(e.message));
   await page.goto(server.base + '_bench');
   const results = {
-    recorded: new Date().toISOString(), config,
+    protocol: 1, recorded: new Date().toISOString(), config,
     environment: { os: [platform(), release(), arch()].join(' '), cpu: cpus()[0].model.trim(),
-      browser: 'Chromium ' + browser.version() + ' (headless)', node: process.version },
+      browser: 'Chromium ' + browser.version() + ' (headless)', node: process.version,
+      crossOriginIsolated: await page.evaluate(() => crossOriginIsolated) },
     rows: [],
   };
+  console.log('Profile        ms/step   err-mm   bounce   impact   mean-y    min-y    max-y    escaped');
   for (const id of ids) {
     try {
       const { metrics, timing } = await page.evaluate(async ({ id, config }) => {
@@ -47,7 +50,7 @@ try {
     }
   }
   await mkdir('output', { recursive: true });
-  const out = 'output/engines-' + config.count + '-' + config.hz;
+  const out = 'output/engines-' + config.count + '-' + config.hz + (positionals.length ? '-subset' : '');
   await writeFile(out + '.json', JSON.stringify(results, null, 2) + '\n');
   await writeFile(out + '.csv', csv(results));
   console.log('Saved ' + out + '.json');

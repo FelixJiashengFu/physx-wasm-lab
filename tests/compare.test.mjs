@@ -4,6 +4,20 @@ import { readFileSync, existsSync } from 'node:fs';
 import { profiles, resources } from '../src/compare/catalog.js';
 import { capture, cases, defaults, measures, options, quantile, runSuite, scene, settings, STRIDE } from '../src/compare/protocol.js';
 import { csv, series, setup, stackStatus, summary } from '../src/compare/results.js';
+import { comparisonUrl } from '../src/compare/link.js';
+
+test('workbench and measurement links select matching experiments online and offline', () => {
+  const from = (id, offline) => new URL(comparisonUrl('en', id, 'PGS', offline), 'https://example.org/lab/index.html');
+  for (const offline of [true, false]) {
+    const url = from('projectile', offline);
+    assert.equal(url.pathname, offline ? '/lab/index.html' : '/lab/compare.html');
+    assert.equal(url.searchParams.get('view'), offline ? 'compare' : null);
+    assert.equal(setup(url.search).experiment, 'flight');
+    assert.equal(setup(url.search).left, 'physx-pgs');
+    assert.equal(setup(from('collision', offline).search).experiment, 'collision');
+    assert.equal(setup(from('bridge', offline).search).experiment, 'stack');
+  }
+});
 
 test('every comparison entry points to a checked-in build, notice and adapter', () => {
   const { dependencies } = JSON.parse(readFileSync('package.json'));

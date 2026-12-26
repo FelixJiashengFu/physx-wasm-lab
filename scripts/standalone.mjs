@@ -1,4 +1,4 @@
-// Run after offline.mjs. Bundle both views into a single file:// entry.
+// Run after offline.mjs. Bundle all three views into a single file:// entry.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -9,10 +9,10 @@ const read = (name) => readFileSync(file(name), 'utf8');
 const dataUri = (name, type) => 'data:' + type + ';base64,' + readFileSync(file(name)).toString('base64');
 
 // These functions are embedded in the output. Keep them independent of Node and the build scope.
-function unpack(id) {
+function unpack(id, keep = false) {
   const payload = document.getElementById(id);
   const binary = atob(payload.textContent);
-  payload.remove();
+  if (!keep) payload.remove();
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));
@@ -22,9 +22,10 @@ async function startLab() {
   if (!globalThis.DecompressionStream || !HTMLScriptElement.supports?.('importmap')) {
     throw Error('请升级浏览器 · This edition requires gzip decompression and JavaScript import maps.');
   }
-  const { modules, previews, workbench, measure } = await unpack('lab-modules').json();
+  const { modules, previews, workbench, measure, compare } = await unpack('lab-modules').json();
   const query = new URLSearchParams(location.search);
-  const view = ['scene', 'paused', 'solver', 'lang', 'gravSlider'].some((key) => query.has(key))
+  const view = query.get('view') === 'compare' ? compare
+    : ['scene', 'paused', 'solver', 'lang', 'gravSlider'].some((key) => query.has(key))
     ? measure
     : workbench;
   globalThis.labPreviews = previews;
@@ -42,9 +43,28 @@ async function startLab() {
     map.type = 'importmap';
     map.textContent = JSON.stringify({ imports });
     document.head.append(map);
+    // A file worker cannot import the page's opaque-origin object URLs.
+    // Send self-contained ESM URLs and transfer the WASM bytes separately.
+    if (view === compare) {
+      globalThis.labScripts = imports;
+      globalThis.labEngineAsset = async path => {
+        if (path.startsWith('src/')) return 'data:text/javascript;charset=utf-8,' + encodeURIComponent(modules['lab/' + path]);
+        const physx = path.startsWith('vendor/physx/');
+        const wasm = path.endsWith('.wasm');
+        const bytes = physx && !wasm ? modules['lab/physx-core']
+          : await unpack(physx ? 'lab-wasm' : path, true).arrayBuffer();
+        if (wasm) return bytes;
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(new Blob([bytes], { type: 'text/javascript' }));
+        });
+      };
+    }
     await import(view.entry);
   } finally {
-    for (const url of Object.values(imports)) URL.revokeObjectURL(url);
+    if (view !== compare) for (const url of Object.values(imports)) URL.revokeObjectURL(url);
   }
 }
 
@@ -60,12 +80,14 @@ function view(name, entry, stylesheet) {
 
 const workbench = view('index.html', 'lab/src/main.js', 'src/styles.css');
 const measure = view('measure.html', 'lab/src/measure/main.js', 'src/measure/styles.css');
+const compare = view('compare.html', 'lab/src/compare/main.js', 'src/compare/styles.css');
 const logo = dataUri('assets/mark.svg', 'image/svg+xml');
 // Prefix symbol IDs so fragment references cannot collide with control IDs.
 const sprite = read('vendor/icons/sprite.svg')
   .replace('<svg ', '<svg style="display:none" aria-hidden="true" ')
   .replaceAll('<symbol id="', '<symbol id="lucide-');
 workbench.body = sprite + workbench.body.replaceAll('./assets/mark.svg', logo);
+compare.body = compare.body.replaceAll('./assets/mark.svg', logo);
 
 const previews = {};
 for (const dir of ['assets', 'src/previews']) {
@@ -118,13 +140,19 @@ function payload(id, data) {
 const notices = [
   'LICENSE',
   ...readdirSync(file('vendor'), { recursive: true })
-    .filter((name) => name.includes('LICENSE'))
+    .filter((name) => /LICENSE|NOTICE|COPYRIGHT|AUTHORS/.test(name))
     .map((name) => 'vendor/' + name.replaceAll('\\', '/')),
 ]
   .map((name) => name + '\n\n' + read(name))
   .join('\n\n')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;');
+
+const engines = readdirSync(file('vendor/engines'))
+  .filter(name => /\.(mjs|wasm)$/.test(name))
+  .map(name => 'vendor/engines/' + name)
+  .map(path => payload(path, readFileSync(file(path))))
+  .join('\n');
 
 const output = `<!doctype html>
 <html lang="zh-CN">
@@ -137,8 +165,9 @@ const output = `<!doctype html>
 <body>
   <p id="loadingOverlay">正在启动 PhysX Lab… · Starting PhysX Lab…</p>
   <pre id="licenses" hidden>${notices}</pre>
-  ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure }))}
+  ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure, compare }))}
   ${payload('lab-wasm', readFileSync(file(physx + '.wasm')))}
+  ${engines}
   <script>
   ${unpack}
   ${startLab}

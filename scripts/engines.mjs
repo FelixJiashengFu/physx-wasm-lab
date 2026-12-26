@@ -1,11 +1,22 @@
 // npm run vendor builds a static, CDN-free site. Keep third-party code
 // separate from the readable adapters, and never import all solvers at startup.
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { profiles, resources } from '../src/compare/catalog.js';
 
 const root = 'vendor/engines/';
 await mkdir(root, { recursive: true });
+// Ammo has no matching upstream npm release. Verify the pinned sources from
+// kripken/ammo.js c8779e6, ignoring only our appended ESM export.
+const ammo = await readFile(root + 'ammo.mjs', 'utf8');
+const pins = [
+  [ammo.replace(/\nexport default Ammo;\r?\n$/, ''), '8481c5250507d3f2c0cecff7cc55a34727f52f96590a2304556a43ca4cf4e0b3'],
+  [await readFile(root + 'ammo.wasm'), 'de36b300b25d244a79ae56ef0e7fee5efe2a3281f346a134945eef0b2fbaa5d8'],
+];
+for (const [bytes, digest] of pins) {
+  if (createHash('sha256').update(bytes).digest('hex') !== digest) throw Error('Unexpected Ammo build');
+}
 const entries = {
   jolt: 'dist/jolt-physics.wasm.js',
   bullet: 'dist/bullet.js',
@@ -41,6 +52,21 @@ for (const item of profiles) {
   } else {
     const path = folder + (library === 'bearing2d' ? 'src/2d/bearing2d.js' : meta.module || meta.main);
     const input = { entryPoints: [path] };
+    if (library === 'bearing3d') {
+      // The lab explicitly sets workers: 0. Avoid resolving a never-used
+      // nested worker relative to the opaque URL in the standalone edition.
+      input.plugins = [{
+        name: 'bearing-single-thread',
+        setup(builder) {
+          builder.onLoad({ filter: /[\\/]world\.js$/ }, async args => {
+            const source = await readFile(args.path, 'utf8');
+            const contents = source.replace("new URL('./worker.js', import.meta.url)", 'null');
+            if (contents === source) throw Error('Review Bearing single-thread bundle');
+            return { contents, loader: 'js' };
+          });
+        },
+      }];
+    }
     if (library === 'bumpr') {
       delete input.entryPoints;
       input.stdin = {
@@ -61,7 +87,7 @@ for (const item of profiles) {
       ...input,
       bundle: true, format: 'esm', platform: 'browser', target: 'es2020',
       minify: true, legalComments: 'inline', outfile: paths.module,
-      banner: { js: '// Browser bundle of ' + pkg + ' ' + version + ' · see ' + library + '-LICENSE.txt' },
+      banner: { js: '// Browser bundle of ' + pkg + ' ' + version + ' · see accompanying notices in vendor/engines' },
     });
   }
 
