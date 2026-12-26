@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="38" viewBox="0 0 144 38" role="img" aria-label="Open the lab">
+  <rect x="0.5" y="0.5" width="143" height="37" rx="8" fill="#1954e9" stroke="#537dd0" stroke-opacity=".58"/>
+  <path fill="white" d="M18 12.5a1 1 0 0 1 1.55-.84l10 6.5a1 1 0 0 1 0 1.68l-10 6.5a1 1 0 0 1-1.55-.84Z"/>
+  <text x="82.0" y="24" fill="white" text-anchor="middle" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="600">Open the lab</text>
+</svg>
