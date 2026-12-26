@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script id="legacy-route">
+      // Keep query-based measurement links working at the old public URL.
+      const previousSetup = new URLSearchParams(location.search);
+      if (['scene','paused','solver','lang','gravSlider'].some(key => previousSetup.has(key))) {
+        location.replace('./measure.html' + location.search);
+      }
+    </script>
     <title>PhysX Lab · 交互式 3D 物理实验室</title>
     <meta
       name="description"
@@ -71,6 +78,9 @@
           <button id="closeLibrary" data-title="close" class="close"><i data-icon="x"></i></button>
         </div>
         <div id="presetGrid"></div>
+        <a id="toMeasure" href="./measure.html?scene=bridge">
+          <i data-icon="activity"></i><span data-i18n="measurement"></span><i data-icon="arrow-up-right"></i>
+        </a>
         <button id="openPythonModalBtn">
           <i data-icon="code-xml"></i><span data-i18n="python"></span><i data-icon="arrow-up-right"></i>
         </button>
@@ -275,6 +285,7 @@
                 </button>
               </div>
               <div id="customControls"></div>
+              <a id="measureTrial" class="sub-action" hidden><i data-icon="activity"></i><span data-i18n="compare"></span></a>
             </section>
             <section class="environment">
               <div class="section-title">

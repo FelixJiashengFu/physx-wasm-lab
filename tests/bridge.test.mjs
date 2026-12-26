@@ -12,7 +12,7 @@ function step(bridge, ctx, time = 0) {
   assert.ok(bridge.pxScene.simulate(dt));
   assert.ok(bridge.pxScene.fetchResults(true));
   bridge.syncMeshes(false);
-  ctx?.onAfterSync?.();
+  ctx?.onAfterSync?.(time + dt);
 }
 
 test('raycast chooses the closest touch, respects occluders and clears stale hits', async () => {
@@ -130,6 +130,10 @@ test('all experiments step and release their actors and joints in both solvers',
       'fabric',
       'ships',
       'sluice',
+      'bridge',
+      'quake',
+      'projectile',
+      'collision',
     ]) {
       const ctx = buildScene(id, b, camera, controls, { random: seededRandom(42) });
       assert.equal(ctx.id, id);

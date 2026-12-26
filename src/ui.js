@@ -5,8 +5,10 @@ export const $ = (id) => document.getElementById(id);
 export const all = (selector) => [...document.querySelectorAll(selector)];
 export const on = (id, fn) => $(id).addEventListener('click', fn);
 export const value = (name) => Number($(name + 'Slider').value);
-export const icon = (name) =>
-  '<svg aria-hidden="true"><use href="./vendor/icons/sprite.svg#' + name + '"/></svg>';
+import { sharedTrials } from './measurement-link.js';
+const preview = (path) => globalThis.labPreviews?.[path] ?? path;
+const sprite = () => (globalThis.labPreviews ? '#lucide-' : './vendor/icons/sprite.svg#');
+export const icon = (name) => '<svg aria-hidden="true"><use href="' + sprite() + name + '"/></svg>';
 
 export function active(selector, match) {
   for (const el of all(selector)) {
@@ -23,14 +25,16 @@ export function prepareLayout() {
       (id) =>
         (id === 'suspension'
           ? '<div class="category" data-i18n="large"></div>'
-          : id === 'stack'
-            ? '<div class="category" data-i18n="basic"></div>'
-            : '') +
+          : id === 'bridge'
+            ? '<div class="category" data-i18n="trials"></div>'
+            : id === 'stack'
+              ? '<div class="category" data-i18n="basic"></div>'
+              : '') +
         '<button data-scene="' +
         id +
-        '"><img src="./assets/' +
-        id +
-        '.webp" alt="">' +
+        '"><img src="' +
+        preview((sharedTrials.includes(id) ? './src/previews/' : './assets/') + id + '.webp') +
+        '" alt="">' +
         '<span><b></b><small></small></span>' +
         '</button>',
     )
@@ -179,9 +183,17 @@ export function customControls(descriptors, lang, change) {
     el.addEventListener('input', () => {
       d.value = Number(el.value);
       refresh();
-      d.onInput(d.value);
-      change(d, i);
+      if (!d.restart) {
+        d.onInput(d.value);
+        change(d, i);
+      }
     });
+    if (d.restart)
+      el.addEventListener('change', () => {
+        d.value = Number(el.value);
+        change(d, i);
+        document.querySelectorAll('#customControls input')[i]?.focus({ preventScroll: true });
+      });
     block.append(item);
   });
 }

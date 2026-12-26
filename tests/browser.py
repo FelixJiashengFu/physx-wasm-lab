@@ -29,7 +29,7 @@ def exercise(browser, url):
     page.goto(url + '#stack')
     page.wait_for_selector("#loadingOverlay", state="hidden")
     page.wait_for_function("document.getElementById('timeline').max > 1")
-    assert page.locator("[data-scene]").count() == 14
+    assert page.locator("[data-scene]").count() == 18
 
     def click(selector):
         page.locator(selector).click()
@@ -83,7 +83,7 @@ def exercise(browser, url):
     assert page.locator("#library").is_visible()
     print("replay, controls, hotkeys and scope passed", flush=True)
 
-    for scene in ["suspension","fabric","rover","ships","sluice","cradle", "galton", "friction", "pendulum", "articulation", "wrecking", "pachinko", "orbital", "stack"]:
+    for scene in ["suspension","fabric","rover","ships","sluice","bridge","quake","collision","projectile","cradle", "galton", "friction", "pendulum", "articulation", "wrecking", "pachinko", "orbital", "stack"]:
         click("[data-scene=" + scene + "]")
         page.wait_for_function("Number(document.getElementById('timeline').max) >= 2")
         click("#pauseBtn")
@@ -96,6 +96,10 @@ def exercise(browser, url):
             page.locator("#timeline").press("ArrowLeft")
             assert page.locator("#returnLive").is_visible()
             click("#stepOnceBtn")
+        if scene in ["bridge","quake","collision","projectile"]:
+            page.locator("#customControls input").first.press("ArrowRight")
+            assert page.locator("#measureTrial").is_visible()
+            assert "scene=" + scene in page.locator("#measureTrial").get_attribute("href")
         if scene == "articulation":
             page.locator("#j2Slider").press("ArrowRight")
             assert page.locator("[data-mode=manual]").get_attribute("aria-pressed") == "true"

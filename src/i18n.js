@@ -20,6 +20,22 @@ export const scenes = {
     ['风洞撕裂试验', '540 节点柔性膜', '改变风速和侧风角，观察膜面形变与裂口。'],
     ['Wind tunnel', '540-node membrane', 'Set the wind and yaw, then split the central seam.'],
   ],
+  bridge: [
+    ['斜拉桥载荷试验', '滚珠与弹性拉索', '调整滚珠质量和初速度，比较跨中下挠。'],
+    ['Cable-stayed bridge', 'Rolling load', 'Compare midspan sag for different loads and launch speeds.'],
+  ],
+  quake: [
+    ['地震振动台', '水平激振与失稳', '比较相同激振下三种塔宽的稳定性。'],
+    ['Shake table', 'Base excitation', 'Compare roof heights under the same horizontal motion.'],
+  ],
+  projectile: [
+    ['抛体射程', '理论与实测轨迹', '改变仰角，对照理论轨迹与首次落点。'],
+    ['Projectile range', 'Ballistic trajectory', 'Compare the prediction with the first landing.'],
+  ],
+  collision: [
+    ['一维碰撞', '气垫导轨与动量', '调节两车质量和恢复系数，比较首次碰撞后的速度。'],
+    ['Air track', 'Momentum transfer', 'Set the two cart masses and measure their first impact.'],
+  ],
   stack: [
     ['高塔与多米诺', '刚体堆叠与碰撞', '推动第一块骨牌，观察碰撞如何传递。'],
     ['Domino tower', 'Rigid collisions', 'Push the first tile to start a chain reaction.'],
@@ -60,6 +76,9 @@ export const scenes = {
 
 const strings = {
   large: ['大型实验', 'Large-scale experiments'],
+  trials: ['对照实验', 'Controlled trials'],
+  measurement: ['测量模式', 'Measurements'],
+  compare: ['测量与自动扫参', 'Measure and sweep'],
   basic: ['基础实验', 'Core experiments'],
   grainLayers: ['颗粒数量', 'Grain count'],
   accelerate: ['前进', 'Forward'],

@@ -1,14 +1,19 @@
 # PhysX Lab
 
-**14 interactive 3D experiments** running NVIDIA PhysX 5.12.0 WebAssembly and Three.js in a browser. Drive a six-wheel rover, load a suspension bridge, tear a flexible membrane, follow a dam release or test a cargo ship in a beam sea.
+[中文指南](README.zh-CN.md) · [中文实验手册](./docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Download offline HTML](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [Sample sweep CSV](examples/bridge-load.csv)
 
-[中文实验手册](./docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [Run locally](#run-locally) · [Tests](#development)
+Explore **18 experiment topics** with NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The interface switches between English and Chinese.
+
+- **[Workbench](https://felixjiashengfu.github.io/physx-wasm-lab/)** lets you manipulate 3D models and replay the last 12 seconds. Start by sending trucks across the 36 m suspension bridge or releasing thousands of grains.
+- **[Measurement mode](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&lang=en)** provides detailed measurements for 12 of those topics. Pin one run as a reference or [sweep a parameter](#try-a-load-test) across two solvers. The cable-stayed bridge uses a rolling ball to measure midspan sag.
+
+[Run locally](#run-locally) · [Build a standalone HTML file](#standalone-build) · [Tests](#development)
 
 ![PhysX Lab. Two trucks on the instrumented suspension bridge, scene library, time controls and live scope.](./docs/workbench.png)
 
 ## Five large experiments
 
-Use the scene library or append the fragment in the first column to the app URL. **Export → Copy setup link** captures the current numerical setup and solver for a fresh run. A link inherits the host's access rules. Use your own public deployment when sharing outside a private preview.
+Use the scene library or append the fragment in the first column to the app URL. **Export → Copy setup link** captures the current numerical setup and solver for a fresh run. A link inherits the host's access rules.
 
 | Scene | Experiment | What to measure |
 | --- | --- | --- |
@@ -17,6 +22,15 @@ Use the scene library or append the fragment in the first column to the app URL.
 | `#rover` | Drive a **900 kg six-wheel rover** through seven gates on a ramp and staggered obstacles. Engage autopilot to repeat a lap. | Watch suspension travel, speed, gate count and laps. |
 | `#ships` | Load a freighter with **84 unsecured containers**. Vary wave amplitude and heading or apply a roll impulse. | Compare roll angle and cargo centers off deck under head and beam seas. |
 | `#fabric` | Set wind speed and yaw on a membrane with **540 physical nodes and 1,589 constraints**. Open the seam and draw the edges back together. | Inspect deflection, slit length and the 34 released connections during playback. |
+
+## Four comparison experiments
+
+| Workbench scene | Try this |
+| --- | --- |
+| `#bridge` | Roll a ball across 16 hinged deck panels. Compare midspan sag at two loads on the cable-stayed bridge. |
+| `#quake` | Drive a shake table horizontally. Which of the three towers stays upright as amplitude increases? |
+| `#projectile` | Vary launch angle and compare the predicted trajectory with the sampled first landing. |
+| `#collision` | Send a cart down a frictionless track. Compare velocity and momentum after impact at two values of restitution. |
 
 ## Nine core experiments
 
@@ -32,17 +46,7 @@ Use the scene library or append the fragment in the first column to the app URL.
 | `#pachinko` | Reverse the motor paddles under a 65-body chute. The gap between the ramps lets the pieces reach the paddles. |
 | `#orbital` | Vary the softened central field in zero gravity and inject more orbiting bodies. |
 
-## Run locally
-
-Serve the project root over HTTP. A modern browser with **WebGL 2**, WebAssembly and import maps is required. The runtime files, fonts and icons are local, so a downloaded copy can run without internet access. Opening `index.html` via `file://` will prevent module or WASM loading in most browsers.
-
-```sh
-python3 -m http.server 3000
-```
-
-Open [localhost:3000](http://localhost:3000/). For a quick comparison, try [a lighter bridge load](http://localhost:3000/#suspension?c0=1&c1=4&c2=28) and [a heavier load](http://localhost:3000/#suspension?c0=6&c1=4&c2=28). The static distribution also works in a subdirectory. Serve `.mjs` as JavaScript and `.wasm` as `application/wasm`.
-
-## Controls and measurements
+## Workbench controls and data
 
 | Control | Action |
 | --- | --- |
@@ -62,25 +66,101 @@ Open [localhost:3000](http://localhost:3000/). For a quick comparison, try [a li
 
 ### Physical scope
 
-PhysX handles the bodies, contacts, constraints and integration. The bridge has a prescribed main cable curve, tension-only spring hangers and guided truck traction. The rover uses six ray-sampled spring and tire forces. The dam models **granular flow**. The membrane approximates pressure from relative wind on a deforming mesh. The ship uses sampled buoyancy and damping over a prescribed wave field. These educational models do not predict structural safety or resolve coupled fluid dynamics.
+PhysX handles the bodies, contacts, constraints and integration. The suspension bridge has a prescribed main cable curve, tension-only spring hangers and guided truck traction. The rover uses six ray-sampled spring and tire forces. The dam models **granular flow**. The membrane approximates pressure from relative wind on a deforming mesh. The ship uses sampled buoyancy and damping over a prescribed wave field. These educational models do not predict structural safety or resolve coupled fluid dynamics.
 
-## Development
+## Measurement mode
 
-Runtime dependencies are checked into `vendor/`. Node is only needed for tests and regenerating the browser distribution. Use Node 22 or later.
+Use the scene library to enter measurement mode, or open `measure.html?scene=bridge`. Existing links such as `?scene=wave&count=12` still open the measurement view. For friction experiments, the workbench has five fixed materials while measurement mode has two adjustable lanes. For pendulum waves, the workbench compares the first and last periods while measurement mode lets you vary the number and length of the pendulums.
+
+![Pendulum wave in the interactive lab](docs/wave.png)
+
+### Try a load test
+
+1. Choose **Cable-stayed bridge**. Press **R** to restart and watch a 24 kg ball cross the span. The two middle panels define the midspan sag relative to the starting deck.
+2. Select **Pin run**. Change the mass to 48 kg and release the slider. The solid trace shows the new measurement and the dashed trace shows the previous run. Press **P** to pause or resume.
+3. Select **Sweep**. Choose 2–50 kg, nine points and both solvers. Select **Run sweep** for 18 independent six-second trials in a separate WASM instance. Export all values with **CSV**. Closing the dialog returns to the original experiment.
+
+![Peak sag for nine loads and two solvers](docs/sweep.png)
+
+In the [example run](examples/bridge-load.csv), the 50 kg load produced 23.42 cm peak sag under TGS and 24.33 cm under PGS. Each trial used a 3.5 m/s launch, 550 N/m stays, Earth gravity and 10 default position iterations. These results describe the numerical model. The bridge uses hinged rigid panels and tension-only elastic stays. It cannot predict real structural capacity.
+
+### Compare runs
+
+| Scene | What to investigate | Sweep output and duration |
+| --- | --- | --- |
+| Cable-stayed bridge | Vary mass, speed or stay stiffness | Peak midspan sag, 6 s |
+| Shake table | Compare three stack widths under the same horizontal drive | Narrow stack’s top-block height at 8 s |
+| Projectile range | Compare the analytical path at launch with the sampled trajectory | Estimated first landing range, 8 s |
+| Incline race | Adjust slope and friction on two 8 m lanes | Time for sled A to finish, 8 s |
+| Air track | Change cart masses, incoming speed and restitution | Cart B velocity after first contact, 4 s |
+| Pendulum wave | Vary release angle, maximum length and number of bobs | Longest pendulum’s period, 10 s |
+| Domino tower | Adjust tower height and starting impulse. Count tilted dominoes and displaced blocks | Live measurements |
+| Wrecking ball | Compare the effect of ball mass on a three-tier structure | Live ball position |
+| Newton’s cradle | Release one to three balls and compare the outer bobs | End angles and right bob velocity |
+| Robot arm | Adjust four drives, stiffness, damping and trajectory | Joint angles, targets and velocities |
+| Rotary chute | Adjust the speed of counter-rotating paddles | Mean speed and basin occupancy |
+| Gravity well | Repeat an initial swarm with a seed, change the field strength or add bodies | Orbital radius of the first body |
+
+Sweep points snap to the slider increments. Duplicate points collapse. An unfinished measurement is a dash in the table and a blank CSV field. Sweeps start from a clean setup and exclude user interactions. Changing solvers in the main view restarts the scene.
+
+### Measurement controls and data
+
+- Drag the background to orbit, right-drag to pan, and scroll or pinch to zoom. Use **C** to reset the camera and **F** for focus mode. On narrow screens use the menu to switch scenes.
+- Press **1–4** to probe, grab, shoot or apply a point impulse. A probe shows mass, position, speed and up to six seconds of trail. You can select a body by name in the paginated state table. The sliders icon beside Blast controls ball mass, speed, blast radius and kick.
+- Use **P** to pause, **.** to advance exactly 1/60 s and **Space** to shoot from the center when the canvas is focused. Initial-condition sliders restart a trial. Gravity, materials, drive gains and other live controls act on the current run.
+- The scope records each simulation step, independently of rendering. It retains 30 s plus the starting endpoint, at most 1,801 samples. Hover or use arrow keys, Shift + arrows, Home and End. A pinned reference survives restarts in one scene. Selecting another experiment clears it.
+- **CSV** exports the current window including the experiment signal or all four joint records. **JSON** captures the active configuration, ordinary dynamic body poses and velocities, and articulation joint states. The camera icon saves the 3D view as a **PNG**.
+- **Share setup** copies a URL for hosted pages or a parameter string for a standalone file. Paste either into another copy and choose **Load setup**. It restarts from the chosen conditions. It does not restore live positions, spawned bodies or previous measurements.
+
+### Interpreting the measurements
+
+In measurement mode the energy sum includes translational kinetic energy and uniform gravitational potential of ordinary dynamic bodies relative to y = 0. Rotation, elastic energy, the orbital potential and articulation links are excluded. The orbital attraction is softened near the core. The cradle uses 10 cm clearance to resolve successive contacts. Projectile landings are estimated from discrete steps and can fall outside the visible range in low gravity. The pendulum estimate includes finite bob inertia and a finite-angle approximation.
+
+Simulated time can lag wall time on slower machines. The render loop caps catch-up at six steps per frame. Solver timings depend on browser clock precision. The arm and wrecking chain use at least 16 position and 4 velocity iterations, and the cradle uses at least 20 and 6. Material sliders change the default material only.
+
+## Run locally
+
+The runtime files, fonts and icons are included in the repository. Use a modern browser with WebGL 2, WebAssembly and import maps. Run `python start.py` from the project directory, or double-click **Start Lab.cmd** on Windows with Python on PATH. To choose a specific port instead, run this command and open [localhost:3000](http://localhost:3000/).
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+Try [a lighter suspension bridge load](http://localhost:3000/#suspension?c0=1&c1=4&c2=28) and [a heavier load](http://localhost:3000/#suspension?c0=6&c1=4&c2=28). The static site also works in a subdirectory. Serve `.mjs` as JavaScript and `.wasm` as `application/wasm`. Opening the source HTML files via `file://` will prevent module or WASM loading in most browsers.
+
+## Standalone build
+
+The [download link](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) points to the latest published release. Merging changes into `main` does not update that file automatically. To build both modes from this checkout, use Node.js 22 or later and npm.
 
 ```sh
 npm ci
-npm test
-npm run vendor
+npm run offline
 ```
 
-The Node tests execute the actual WASM build, including scene cleanup, raycasting, thin-wall collisions, replay, data exports and physical behavior in both solvers. For a separate WebGL interaction check, install Python Playwright and Chromium, then run `python tests/browser.py`. It starts a temporary loopback server. Set `CHROMIUM` to an existing browser executable if needed.
+Open **dist/PhysX-Lab.html** directly with a browser that also supports gzip decompression. The file embeds the engine, images and licenses. To serve the separate static distribution over HTTP, use `python dist/start.py`.
+
+## Development
+
+After `npm ci`, run the tests with these commands. Use `npm run vendor` to regenerate the checked-in browser assets from the pinned packages.
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+The Node tests execute the WASM build and cover scene cleanup, raycasting, thin-wall collisions, replay, exports and physical behavior in both solvers. The measurement browser suite checks numerical results, batch cancellation, pointer hits, downloads, mobile controls and opening the standalone build with networking disabled. Set `CHROME_PATH` to an existing browser executable or use the default Windows Chrome installation.
+
+For a separate workbench check, install Python Playwright and Chromium, then run `python tests/browser.py`. It starts a temporary loopback server. Set `CHROMIUM` to an existing browser executable if needed.
 
 - [Engine and scene lifecycle](./src/physx-bridge.js) · [Studio renderer](./src/studio.js) · [Tools](./src/tools.js)
-- [Large experiments](./src/large/) · [Core scenes](./src/scenes.js) · [Measurement experiments](./src/experiments.js)
+- [Large experiments](./src/large/) · [Core scenes](./src/scenes.js) · [Pendulums, ramps and beads](./src/experiments.js)
+- [Measurement mode](./src/measure/) · [Experiment catalog](./src/catalog.js) · [Parameter sweeps](./src/sweep.js)
 - [Pose history](./src/history.js) · [Sampling and exports](./src/telemetry-data.js) · [Interactive scope](./src/telemetry.js)
 - [Companion OpenUSD example](./examples/ovphysx_08_demo.py) for Linux or Windows with `ovphysx`, `physx-usd-schemas` and `newton-usd-schemas`. This optional Python workflow is independent of the browser.
 
 ## Credits
 
 Project code is [MIT licensed](./LICENSE). Third-party files retain their own notices. [PhysX](./vendor/physx/PhysX-LICENSE.md) · [physx-js-webidl 2.9.1](./vendor/physx/LICENSE) · [Three.js r170](./vendor/three/LICENSE) · [Lucide](./vendor/icons/LICENSE) · [Inter](./vendor/fonts/Inter-LICENSE) · [JetBrains Mono](./vendor/fonts/JetBrainsMono-LICENSE).
+
+The standalone build also includes the [PhysX BSD-3-Clause license](licenses/PhysX.txt), [WebIDL bindings license](licenses/physx-js-webidl.txt) and [Three.js license](licenses/Three.txt). The [bindings project](https://github.com/fabmax/physx-js-webidl) targets [NVIDIA PhysX](https://github.com/NVIDIA-Omniverse/PhysX). [Three.js](https://threejs.org/) renders the scenes.

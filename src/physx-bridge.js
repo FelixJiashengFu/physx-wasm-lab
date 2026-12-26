@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import PhysXModule from '../vendor/physx/physx-js-webidl.mjs';
 
 const PHYSX_BASE = new URL('../vendor/physx/', import.meta.url);
@@ -210,14 +211,21 @@ export class PhysXBridge {
     }
   }
 
+  // Stiff chains and the cradle need minimum iterations even after a live edit.
+  setIterationFloor(entry, pos, vel) {
+    entry.minimum = { pos, vel };
+    entry.actor.setSolverIterationCounts(Math.max(pos, this.solverPosIters), Math.max(vel, this.solverVelIters));
+  }
+
   setSolverIterations(posIters, velIters = 2) {
     this.solverPosIters = posIters;
     this.solverVelIters = velIters;
     for (const e of this.dynamicEntries) {
-      e.actor.setSolverIterationCounts(posIters, velIters);
+      const { pos, vel } = e.minimum || { pos: 0, vel: 0 };
+      e.actor.setSolverIterationCounts(Math.max(pos, posIters), Math.max(vel, velIters));
     }
     for (const a of this.sceneArticulations) {
-      a.art.setSolverIterationCounts(Math.max(12, posIters), Math.max(4, velIters));
+      a.art.setSolverIterationCounts(Math.max(16, posIters), Math.max(4, velIters));
     }
   }
 
@@ -384,7 +392,7 @@ export class PhysXBridge {
 
     if (type === 'box') {
       pxGeom = new P.PxBoxGeometry(dims[0] / 2, dims[1] / 2, dims[2] / 2);
-      threeGeom = new THREE.BoxGeometry(dims[0], dims[1], dims[2]);
+      threeGeom = new RoundedBoxGeometry(...dims, 1, Math.min(0.034, Math.min(...dims) * 0.08));
       radius = Math.max(dims[0], dims[1], dims[2]) * 0.5;
     } else if (type === 'sphere') {
       pxGeom = new P.PxSphereGeometry(dims[0]);

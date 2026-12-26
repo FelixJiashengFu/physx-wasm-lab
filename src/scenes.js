@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+import { sharedTrials, buildTrial } from './measurement-link.js';
 import { buildShips } from './large/ships.js';
 import { buildSluice } from './large/sluice.js';
 import { buildSuspension } from './large/bridge.js';
@@ -19,6 +20,7 @@ export const PALETTE = [0x1c60ff, 0xff7815, 0x49b7ff, 0xdae9ff, 0x7847ec, 0x0abf
 export function buildScene(sceneId, bridge, camera, controls, options = {}) {
   bridge.clearScene();
 
+  if (sharedTrials.includes(sceneId)) return buildTrial(sceneId, bridge, camera, controls, options.trial);
   if (sceneId === 'ships') return buildShips(bridge, camera, controls, options);
   if (sceneId === 'suspension') return buildSuspension(bridge, camera, controls, options);
   if (sceneId === 'sluice') return buildSluice(bridge, camera, controls, options);
@@ -360,7 +362,7 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
       roughness: 0.25,
       label: `Chain_${i + 1}`,
     });
-    link.actor.setSolverIterationCounts(Math.max(16, bridge.solverPosIters), Math.max(4, bridge.solverVelIters));
+    bridge.setIterationFloor(link, 16, 4);
 
     bridge.tmpLocalPose0.set_p(bridge.scratchVec(prevLocal[0], prevLocal[1], prevLocal[2]));
     // The first cone is centered on world down, subsequent cones follow the previous link.
@@ -400,10 +402,7 @@ function buildWreckingCitadelScene(bridge, camera, controls, options) {
     roughness: 0.18,
     label: 'WreckingBall',
   });
-  ballEntry.actor.setSolverIterationCounts(
-    Math.max(16, bridge.solverPosIters),
-    Math.max(4, bridge.solverVelIters),
-  );
+  bridge.setIterationFloor(ballEntry, 16, 4);
 
   bridge.tmpLocalPose0.set_p(bridge.scratchVec(prevLocal[0], prevLocal[1], prevLocal[2]));
   bridge.tmpLocalPose0.set_q(bridge.scratchQuat(0, 0, 0, 1));
@@ -562,7 +561,7 @@ function buildNewtonsCradleScene(bridge, camera, controls, options) {
       angularDamping: 0.002,
       label: `SteelBall_${i + 1}`,
     });
-    entry.actor.setSolverIterationCounts(Math.max(20, bridge.solverPosIters), Math.max(6, bridge.solverVelIters));
+    bridge.setIterationFloor(entry, 20, 6);
     balls.push({ entry, xPivot });
 
     // Local frame 0 on topBar: pivot point (xPivot, 0, 0), rotation zAxisQuat

@@ -6,6 +6,7 @@ import { PoseHistory, seededRandom } from './history.js';
 import { createStudio } from './studio.js';
 import { createTools } from './tools.js';
 import { bindDriving } from './driving.js';
+import { sharedTrials, trialControls, measurementUrl } from './measurement-link.js';
 import { parseSetup, setting } from './recipe.js';
 import { scenes, I18N } from './i18n.js';
 import {
@@ -109,7 +110,7 @@ function seek(frame) {
     replayFrame = null;
     poses.show(poses.last);
     bridge.syncMeshes($('sleepColorChk').checked);
-    ctx.onAfterSync?.();
+    ctx.onAfterSync?.(poses.last / HZ);
     bridge.updateDebugLines();
   } else {
     if (wasLive) {
@@ -171,7 +172,14 @@ function labelAction() {
   }
 }
 
+function linkMeasurements() {
+  const url = measurementUrl(ctx, lang, bridge.solverType, bridge.gravityY, location.href);
+  $('toMeasure').href = $('measureTrial').href = url;
+  $('measureTrial').hidden = !sharedTrials.includes(ctx.id) && !['friction', 'pendulum'].includes(ctx.id);
+}
+
 function showScene() {
+  linkMeasurements();
   const [name, , caption] = scenes[ctx.id][lang === 'zh' ? 0 : 1];
   $('sceneTitle').textContent = name;
   $('sceneSub').textContent = caption;
@@ -192,6 +200,7 @@ function showScene() {
       ctx.id,
       ctx.controls.map((d) => d.value),
     );
+    if (control.restart) return load(ctx.id);
     // Changing the ramp, feeder or pendulum setup invalidates earlier geometry.
     if (
       control.invalidatesHistory ||
@@ -215,6 +224,7 @@ function setGravity(g) {
   setRange('grav', g);
   active('[data-grav]', (btn) => Number(btn.dataset.grav) === g);
   bridge.setGravityY(g);
+  if (ctx) linkMeasurements();
 }
 
 function load(id, solver = bridge.solverType, restore = false, params = null) {
@@ -228,8 +238,22 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
   studio.controls.enableDamping = false;
   studio.controls.update();
   studio.controls.enableDamping = true;
+  const sceneGravity = keepGravity ? bridge.gravityY : id === 'orbital' ? 0 : gravity;
+  const requestedGravity = params
+    ? setting(params, 'grav', { min: -20, max: 2, step: 0.01, value: sceneGravity })
+    : sceneGravity;
+  // The projectile reference curve needs launch gravity at construction time.
+  if (sharedTrials.includes(id)) {
+    bridge.setGravityY(requestedGravity);
+    if (params)
+      sceneSettings.set(
+        id,
+        trialControls(id).map((d, i) => setting(params, 'c' + i, d)),
+      );
+  }
   ctx = buildScene(id, bridge, studio.camera, studio.controls, {
     random,
+    trial: sceneSettings.get(id),
     grainLayers: value('grainLayers'),
     layers: value('layers'),
     kick: value('kick'),
@@ -239,7 +263,7 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
     cradleDrop: drop,
     orbitalGM: value('orbitalGM'),
   });
-  if (params && ctx.controls) {
+  if (params && ctx.controls && !sharedTrials.includes(id)) {
     sceneSettings.set(
       id,
       ctx.controls.map((d, i) => (d.onInput ? setting(params, 'c' + i, d) : undefined)),
@@ -255,10 +279,7 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
         d.onInput(d.value);
       }
     });
-  const sceneGravity = keepGravity ? bridge.gravityY : id === 'orbital' ? 0 : gravity;
-  setGravity(
-    params ? setting(params, 'grav', { min: -20, max: 2, step: 0.01, value: sceneGravity }) : sceneGravity,
-  );
+  setGravity(requestedGravity);
   view = 0;
   studio.controls.saveState();
   replayFrame = null;
@@ -267,7 +288,7 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
   poses.clear();
   telemetry.reset(ctx.art ? 'articulation' : 'rigid');
   bridge.syncMeshes($('sleepColorChk').checked);
-  ctx.onAfterSync?.();
+  ctx.onAfterSync?.(0);
   if (ctx.art) driveArm(0);
   if (bridge.debugEnabled) bridge.updateDebugLines();
   refreshState();
@@ -320,7 +341,7 @@ function advance() {
   bridge.pxScene.fetchResults(true);
   stepMs = performance.now() - start;
   bridge.syncMeshes($('sleepColorChk').checked);
-  ctx.onAfterSync?.();
+  ctx.onAfterSync?.(time + dt);
   if (moving || bridge.dynamicEntries.some((e) => !e.actor.isSleeping())) studio.invalidate();
   poses.record(bridge);
   telemetry.pushSample(bridge, ctx, stepMs, poses.last / HZ);
@@ -402,9 +423,10 @@ function setupLink() {
   if (ctx.id === 'cradle') params.set('drop', drop);
   if (ctx.art) params.set('mode', mode);
   ctx.controls?.forEach((d, i) => {
-    if (d.onInput) params.set('c' + i, d.value);
+    if (d.onInput || d.restart) params.set('c' + i, d.value);
   });
   const url = new URL(location.href);
+  url.search = '';
   url.hash = ctx.id + '?' + params;
   return url.href;
 }
