@@ -29,7 +29,7 @@ def exercise(browser, url):
     page.goto(url + '#stack')
     page.wait_for_selector("#loadingOverlay", state="hidden")
     page.wait_for_function("document.getElementById('timeline').max > 1")
-    assert page.locator("[data-scene]").count() == 18
+    assert page.locator("[data-scene]").count() == 24
 
     def click(selector):
         page.locator(selector).click()
@@ -83,13 +83,14 @@ def exercise(browser, url):
     assert page.locator("#library").is_visible()
     print("replay, controls, hotkeys and scope passed", flush=True)
 
-    for scene in ["suspension","fabric","rover","ships","sluice","bridge","quake","collision","projectile","cradle", "galton", "friction", "pendulum", "articulation", "wrecking", "pachinko", "orbital", "stack"]:
+    large = ["spectrometer", "diffraction", "compression", "gyroscopes", "parachutes", "domains"]
+    for scene in large + ["suspension","fabric","rover","ships","sluice","bridge","quake","collision","projectile","cradle", "galton", "friction", "pendulum", "articulation", "wrecking", "pachinko", "orbital", "stack"]:
         click("[data-scene=" + scene + "]")
         page.wait_for_function("Number(document.getElementById('timeline').max) >= 2")
         click("#pauseBtn")
         if scene in ["pendulum", "friction", "galton", "pachinko"]:
             page.locator("#customControls input").first.press("ArrowRight")
-        if scene in ["suspension", "fabric", "ships", "sluice", "rover"]:
+        if scene in large + ["suspension", "fabric", "ships", "sluice", "rover"]:
             click("#customControls button:first-of-type")
             page.wait_for_function("Number(document.getElementById('timeline').max) >= 6")
             click("#pauseBtn")

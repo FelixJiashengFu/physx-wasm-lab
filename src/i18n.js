@@ -1,5 +1,29 @@
 // Scene titles, library subtitles and viewport captions.
 export const scenes = {
+  spectrometer: [
+    ['磁扇形质谱仪', '三束离子 · 质荷比分离', '提高磁场强度，比较蓝、青、橙三束离子的落点间距。'],
+    ['Mass spectrometer', 'Three ion beams', 'Raise the field. Compare the blue, teal and orange impact distances.'],
+  ],
+  diffraction: [
+    ['双缝衍射波槽', '波前传播与干涉', '切换单缝和双缝，观察缝后波峰如何叠加。'],
+    ['Diffraction tank', 'Wave interference', 'Switch between one and two slits. Watch the emerging waves overlap.'],
+  ],
+  compression: [
+    ['气体活塞压缩', '热运动与分子碰撞', '推动活塞，比较压缩前后的体积、热运动速率与压强。'],
+    ['Gas piston', 'Kinetic theory', 'Move the piston and compare volume, thermal speed and pressure.'],
+  ],
+  gyroscopes: [
+    ['陀螺进动阵列', '自旋与重力矩', '反转自旋方向，比较蓝、橙两台参考陀螺的方位角。'],
+    ['Gyroscope array', 'Spin & precession', 'Reverse the spin. Compare the blue and orange reference rotors.'],
+  ],
+  parachutes: [
+    ['集群空投', '二次阻力与侧风漂移', '蓝伞轻载，橙伞重载。改变侧风，比较两组落地时间与漂移。'],
+    ['Parachute fleet', 'Drag & wind drift', 'Vary crosswind. Compare lighter loads in blue with heavier ones in orange.'],
+  ],
+  domains: [
+    ['磁畴翻转阵列', '磁滞与剩磁', '把外场从正值缓慢调回零，再调到负值，观察磁化反转。'],
+    ['Magnetic domains', 'Hysteresis', 'Sweep the field from positive through zero to negative. Watch the domains flip.'],
+  ],
   suspension: [
     ['悬索桥载荷试验', '36 米主跨 · 60 根吊索', '增加车流或切断吊索，观测桥面的最大下挠。'],
     ['Suspension bridge', '36 m span · 60 cables', 'Load the deck or cut the hangers to measure deflection.'],
@@ -75,6 +99,9 @@ export const scenes = {
 };
 
 const strings = {
+  arrays: ['大型实验 · 新增', 'New large-scale labs'],
+  scale: ['刚体数量', 'Dynamic bodies'],
+  resize: ['切换规模会重新开始', 'Resets the run'],
   large: ['大型实验', 'Large-scale experiments'],
   trials: ['对照实验', 'Controlled trials'],
   measurement: ['测量模式', 'Measurements'],

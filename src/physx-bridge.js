@@ -383,6 +383,7 @@ export class PhysXBridge {
     linearDamping = null,
     angularDamping = null,
     visual = true,
+    queryOnly = false,
   }) {
     const P = this.PhysX;
     const [qx, qy, qz, qw] = quat || this.eulerToQuatArray(...rotEuler);
@@ -428,6 +429,9 @@ export class PhysXBridge {
     } else {
       P.PxRigidBodyExt.prototype.updateMassAndInertia(actor, density);
     }
+    // Test particles have inertia and remain ray-pickable, but their enlarged
+    // display radii should not produce hard-sphere scattering.
+    if (queryOnly) shape.setFlag(P.PxShapeFlagEnum.eSIMULATION_SHAPE, false);
 
     if (linearDamping !== null) actor.setLinearDamping(linearDamping);
     if (angularDamping !== null) actor.setAngularDamping(angularDamping);

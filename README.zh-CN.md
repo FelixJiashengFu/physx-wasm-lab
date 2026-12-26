@@ -2,12 +2,29 @@
 
 [English](README.md) · [实验台操作手册](docs/experiments.zh-CN.md) · [GitHub Pages](https://felixjiashengfu.github.io/physx-wasm-lab/) · [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) · [桥梁载荷实验数据](examples/bridge-load.csv)
 
-浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js 驱动 **18 个实验主题**。界面支持中文和英文。
+浏览器内的 NVIDIA PhysX 5.12.0 WebAssembly 引擎和 Three.js 驱动 **24 个实验主题**。界面支持中文和英文。
 
 - **[实验台](https://felixjiashengfu.github.io/physx-wasm-lab/)** 可以直接操纵刚体、回放最近 12 秒，导出最近 60 秒的采样。试试让重卡通过 36 米悬索桥、驾驶六轮越野车，或让 4,320 颗粒子通过闸门。[实验台操作手册](docs/experiments.zh-CN.md)介绍所有场景与模型假设。
 - **[测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)** 提供其中 12 个主题的测量装置，可固定曲线、对比试次、自动扫参。实验台的五轨斜面使用固定材料，测量模式的双轨斜面可以调整两条轨道的摩擦系数。多摆波在测量模式下还可以改变摆长和摆球数。
 
 从实验台的场景库进入「测量模式」，或打开 `measure.html?scene=bridge`。旧版 `?scene=wave&count=12` 等设置链接会进入测量模式。
+
+## 六个新增大型实验
+
+![磁扇形质谱仪的三束离子轨迹与探测器](docs/sector.png)
+
+在「实验设置」里点选刚体数量即可切换规模。默认使用中档，切换后从头运行。复制实验参数链接可保留档位、滑块和求解器。高档运行较慢时可以改用低档，所有档位都按 1/60 秒的仿真步长采样。
+
+| 实验 | 三档动态刚体数量 | 试试看 |
+| --- | --- | --- |
+| [磁扇形质谱仪](https://felixjiashengfu.github.io/physx-wasm-lab/#spectrometer) | 768 / 3,072 / 9,216 | 将磁场加倍，比较三束离子的平均落点。 |
+| [双缝衍射波槽](https://felixjiashengfu.github.io/physx-wasm-lab/#diffraction) | 1,080 / 2,460 / 6,240 | 切换单双缝，比较探测线位移的空间均方根。 |
+| [气体活塞压缩](https://felixjiashengfu.github.io/physx-wasm-lab/#compression) | 588 / 2,000 / 7,168 | 把体积减半，等热运动速率恢复后再比较压强。 |
+| [陀螺进动阵列](https://felixjiashengfu.github.io/physx-wasm-lab/#gyroscopes) | 112 / 302 / 1,022 | 反转自旋，比较两台参考陀螺的方位角。 |
+| [集群空投](https://felixjiashengfu.github.io/physx-wasm-lab/#parachutes) | 288 / 1,152 / 3,200 | 向最多 1,600 套伞具施加阵风，比较轻重载荷的落地时间。 |
+| [磁畴翻转阵列](https://felixjiashengfu.github.io/physx-wasm-lab/#domains) | 768 / 3,072 / 6,912 | 令外场从正到零再到负，观察剩磁和磁化反转。 |
+
+这六项的专属读数随 CSV 逐步导出，也能在 JSON 快照的 `measurements` 中查看。实验假设、变量含义和对照步骤见[实验手册](docs/experiments.zh-CN.md)。
 
 ![斜拉桥载荷试验](docs/bridge.png)
 

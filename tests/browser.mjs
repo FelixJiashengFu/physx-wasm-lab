@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { verifySweep } from './sweep.mjs';
 import { verifyEngine } from './engine.mjs';
+import { scales, zeroGravity } from '../src/large/scales.js';
 
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser = await chromium.launch({
@@ -224,9 +225,40 @@ try {
   // come from the same standalone HTML even when networking is disabled.
   await offline.goto(address + '#bridge?c0=36&solver=PGS');
   await offline.locator('#loadingOverlay').waitFor({ state:'hidden' });
-  assert.equal(await offline.locator('[data-scene]').count(), 18);
+  assert.equal(await offline.locator('[data-scene]').count(), 24);
   assert.ok(await offline.locator('[data-scene] img').evaluateAll(imgs => imgs.every(i => i.naturalWidth > 0)));
   assert.equal(await offline.locator('#customControls input').first().inputValue(), '36');
+  for (const [id, counts] of Object.entries(scales)) {
+    const state = await offline.evaluate(id => {
+      const $ = selector => document.querySelector(selector);
+      $('[data-scene="' + id + '"]').click();
+      $('#pauseBtn').click();
+      const normal = $('#mActors').textContent;
+      $('[data-scale="1"]').click();
+      $('#customControls button').click();
+      $('#pauseBtn').click();
+      for (let i = 0; i < 4; i++) $('#stepOnceBtn').click();
+      $('#timeline').value = 1;
+      $('#timeline').dispatchEvent(new Event('input'));
+      const replay = $('#readout').textContent;
+      $('#returnLive').click();
+      $('#pauseBtn').click();
+      $('[data-solver=TGS]').click();
+      $('#stepOnceBtn').click();
+      return {
+        normal, replay, small: $('#mActors').textContent, gravity: Number($('#gravSlider').value),
+        pressed: $('[data-scale="1"]').getAttribute('aria-pressed'), live: $('#readout').textContent,
+      };
+    }, id);
+    assert.equal(state.pressed, 'true');
+    assert.equal(state.gravity, zeroGravity.has(id) ? 0 : -9.81);
+    assert.ok(state.normal.endsWith('/ ' + counts[1]) && state.small.endsWith('/ ' + counts[0]), id);
+    for (const reading of [state.replay, state.live]) {
+      assert.ok(reading && !/NaN|Infinity|undefined/.test(reading), id + ' ' + reading);
+    }
+  }
+  await offline.goto(address + '#bridge?c0=36&solver=PGS');
+  await offline.locator('[data-scene=bridge].active').waitFor();
   await offline.locator('#measureTrial').click();
   await offline.waitForURL('**/*?scene=bridge**');
   await offline.locator('#loadingOverlay').waitFor({ state:'hidden' });

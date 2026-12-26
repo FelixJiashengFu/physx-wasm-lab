@@ -848,6 +848,21 @@ input[type='range']:hover::-webkit-slider-thumb {
 #articulationControls .segmented-3 {
   margin-bottom: 14px;
 }
+#scaleControls {
+  font-size: 13px;
+  color: #38485f;
+  margin-bottom: var(--gap);
+}
+#scaleControls small {
+  color: var(--sub);
+}
+#scaleControls .segmented-3 {
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+#scaleControls button {
+  min-height: 31px;
+}
 .advanced {
   border-top: 1px solid var(--line);
   margin-top: calc(var(--gap) + 4px);

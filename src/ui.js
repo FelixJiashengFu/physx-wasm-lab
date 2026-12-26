@@ -23,6 +23,7 @@ export function prepareLayout() {
   $('presetGrid').innerHTML = Object.keys(scenes)
     .map(
       (id) =>
+        (id === 'spectrometer' ? '<div class="category" data-i18n="arrays"></div>' : '') +
         (id === 'suspension'
           ? '<div class="category" data-i18n="large"></div>'
           : id === 'bridge'

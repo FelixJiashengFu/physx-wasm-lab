@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PhysXBridge } from './physx-bridge.js';
 import { buildScene, PALETTE } from './scenes.js';
+import { scales, zeroGravity } from './large/scales.js';
 import { TelemetryOscilloscope, exportSceneSnapshotJson } from './telemetry.js';
 import { PoseHistory, seededRandom } from './history.js';
 import { createStudio } from './studio.js';
@@ -40,6 +41,8 @@ const telemetry = new TelemetryOscilloscope(
 );
 const defaults = new Map(all('#inputs input[type=range]').map((el) => [el.id.slice(0, -6), el.defaultValue]));
 const sceneSettings = new Map();
+const tiers = new Map();
+const tierFor = (id) => tiers.get(id) ?? 2;
 let lang = 'zh';
 try {
   if (localStorage.getItem('physx-lang') === 'en') lang = 'en';
@@ -88,7 +91,7 @@ function transport() {
   $('tools').hidden = $('bodyTable').hidden = !live();
   $('returnLive').hidden = live();
   $('mobileStart').hidden =
-    !live() || !['stack', 'suspension', 'rover', 'sluice', 'fabric', 'ships'].includes(ctx.id);
+    !live() || (ctx.id !== 'stack' && !ctx.controls?.some((d) => d.onClick));
   $('driving').hidden = !live() || !ctx.drive;
   $('axes').hidden = !!ctx.drive;
   updateHint();
@@ -143,7 +146,7 @@ function updateInfo() {
   $('mStep').textContent = live() ? stepMs.toFixed(2) : '—';
   $('dofs').textContent = ctx.art ? ctx.art.getDofs() + ' DOF' : '';
   $('readout').textContent =
-    live() || ['galton', 'sluice', 'suspension', 'friction', 'ships'].includes(ctx.id)
+    live() || scales[ctx.id] || ['galton', 'sluice', 'suspension', 'friction', 'ships'].includes(ctx.id)
       ? (ctx.readout?.(lang) ?? '')
       : '';
   timeline.min = poses.first;
@@ -186,7 +189,7 @@ function showScene() {
   $('tableCaption').textContent = t()[ctx.art ? 'joints' : 'fastest'];
   $('stage').dataset.experiment = ctx.id;
   // Special material experiments reserve the main panel for their own controls.
-  const compact = ['articulation', 'suspension', 'sluice', 'rover'].includes(ctx.id);
+  const compact = scales[ctx.id] || ['articulation', 'suspension', 'sluice', 'rover'].includes(ctx.id);
   const anchor = compact ? $('solverIterSlider').closest('label') : document.querySelector('.solver');
   anchor.before($('materials'));
   labelAction();
@@ -194,6 +197,14 @@ function showScene() {
   document.querySelector('[data-scene].active').scrollIntoView({ block: 'nearest' });
   for (const panel of all('.controls > div:not(#customControls)')) {
     panel.hidden = panel.id !== ctx.id + 'Controls';
+  }
+  const counts = scales[ctx.id];
+  if (counts) {
+    $('scaleControls').hidden = false;
+    for (const button of all('[data-scale]')) {
+      button.textContent = counts[button.dataset.scale - 1].toLocaleString('en-US');
+    }
+    active('[data-scale]', button => Number(button.dataset.scale) === tierFor(ctx.id));
   }
   customControls(ctx.controls, lang, (control, index) => {
     sceneSettings.set(
@@ -220,7 +231,7 @@ function showScene() {
 }
 
 function setGravity(g) {
-  if (ctx?.id !== 'orbital') gravity = g;
+  if (!zeroGravity.has(ctx?.id)) gravity = g;
   setRange('grav', g);
   active('[data-grav]', (btn) => Number(btn.dataset.grav) === g);
   bridge.setGravityY(g);
@@ -238,10 +249,11 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
   studio.controls.enableDamping = false;
   studio.controls.update();
   studio.controls.enableDamping = true;
-  const sceneGravity = keepGravity ? bridge.gravityY : id === 'orbital' ? 0 : gravity;
+  const sceneGravity = keepGravity ? bridge.gravityY : zeroGravity.has(id) ? 0 : gravity;
   const requestedGravity = params
     ? setting(params, 'grav', { min: -20, max: 2, step: 0.01, value: sceneGravity })
     : sceneGravity;
+  if (params && scales[id]) tiers.set(id, setting(params, 'scale', { min: 1, max: 3, step: 1, value: 2 }));
   // The projectile reference curve needs launch gravity at construction time.
   if (sharedTrials.includes(id)) {
     bridge.setGravityY(requestedGravity);
@@ -253,6 +265,7 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
   }
   ctx = buildScene(id, bridge, studio.camera, studio.controls, {
     random,
+    scale: tierFor(id),
     trial: sceneSettings.get(id),
     grainLayers: value('grainLayers'),
     layers: value('layers'),
@@ -270,7 +283,10 @@ function load(id, solver = bridge.solverType, restore = false, params = null) {
     );
   }
   bridge.bodyLimit = Math.max(300, bridge.dynamicEntries.length + 100);
-  studio.setScale({ suspension: 34, fabric: 19, rover: 38, sluice: 22, ships: 36 }[id]);
+  studio.setScale({
+    suspension: 34, fabric: 19, rover: 38, sluice: 22, ships: 36,
+    spectrometer: 22, diffraction: 19, compression: 19, gyroscopes: 38, parachutes: 42, domains: 20,
+  }[id]);
   const saved = sceneSettings.get(id);
   if (saved)
     ctx.controls.forEach((d, i) => {
@@ -421,6 +437,7 @@ function setupLink() {
     params.set(key, slider.value);
   }
   if (ctx.id === 'cradle') params.set('drop', drop);
+  if (scales[ctx.id]) params.set('scale', tierFor(ctx.id));
   if (ctx.art) params.set('mode', mode);
   ctx.controls?.forEach((d, i) => {
     if (d.onInput || d.restart) params.set('c' + i, d.value);
@@ -432,7 +449,7 @@ function setupLink() {
 }
 
 function openSetup() {
-  const { id, params, solver, drop: count, mode: drive } = parseSetup(location.hash || '#suspension');
+  const { id, params, solver, drop: count, mode: drive } = parseSetup(location.hash || '#spectrometer');
   if (!params) return load(id);
   for (const [key, initial] of defaults) {
     const el = $(key + 'Slider');
@@ -462,6 +479,7 @@ function resetDefaults() {
   setMode('sweep');
   $('speed').value = '1';
   sceneSettings.clear();
+  tiers.clear();
   load(ctx.id, 'TGS', true);
 }
 
@@ -478,6 +496,14 @@ function setupParameters() {
   range('grainLayers');
   $('grainLayersSlider').addEventListener('change', () => load('sluice'));
   on('defaults', resetDefaults);
+  for (const btn of all('[data-scale]')) {
+    btn.onclick = () => {
+      const tier = Number(btn.dataset.scale);
+      if (tierFor(ctx.id) === tier) return;
+      tiers.set(ctx.id, tier);
+      load(ctx.id);
+    };
+  }
   for (const btn of all('[data-drop]'))
     btn.onclick = () => {
       drop = Number(btn.dataset.drop);
