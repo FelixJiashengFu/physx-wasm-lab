@@ -79,7 +79,7 @@
 | [<img src="assets/rockfall.webp" alt="落石拦截试验" width="78">](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall)<br>**工程** | [落石拦截试验](https://felixjiashengfu.github.io/physx-wasm-lab/#rockfall) | [摩天楼减振对照](https://felixjiashengfu.github.io/physx-wasm-lab/#damper) | [磁力滑跃发射](https://felixjiashengfu.github.io/physx-wasm-lab/#launch) |
 | [<img src="assets/binary.webp" alt="双星共舞" width="78">](https://felixjiashengfu.github.io/physx-wasm-lab/#binary)<br>**天体** | [双星共舞](https://felixjiashengfu.github.io/physx-wasm-lab/#binary) | [霍曼变轨](https://felixjiashengfu.github.io/physx-wasm-lab/#transfer) | [木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby) |
 
-> **从一个对照开始。** 进入「回环轨道」，在地球重力下比较 [9 m/s](https://felixjiashengfu.github.io/physx-wasm-lab/#loop?c0=9) m/s 与 [14 m/s](https://felixjiashengfu.github.io/physx-wasm-lab/#loop?c0=14)。再切换[木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby)，把飞掠侧从 +1 改为 −1，等待探测器飞出参考圈，比较两次的日心速率变化。
+> **从一个对照开始。** 进入「回环轨道」，在地球重力下比较 [9 m/s](https://felixjiashengfu.github.io/physx-wasm-lab/#loop?c0=9) 与 [14 m/s](https://felixjiashengfu.github.io/physx-wasm-lab/#loop?c0=14)。再切换[木星引力弹弓](https://felixjiashengfu.github.io/physx-wasm-lab/#flyby)，把飞掠侧从 +1 改为 −1，等待探测器飞出参考圈，比较两次的日心速率变化。
 
 <details>
 <summary><strong>如何读懂物理时间、播放时间和导出单位</strong></summary>
