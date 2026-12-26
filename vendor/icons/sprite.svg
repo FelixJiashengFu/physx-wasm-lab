@@ -64,14 +64,19 @@
   <path d="M18 6 6 18" />
   <path d="m6 6 12 12" />
 </symbol>
-<symbol id="code-xml" viewBox="0 0 24 24">
-  <path d="m18 16 4-4-4-4" />
-  <path d="m6 8-4 4 4 4" />
-  <path d="m14.5 4-5 16" />
+<symbol id="chart-no-axes-column" viewBox="0 0 24 24">
+  <line x1="18" x2="18" y1="20" y2="10" />
+  <line x1="12" x2="12" y1="20" y2="4" />
+  <line x1="6" x2="6" y1="20" y2="14" />
 </symbol>
 <symbol id="arrow-up-right" viewBox="0 0 24 24">
   <path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
+</symbol>
+<symbol id="code-xml" viewBox="0 0 24 24">
+  <path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" />
 </symbol>
 <symbol id="sliders-horizontal" viewBox="0 0 24 24">
   <line x1="21" x2="14" y1="4" y2="4" />

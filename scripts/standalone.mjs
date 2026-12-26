@@ -1,7 +1,10 @@
-// Run after offline.mjs. Bundle both views into a single file:// entry.
+// Run after offline.mjs. Bundle all three views into a single file:// entry.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { profiles, resources } from '../src/compare/catalog.js';
 
 const dist = new URL('../dist/', import.meta.url);
 const file = (name) => new URL(name, dist);
@@ -9,10 +12,10 @@ const read = (name) => readFileSync(file(name), 'utf8');
 const dataUri = (name, type) => 'data:' + type + ';base64,' + readFileSync(file(name)).toString('base64');
 
 // These functions are embedded in the output. Keep them independent of Node and the build scope.
-function unpack(id) {
+function unpack(id, keep = false) {
   const payload = document.getElementById(id);
   const binary = atob(payload.textContent);
-  payload.remove();
+  if (!keep) payload.remove();
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));
@@ -22,9 +25,10 @@ async function startLab() {
   if (!globalThis.DecompressionStream || !HTMLScriptElement.supports?.('importmap')) {
     throw Error('请升级浏览器 · This edition requires gzip decompression and JavaScript import maps.');
   }
-  const { modules, previews, workbench, measure } = await unpack('lab-modules').json();
+  const { modules, previews, workbench, measure, compare } = await unpack('lab-modules').json();
   const query = new URLSearchParams(location.search);
-  const view = ['scene', 'paused', 'solver', 'lang', 'gravSlider'].some((key) => query.has(key))
+  const view = query.get('view') === 'compare' ? compare
+    : ['scene', 'paused', 'solver', 'lang', 'gravSlider'].some((key) => query.has(key))
     ? measure
     : workbench;
   globalThis.labPreviews = previews;
@@ -42,6 +46,16 @@ async function startLab() {
     map.type = 'importmap';
     map.textContent = JSON.stringify({ imports });
     document.head.append(map);
+    // Unpack one prelinked worker at a time. No nested file imports or
+    // multi-megabyte module URLs need to cross an opaque origin.
+    if (view === compare) {
+      globalThis.labEngineWorker = async (library, wasmPath) => {
+        const source = await unpack('worker-' + library, true).blob();
+        const id = library === 'physx' ? 'lab-wasm' : wasmPath;
+        const wasm = id ? await unpack(id, true).arrayBuffer() : null;
+        return { source: source.slice(0, source.size, 'text/javascript'), wasm };
+      };
+    }
     await import(view.entry);
   } finally {
     for (const url of Object.values(imports)) URL.revokeObjectURL(url);
@@ -60,12 +74,14 @@ function view(name, entry, stylesheet) {
 
 const workbench = view('index.html', 'lab/src/main.js', 'src/styles.css');
 const measure = view('measure.html', 'lab/src/measure/main.js', 'src/measure/styles.css');
+const compare = view('compare.html', 'lab/src/compare/main.js', 'src/compare/styles.css');
 const logo = dataUri('assets/mark.svg', 'image/svg+xml');
 // Prefix symbol IDs so fragment references cannot collide with control IDs.
 const sprite = read('vendor/icons/sprite.svg')
   .replace('<svg ', '<svg style="display:none" aria-hidden="true" ')
   .replaceAll('<symbol id="', '<symbol id="lucide-');
 workbench.body = sprite + workbench.body.replaceAll('./assets/mark.svg', logo);
+compare.body = compare.body.replaceAll('./assets/mark.svg', logo);
 
 const previews = {};
 for (const dir of ['assets', 'src/previews']) {
@@ -82,6 +98,7 @@ for (const dir of ['src', 'vendor/three']) {
   for (const relative of readdirSync(file(dir), { recursive: true })) {
     if (!relative.endsWith('.js')) continue;
     const name = relative.replaceAll('\\', '/');
+    if (name.startsWith('compare/adapters/') || name === 'compare/engine-worker.js') continue;
     const path = dir + '/' + name;
     if (dir === 'vendor/three') {
       const key = name === 'three.module.min.js' ? 'three' : 'three/addons/' + name;
@@ -118,13 +135,43 @@ function payload(id, data) {
 const notices = [
   'LICENSE',
   ...readdirSync(file('vendor'), { recursive: true })
-    .filter((name) => name.includes('LICENSE'))
+    .filter((name) => /LICENSE|NOTICE|COPYRIGHT|AUTHORS/.test(name))
     .map((name) => 'vendor/' + name.replaceAll('\\', '/')),
 ]
   .map((name) => name + '\n\n' + read(name))
   .join('\n\n')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;');
+
+const workers = new Map();
+for (const profile of profiles) {
+  const { library, adapter } = profile;
+  if (workers.has(library)) continue;
+  const { module, wasm } = resources(profile);
+  const bundled = await build({
+    stdin: {
+      resolveDir: fileURLToPath(dist),
+      contents: `
+        import * as protocol from './src/compare/protocol.js';
+        import * as adapter from './src/compare/adapters/${adapter}.js';
+        import * as library from './${module}';
+        import './src/compare/engine-worker.js';
+        self.labBindings = [protocol, adapter, library];
+      `,
+    },
+    bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020',
+    define: { 'import.meta.url': 'self.location.href' },
+    external: ['node:*', 'fs', 'path', 'url', 'module', 'crypto', 'worker_threads'],
+    // Legacy loaders retain a guarded CommonJS branch and Oimo 1.0.9
+    // defines multiplyScalar twice. Preserve upstream semantics unchanged.
+    logOverride: ['ammo', 'ode'].includes(library) ? { 'commonjs-variable-in-esm': 'silent' }
+      : library === 'oimo' ? { 'duplicate-object-key': 'silent' } : {},
+    minifyWhitespace: true, legalComments: 'inline',
+  });
+  const source = payload('worker-' + library, bundled.outputFiles[0].contents);
+  const binary = wasm && library !== 'physx' ? payload(wasm, readFileSync(file(wasm))) : '';
+  workers.set(library, source + binary);
+}
 
 const output = `<!doctype html>
 <html lang="zh-CN">
@@ -137,8 +184,9 @@ const output = `<!doctype html>
 <body>
   <p id="loadingOverlay">正在启动 PhysX Lab… · Starting PhysX Lab…</p>
   <pre id="licenses" hidden>${notices}</pre>
-  ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure }))}
+  ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure, compare }))}
   ${payload('lab-wasm', readFileSync(file(physx + '.wasm')))}
+  ${[...workers.values()].join('\n')}
   <script>
   ${unpack}
   ${startLab}

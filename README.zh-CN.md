@@ -1,7 +1,7 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  <strong>三维物理实验室</strong> · 在浏览器里做 36 个实验，从微珠筛分到双星公转。
+  在浏览器里做 <strong>36 个 PhysX 实验</strong>，实测对比 <strong>32 个开源物理引擎配置</strong>。
 </p>
 
 <p align="center">
@@ -10,6 +10,8 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh"><strong>打开引擎对比</strong></a> ·
+  <a href="docs/benchmarks/results.md">实测结果</a> ·
   <a href="docs/experiments.zh-CN.md">实验手册</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">源码 ZIP</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">发布说明</a>
@@ -22,12 +24,46 @@
 </p>
 
 <p align="center">
+  <a href="#物理引擎实测对比">引擎对比</a> ·
   <a href="#四种尺度12-个新实验">截图</a> ·
   <a href="#实验索引">目录</a> ·
   <a href="#实验台操作与数据">操作</a> ·
   <a href="#测量模式入门">测量</a> ·
   <a href="#本地运行与复测">本地运行</a>
 </p>
+
+## 物理引擎实测对比
+
+**[三维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=rapier3d&trials=9)** · **[二维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** · [32 个配置与来源](docs/benchmarks/engines.md) · [完整实测结果](docs/benchmarks/results.md) · [CSV 和 JSON](docs/benchmarks/data/)
+
+选两个引擎，让它们在相同初始条件下做箱体堆叠、抛体运动、落球反弹和双球碰撞。拖动时间轴，两侧会停在同一个物理步。点 **测本组** 逐个测试所选维度的 16 个配置，点 **测全部** 依次运行 32 个配置。CSV 和 JSON 可导出每轮耗时和物理测量值。
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;trials=9"><img src="docs/gallery/compare-zh.png" width="100%" alt="PhysX TGS 与 Rapier 3D 在第 0.60 秒的箱体堆叠回放和平均中心高度曲线"></a>
+
+截图来自单独一次交互运行。下表取自 [2026 年 12 月 26 日的正式实测](docs/benchmarks/README.zh-CN.md)。测试机为 Ryzen 9 9950X3D、Windows x64、无头 Chrome 159。步频 60 Hz，每轮新建场景，取 9 轮平均步耗时的中位数，单位为**毫秒/步**。抛体误差是 1 秒后球心与解析位置的距离。二维与三维的布局不同，分组比较更有意义。
+
+<!-- benchmark-summary:start -->
+| 维度 | 配置节选 | 48 箱 | 48 箱四分位区间 | 192 箱 | 抛体误差 mm |
+|---|---|---:|---:|---:|---:|
+| 3D | PhysX · TGS | 0.069 | 0.068–0.093 | 0.389 | 8.172 |
+| 3D | PhysX · PGS | 0.055 | 0.048–0.074 | 0.277 | 81.750 |
+| 3D | Box3D | 0.058 | 0.056–0.070 | 0.226 | 20.434 |
+| 3D | Rapier 3D | 0.146 | 0.141–0.147 | 0.536 | 20.434 |
+| 3D | Jolt | 0.491 | 0.471–0.495 | 1.978 | 81.750 |
+| 3D | Bullet · Ammo.js | 0.115 | 0.105–0.136 | 0.463 | 81.750 |
+| 3D | MuJoCo | 0.248 | 0.202–0.251 | 0.979 | 81.750 |
+| 3D | Cannon-es | 0.521 | 0.499–0.526 | 2.240 | 81.750 |
+| 2D | Box2D v3 | 0.038 | 0.037–0.038 | 0.081 | 20.434 |
+| 2D | Box2D v2 | 0.037 | 0.033–0.040 | 0.136 | 81.750 |
+| 2D | Matter.js | 0.042 | 0.042–0.043 | 0.173 | 81.750 |
+| 2D | Rapier 2D | 0.049 | 0.048–0.058 | 0.255 | 20.434 |
+<!-- benchmark-summary:end -->
+
+**负载变化会影响结论。** 48 箱时，PhysX PGS 与 Box3D 分别为 0.055 和 0.058 毫秒/步，两者的四分位区间重叠。增加到 192 箱后，分别为 0.277 和 0.226 毫秒/步。另一个抛体实验中，PhysX TGS 的末端位置误差为 8.17 毫米，PGS 为 81.75 毫米。看耗时还要结合具体实验的误差。
+
+**比较速度前先看堆叠状态。** 在 48 箱、60 Hz 下，Triforge 有 48 个箱心越界，Nexus2D 有 42 个。PhysicsJS 和 BumpR 的堆高偏低。[完整结果](docs/benchmarks/results.md)保留并标记了这些记录。归档共含 **2,304 轮计时**，覆盖 24 至 192 箱、60 和 120 Hz，并提供四分位区间及每轮耗时。
+
+配置数包含不同的绑定、移植版和求解器，部分配置共用底层引擎。Flare 只支持箱体，MuJoCo 保留柔性接触模型。对比页使用独立场景，原有 36 个实验和测量模式继续使用 PhysX。详见[收录标准、未纳入的项目及许可](docs/benchmarks/engines.md)。
 
 ## 四种尺度，12 个新实验
 
@@ -279,7 +315,7 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 
 [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html)指向最近发布的版本。合并到 `main` 不会自动替换发布附件。拿到 **PhysX-Lab.html** 时，直接用支持 WebGL 2、WebAssembly、导入映射和 gzip 解压的现代浏览器打开。文件已包含引擎、缩略图和许可文本。
 
-从源码启动可运行 `python start.py`，Windows 也可双击 `Start Lab.cmd`。浏览器运行依赖、字体和图标均随源码提供。使用 Node.js 22 或以上版本和 npm 可以从当前源码打包包含两种模式的单文件，并运行测试。
+**v1.1.0 的下载附件早于引擎对比功能。** 要使用三种模式，可[在线打开](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh)或用当前源码构建。源码可通过 `python start.py` 启动，Windows 也可双击 `Start Lab.cmd`。使用 Node.js 22 或以上版本和 npm 可生成包含三种模式、引擎和许可的离线单文件。在线版按需加载引擎。在没有 WebGL 2 的浏览器上，对比页可显示 XY 投影与测量曲线。
 
 ### 用本机服务器运行
 
@@ -297,11 +333,18 @@ npm run offline
 npm test
 npx playwright install chromium
 npm run test:browser
+npm run test:compare
+npm run check:benchmarks
+npm run benchmark -- --count 48 --hz 60 --trials 9
 ```
+
+执行 `npm run benchmark:matrix` 复测全部 8 组负载。新结果写入 `output/`，不会改动归档数据。计时范围和求解器差异见[实测方法](docs/benchmarks/README.zh-CN.md)。
 
 生成的 `dist/PhysX-Lab.html` 可以直接打开。要以本机服务器方式访问离线版，可运行 `python dist/start.py`。测试支持标准安装位置的 Windows Chrome，也可以通过 `CHROME_PATH` 指定浏览器。如需单独验证实验台交互，安装 Python Playwright 和 Chromium 后运行 `python tests/browser.py`，可用 `CHROMIUM` 指定浏览器。
 
 ### 源码导航
+
+- [引擎对比](compare.html) · [配置目录](src/compare/catalog.js) · [适配器](src/compare/adapters/) · [测试协议](src/compare/protocol.js)
 
 - [尺度换算](src/scales/profiles.js) · [微观](src/scales/micro.js) · [常规](src/scales/bench.js) · [工程](src/scales/engineering.js) · [天体](src/scales/celestial.js)
 - [引擎与场景生命周期](src/physx-bridge.js) · [渲染](src/studio.js) · [交互工具](src/tools.js)
@@ -312,5 +355,7 @@ npm run test:browser
 独立的 [Python 示例](examples/ovphysx_08_demo.py) 使用 ovphysx 和 OpenUSD，依赖见文件开头。
 
 ## 许可与致谢
+
+新增运行库的来源和版本见[引擎清单](docs/benchmarks/engines.md)，许可和声明见[第三方文件](vendor/engines/)。
 
 项目采用 [MIT 许可](LICENSE)。第三方许可分别见 [PhysX](licenses/PhysX.txt)、[physx-js-webidl](licenses/physx-js-webidl.txt)、[Three.js](licenses/Three.txt)、[Lucide](vendor/icons/LICENSE)、[Inter](vendor/fonts/Inter-LICENSE) 和 [JetBrains Mono](vendor/fonts/JetBrainsMono-LICENSE)。

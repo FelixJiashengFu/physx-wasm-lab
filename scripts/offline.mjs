@@ -7,6 +7,7 @@ mkdirSync(dist, { recursive: true });
 for (const name of [
   'index.html',
   'measure.html',
+  'compare.html',
   'src',
   'assets',
   'vendor',

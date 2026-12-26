@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="766" viewBox="0 0 1280 766" role="img" aria-labelledby="title desc">
+<title id="title">48 boxes · 60 Hz · 9 trials</title>
+<desc id="desc">Median time per step and interquartile range on a logarithmic scale. See results.md for the values.</desc>
+<rect width="1280" height="766" rx="16" fill="#f6f9fe"/>
+<g font-family="Inter, Segoe UI, sans-serif" fill="#142139">
+<text x="32" y="47" font-size="26" font-weight="700">48 boxes · 60 Hz · 9 trials</text>
+<text x="1248" y="46" text-anchor="end" font-size="16">Milliseconds per step · logarithmic axis</text>
+<line x1="640" y1="74" x2="640" y2="686" stroke="#d5deed"/>
+<text x="32" y="95" font-size="21" fill="#205af1" font-weight="700">3D</text>
+<path d="M210 107V673" stroke="#d7e2f0"/>
+<text x="210" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.01</text>
+<path d="M265.34606554748086 107V673" stroke="#d7e2f0"/>
+<text x="265.34606554748086" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.03</text>
+<path d="M326 107V673" stroke="#d7e2f0"/>
+<text x="326" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.1</text>
+<path d="M381.34606554748086 107V673" stroke="#d7e2f0"/>
+<text x="381.34606554748086" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.3</text>
+<path d="M442 107V673" stroke="#d7e2f0"/>
+<text x="442" y="94" font-size="14" text-anchor="middle" fill="#52647e">1</text>
+<path d="M497.34606554748086 107V673" stroke="#d7e2f0"/>
+<text x="497.34606554748086" y="94" font-size="14" text-anchor="middle" fill="#52647e">3</text>
+<text x="32" y="133" font-size="16">PhysX · TGS</text>
+<path d="M306.4061297170615 128H322.2235000251748" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="307.22530478997214" cy="128" r="5" fill="#205af1"/>
+<text x="602" y="133" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.069</text>
+<text x="32" y="168" font-size="16">PhysX · PGS</text>
+<path d="M289.372622642747 163H311.1325459286992" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="295.88207216331847" cy="163" r="5" fill="#205af1"/>
+<text x="602" y="168" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.055</text>
+<text x="32" y="203" font-size="16">Rapier 3D</text>
+<path d="M343.34910048864157 198H345.48491078468624" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="344.91133929279465" cy="198" r="5" fill="#205af1"/>
+<text x="602" y="203" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.146</text>
+<text x="32" y="238" font-size="16">Jolt</text>
+<path d="M404.0228649992881 233H406.5742030897744" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="406.1198310298157" cy="233" r="5" fill="#205af1"/>
+<text x="602" y="238" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.491</text>
+<text x="32" y="273" font-size="16">Bullet · Ammo.js</text>
+<path d="M328.4579586285621 268H341.32560921408333" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="333.04094945200666" cy="268" r="5" fill="#205af1"/>
+<text x="602" y="273" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.115</text>
+<text x="32" y="308" font-size="16">Bullet · Bullet TS</text>
+<path d="M331.80914823409444 303H332.3054889177376" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="332.05792968761335" cy="303" r="5" fill="#205af1"/>
+<text x="602" y="308" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.113</text>
+<text x="32" y="343" font-size="16">MuJoCo</text>
+<path d="M361.4761498783095 338H372.2728682259117" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="371.7112329782289" cy="338" r="5" fill="#205af1"/>
+<text x="602" y="343" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.248</text>
+<text x="32" y="378" font-size="16">Box3D</text>
+<path d="M296.3883894080165 373H308.0313727369799" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="298.8463481001293" cy="373" r="5" fill="#205af1"/>
+<text x="602" y="378" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.058</text>
+<text x="32" y="413" font-size="16">ODE.js</text>
+<path d="M425.33381829878687 408H430.8632837982144" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="428.32146632264426" cy="408" r="5" fill="#205af1"/>
+<text x="602" y="413" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.762</text>
+<text x="32" y="448" font-size="16">Cannon-es</text>
+<path d="M407.0245136357105 443H409.5917612433212" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="409.11018194458944" cy="443" r="5" fill="#205af1"/>
+<text x="602" y="448" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.521</text>
+<text x="32" y="483" font-size="16">OimoPhysics</text>
+<path d="M331.80914823409444 478H340.7023662719434" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="334.9512507582267" cy="478" r="5" fill="#205af1"/>
+<text x="602" y="483" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.119</text>
+<text x="32" y="518" font-size="16">Oimo.js</text>
+<path d="M317.48224557009996 513H324.58080305562663" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="319.11274904923573" cy="513" r="5" fill="#205af1"/>
+<text x="602" y="518" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.087</text>
+<text x="32" y="553" font-size="16">Crashcat</text>
+<path d="M348.43832255974985 548H354.5112638063307" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="353.87153258259156" cy="548" r="5" fill="#205af1"/>
+<text x="602" y="553" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.174</text>
+<text x="32" y="588" font-size="16">Goblin Physics</text>
+<path d="M437.21803621613304 583H443.81413958606913" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="439.0908213497563" cy="583" r="5" fill="#205af1"/>
+<text x="602" y="588" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.944</text>
+<text x="32" y="623" font-size="16">Bearing 3D</text>
+<path d="M372.16104100595635 618H374.13690837744724" stroke="#205af1" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="374.02914754082565" cy="618" r="5" fill="#205af1"/>
+<text x="602" y="623" text-anchor="end" font-size="16" fill="#205af1" font-family="monospace">0.259</text>
+<text x="32" y="658" font-size="16">Triforge</text>
+<path d="M302.54548863950754 653H308.42962099161974" stroke="#b64609" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="305.9914924639899" cy="653" r="5" fill="#b64609"/>
+<text x="602" y="658" text-anchor="end" font-size="16" fill="#b64609" font-family="monospace">0.067‡</text>
+<text x="672" y="95" font-size="21" fill="#087b79" font-weight="700">2D</text>
+<path d="M850 107V673" stroke="#d7e2f0"/>
+<text x="850" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.01</text>
+<path d="M905.3460655474809 107V673" stroke="#d7e2f0"/>
+<text x="905.3460655474809" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.03</text>
+<path d="M966 107V673" stroke="#d7e2f0"/>
+<text x="966" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.1</text>
+<path d="M1021.3460655474809 107V673" stroke="#d7e2f0"/>
+<text x="1021.3460655474809" y="94" font-size="14" text-anchor="middle" fill="#52647e">0.3</text>
+<path d="M1082 107V673" stroke="#d7e2f0"/>
+<text x="1082" y="94" font-size="14" text-anchor="middle" fill="#52647e">1</text>
+<path d="M1137.346065547481 107V673" stroke="#d7e2f0"/>
+<text x="1137.346065547481" y="94" font-size="14" text-anchor="middle" fill="#52647e">3</text>
+<text x="672" y="133" font-size="16">Rapier 2D</text>
+<path d="M929.3726229878932 128H938.8463481001293" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="930.5176300438703" cy="128" r="5" fill="#087b79"/>
+<text x="1242" y="133" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.049</text>
+<text x="672" y="168" font-size="16">Box2D v3</text>
+<path d="M916.2130668798524 163H917.6948837594643" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="917.6948837594643" cy="163" r="5" fill="#087b79"/>
+<text x="1242" y="168" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.038</text>
+<text x="672" y="203" font-size="16">Box2D v2</text>
+<path d="M909.8072225549274 198H919.8389589106333" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="915.4554861128595" cy="198" r="5" fill="#087b79"/>
+<text x="1242" y="203" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.037</text>
+<text x="672" y="238" font-size="16">LiquidFun</text>
+<path d="M921.2192691402778 233H922.5627662706289" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="921.8954959614537" cy="233" r="5" fill="#087b79"/>
+<text x="1242" y="238" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.042</text>
+<text x="672" y="273" font-size="16">Box2D.ts</text>
+<path d="M991.9021029368063 268H998.0399437849181" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="997.1429795221966" cy="268" r="5" fill="#087b79"/>
+<text x="1242" y="273" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.186</text>
+<text x="672" y="308" font-size="16">Planck.js</text>
+<path d="M975.4177185067706 303H986.0520255377647" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="984.5252977726313" cy="303" r="5" fill="#087b79"/>
+<text x="1242" y="308" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.144</text>
+<text x="672" y="343" font-size="16">Matter.js</text>
+<path d="M921.8954959614537 338H923.2213134500303" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="922.5627662706289" cy="338" r="5" fill="#087b79"/>
+<text x="1242" y="343" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.042</text>
+<text x="672" y="378" font-size="16">p2-es</text>
+<path d="M968.1906999545478 373H974.9512507582267" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="970.5464716122763" cy="373" r="5" fill="#087b79"/>
+<text x="1242" y="378" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.109</text>
+<text x="672" y="413" font-size="16">Chipmunk.js</text>
+<path d="M945.573413949541 408H951.1325461527866" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="949.9918597957728" cy="408" r="5" fill="#087b79"/>
+<text x="1242" y="413" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.073</text>
+<text x="672" y="448" font-size="16">Nape.js</text>
+<path d="M950.3749656098813 443H952.9781061510809" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="952.6143634740783" cy="443" r="5" fill="#087b79"/>
+<text x="1242" y="448" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.077</text>
+<text x="672" y="483" font-size="16">PhysicsJS</text>
+<path d="M1091.9947942590807 478H1094.3926064434854" stroke="#b64609" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="1093.3757244694518" cy="478" r="5" fill="#b64609"/>
+<text x="1242" y="483" text-anchor="end" font-size="16" fill="#b64609" font-family="monospace">1.253†</text>
+<text x="672" y="518" font-size="16">Bearing 2D</text>
+<path d="M945.99149246399 513H964.292102312342" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="953.697806348263" cy="513" r="5" fill="#087b79"/>
+<text x="1242" y="518" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.078</text>
+<text x="672" y="553" font-size="16">Nexus2D</text>
+<path d="M972.0579298355332 548H977.2415615089345" stroke="#b64609" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="977.0171596152107" cy="548" r="5" fill="#b64609"/>
+<text x="1242" y="553" text-anchor="end" font-size="16" fill="#b64609" font-family="monospace">0.124‡</text>
+<text x="672" y="588" font-size="16">PhysEngine</text>
+<path d="M967.107256811845 583H974.7163872007125" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="972.0579296876133" cy="583" r="5" fill="#087b79"/>
+<text x="1242" y="588" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.113</text>
+<text x="672" y="623" font-size="16">BumpR</text>
+<path d="M942.989352321088 618H952.9781061510809" stroke="#b64609" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="946.8173823838122" cy="618" r="5" fill="#b64609"/>
+<text x="1242" y="623" text-anchor="end" font-size="16" fill="#b64609" font-family="monospace">0.068†</text>
+<text x="672" y="658" font-size="16">Flare</text>
+<path d="M908.0698725606651 653H912.3058252929503" stroke="#087b79" stroke-width="6" stroke-linecap="round" opacity=".42"/>
+<circle cx="909.8072230638719" cy="653" r="5" fill="#087b79"/>
+<text x="1242" y="658" text-anchor="end" font-size="16" fill="#087b79" font-family="monospace">0.033</text>
+<text x="32" y="713" font-size="16">Dot = median · line = middle 50% of trial means · † displaced · ‡ escaped · * still moving</text>
+<text x="32" y="741" font-size="15" fill="#52647e">AMD Ryzen 9 9950X3D 16-Core Processor · Chromium 159.0.8154.113 (headless) · 2026-12-26</text>
+</g></svg>

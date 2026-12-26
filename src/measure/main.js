@@ -9,6 +9,7 @@ import { icon } from '../icons.js';
 import { catalog, groups, defaults, validValue } from '../catalog.js';
 import { bindSweep } from '../sweep-ui.js';
 import { I18N } from './i18n.js';
+import { comparisonUrl } from '../compare/link.js';
 
 // ---------------------------------------------------------------------------
 // DOM References
@@ -337,6 +338,7 @@ function applyLanguage() {
   document.title = 'PhysX Lab · ' + translated(catalog[state.currentScene].title);
   document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
   langToggleBtn.querySelector('span').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  $('toCompare').href = comparisonUrl(state.lang, state.currentScene, bridge.solverType);
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll('[data-tip]').forEach(el => describe(el, tr(el.dataset.tip)));
   document.querySelectorAll('#presetGrid h3').forEach((el, i) => { el.textContent = translated(groups[i].name); });
@@ -420,6 +422,7 @@ function loadPreset(sceneId, solver = bridge.solverType) {
   }
   state.currentScene = sceneId;
   $('toWorkbench').href = workbenchUrl(sceneId);
+  $('toCompare').href = comparisonUrl(state.lang, sceneId, bridge.solverType);
   shotId = 0;
   tableOffset = 0;
   state.simTime = state.steps = state.lastStepMs = accumulator = 0;

@@ -1578,7 +1578,7 @@ code,
   }
 }
 
-#toMeasure {
+#toMeasure, #toCompare {
   border: 1px solid var(--line);
   color: var(--blue);
   justify-content: flex-start;
@@ -1587,7 +1587,7 @@ code,
   font-size: 13px;
   padding: 0 13px;
 }
-#toMeasure svg:last-child {
+#toMeasure svg:last-child, #toCompare svg:last-child {
   margin-left: auto;
   width: 16px;
 }
@@ -1595,7 +1595,7 @@ code,
   color: var(--blue);
 }
 @media (max-height: 850px) {
-  #toMeasure {
+  #toMeasure, #toCompare {
     margin: 8px 14px 0;
     min-height: 38px;
   }

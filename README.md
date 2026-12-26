@@ -1,7 +1,7 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  Run <strong>36 physics experiments</strong> in your browser, from sorting tiny beads to tracking binary stars.
+  Run <strong>36 PhysX experiments</strong> and compare <strong>32 open-source physics configurations</strong> in your browser.
 </p>
 
 <p align="center">
@@ -10,6 +10,8 @@
 
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en"><strong>Compare engines</strong></a> ·
+  <a href="docs/benchmarks/results.md">Benchmark results</a> ·
   <a href="docs/experiments.zh-CN.md">中文手册</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">Source ZIP</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">Releases</a>
@@ -22,12 +24,46 @@
 </p>
 
 <p align="center">
+  <a href="#compare-physics-engines">Benchmarks</a> ·
   <a href="#four-scales-and-12-new-experiments">Gallery</a> ·
   <a href="#experiment-index">Index</a> ·
   <a href="#workbench-controls-and-data">Controls</a> ·
   <a href="#measurement-mode">Measure</a> ·
   <a href="#run-locally">Build</a>
 </p>
+
+## Compare physics engines
+
+**[Run a 3D comparison](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=rapier3d&trials=9)** · **[Run a 2D comparison](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** · [All 32 profiles](docs/benchmarks/engines.md) · [Results](docs/benchmarks/results.md) · [CSV and JSON](docs/benchmarks/data/)
+
+Select two engines to replay the same box stack, projectile, rebound or two-ball impact. Drag the time slider to inspect one step on both sides. **Run group** measures all 16 profiles in the selected dimension. **Run all** tests all 32 in sequence. Export the trial times and physical measurements with **CSV** or **JSON**.
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;trials=9"><img src="docs/gallery/compare-en.png" width="100%" alt="PhysX TGS and Rapier 3D at 0.60 seconds, with two synchronized stacks and the measured mean heights"></a>
+
+The screenshot shows a separate interactive run. The table below uses the [archived benchmark](docs/benchmarks/README.md) on a Ryzen 9 9950X3D, Windows x64 and headless Chrome 159 on 26 December 2026. Each timing is the median **milliseconds per step** across nine fresh worlds at 60 Hz. The flight column measures distance from the exact position at one second. The two dimensions have different layouts.
+
+<!-- benchmark-summary:start -->
+| Group | Selected profile | 48 boxes | 48-box Q1–Q3 | 192 boxes | Flight error (mm) |
+|---|---|---:|---:|---:|---:|
+| 3D | PhysX · TGS | 0.069 | 0.068–0.093 | 0.389 | 8.172 |
+| 3D | PhysX · PGS | 0.055 | 0.048–0.074 | 0.277 | 81.750 |
+| 3D | Box3D | 0.058 | 0.056–0.070 | 0.226 | 20.434 |
+| 3D | Rapier 3D | 0.146 | 0.141–0.147 | 0.536 | 20.434 |
+| 3D | Jolt | 0.491 | 0.471–0.495 | 1.978 | 81.750 |
+| 3D | Bullet · Ammo.js | 0.115 | 0.105–0.136 | 0.463 | 81.750 |
+| 3D | MuJoCo | 0.248 | 0.202–0.251 | 0.979 | 81.750 |
+| 3D | Cannon-es | 0.521 | 0.499–0.526 | 2.240 | 81.750 |
+| 2D | Box2D v3 | 0.038 | 0.037–0.038 | 0.081 | 20.434 |
+| 2D | Box2D v2 | 0.037 | 0.033–0.040 | 0.136 | 81.750 |
+| 2D | Matter.js | 0.042 | 0.042–0.043 | 0.173 | 81.750 |
+| 2D | Rapier 2D | 0.049 | 0.048–0.058 | 0.255 | 20.434 |
+<!-- benchmark-summary:end -->
+
+**What changed with the workload?** At 48 boxes, PhysX PGS took 0.055 ms per step and Box3D took 0.058 ms. Their middle 50% intervals overlapped. At 192 boxes the medians were 0.277 and 0.226 ms. In the separate projectile experiment, PhysX TGS had an 8.17 mm endpoint error versus 81.75 mm for PGS. The lower step time did not predict lower error.
+
+**Check the stack before comparing speed.** At 48 boxes and 60 Hz, all 48 Triforge centres and 42 Nexus2D centres ended outside the slab or below ground. PhysicsJS and BumpR produced lower stacks. These rows remain flagged in the [complete results](docs/benchmarks/results.md). The archive covers **2,304 timed trials** across 24–192 boxes and 60/120 Hz, with quartiles and individual trial times.
+
+The catalog includes distinct bindings, ports and solver settings. Some share a codebase. Flare supports the stack only. MuJoCo retains compliant contacts. The comparison uses dedicated scenarios, while the original 36 experiments and measurement mode still run on PhysX. See [scope, exclusions and license notices](docs/benchmarks/engines.md).
 
 ## Four scales and 12 new experiments
 
@@ -286,14 +322,14 @@ Try [a lighter suspension bridge load](http://localhost:3000/#suspension?c0=1&c1
 
 ## Standalone build
 
-The [download link](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) points to the latest published release. Merging changes into `main` does not update that file automatically. To build both modes from this checkout, use Node.js 22 or later and npm.
+The [download link](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) points to the latest published release. **The v1.1.0 download predates engine comparison.** For all three modes, use the [online lab](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en) or build from this checkout with Node.js 22 or later and npm.
 
 ```sh
 npm ci
 npm run offline
 ```
 
-Open **dist/PhysX-Lab.html** directly with a browser that also supports gzip decompression. The file embeds the engine, images and licenses. To serve the separate static distribution over HTTP, use `python dist/start.py`.
+Open **dist/PhysX-Lab.html** directly in a modern browser that supports gzip decompression. The file embeds the engines, images and licenses. To serve the static distribution over HTTP, use `python dist/start.py`. The online site loads engines on demand. If WebGL 2 is unavailable, the comparison page can still plot the data and show an XY projection.
 
 ## Development
 
@@ -303,13 +339,20 @@ After `npm ci`, run the tests with these commands. Use `npm run vendor` to regen
 npm test
 npx playwright install chromium
 npm run test:browser
+npm run test:compare
+npm run check:benchmarks
+npm run benchmark -- --count 48 --hz 60 --trials 9
 ```
+
+Use `npm run benchmark:matrix` to repeat all eight workloads. Runs write to `output/` and leave the archived snapshot unchanged. See the [protocol](docs/benchmarks/README.md) for timing boundaries and solver differences.
 
 The Node tests execute the WASM build and cover scene cleanup, raycasting, thin-wall collisions, replay, exports and physical behavior in both solvers. The measurement browser suite checks numerical results, batch cancellation, pointer hits, downloads, mobile controls and opening the standalone build with networking disabled. Set `CHROME_PATH` to an existing browser executable or use the default Windows Chrome installation.
 
 For a separate workbench check, install Python Playwright and Chromium, then run `python tests/browser.py`. It starts a temporary loopback server. Set `CHROMIUM` to an existing browser executable if needed.
 
 ### Source map
+
+- [Engine comparison](compare.html) · [Profiles](src/compare/catalog.js) · [Adapters](src/compare/adapters/) · [Benchmark protocol](src/compare/protocol.js)
 
 - [Scale profiles](src/scales/profiles.js) · [Micro](src/scales/micro.js) · [Everyday](src/scales/bench.js) · [Engineering](src/scales/engineering.js) · [Celestial](src/scales/celestial.js)
 - [Engine and scene lifecycle](./src/physx-bridge.js) · [Studio renderer](./src/studio.js) · [Tools](./src/tools.js)
@@ -319,6 +362,8 @@ For a separate workbench check, install Python Playwright and Chromium, then run
 - [Companion OpenUSD example](./examples/ovphysx_08_demo.py) for Linux or Windows with `ovphysx`, `physx-usd-schemas` and `newton-usd-schemas`. This optional Python workflow is independent of the browser.
 
 ## Credits
+
+See [comparison engine sources and versions](docs/benchmarks/engines.md) and [third-party notices](vendor/engines/) for the additional JS and WASM runtimes.
 
 Project code is [MIT licensed](./LICENSE). Third-party files retain their own notices. [PhysX](./vendor/physx/PhysX-LICENSE.md) · [physx-js-webidl 2.9.1](./vendor/physx/LICENSE) · [Three.js r170](./vendor/three/LICENSE) · [Lucide](./vendor/icons/LICENSE) · [Inter](./vendor/fonts/Inter-LICENSE) · [JetBrains Mono](./vendor/fonts/JetBrainsMono-LICENSE).
 
