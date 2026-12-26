@@ -1,4 +1,5 @@
 vendor/** linguist-vendored
+vendor/engines/** -text
 *.wasm binary
 *.woff2 binary
 *.webp binary
