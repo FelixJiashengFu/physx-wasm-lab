@@ -114,6 +114,7 @@ const strings = {
   trials: ['对照实验', 'Controlled trials'],
   measurement: ['测量模式', 'Measurements'],
   engineComparison: ['引擎对比', 'Compare engines'],
+  warpLab: ['Warp 星系实验', 'Warp galaxies'],
   compare: ['测量与自动扫参', 'Measure and sweep'],
   basic: ['基础实验', 'Core experiments'],
   grainLayers: ['颗粒数量', 'Grain count'],

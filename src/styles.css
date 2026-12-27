@@ -1578,7 +1578,7 @@ code,
   }
 }
 
-#toMeasure, #toCompare {
+#toMeasure, #toCompare, #toWarp {
   border: 1px solid var(--line);
   color: var(--blue);
   justify-content: flex-start;
@@ -1587,15 +1587,19 @@ code,
   font-size: 13px;
   padding: 0 13px;
 }
-#toMeasure svg:last-child, #toCompare svg:last-child {
+#toMeasure svg:last-child, #toCompare svg:last-child, #toWarp svg:last-child {
   margin-left: auto;
   width: 16px;
+}
+@media (max-height: 470px) {
+  .library { overflow-y: auto }
+  #presetGrid { min-height: 112px }
 }
 #measureTrial {
   color: var(--blue);
 }
 @media (max-height: 850px) {
-  #toMeasure, #toCompare {
+  #toMeasure, #toCompare, #toWarp {
     margin: 8px 14px 0;
     min-height: 38px;
   }

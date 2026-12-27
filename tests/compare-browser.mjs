@@ -31,7 +31,8 @@ async function exercise(offline) {
   await page.goto(start + 'lang=en&trials=3&count=48');
   await page.locator('#rows tr').first().waitFor();
   await ready();
-  assert.equal(await page.locator('#completed').innerText(), '2 / 16', await page.locator('.views').innerText());
+  const currentGroup = dimension => profiles.filter(p => p.dimension === dimension).length;
+  assert.equal(await page.locator('#completed').innerText(), '2 / ' + currentGroup(3), await page.locator('.views').innerText());
   assert.equal(await page.locator('#a').inputValue(), 'physx');
   assert.equal(await page.locator('#b').inputValue(), 'rapier3d');
   await click('[data-case="flight"]');
@@ -85,7 +86,7 @@ async function exercise(offline) {
   await click('[data-id="jolt"] button:first-child');
   assert.equal(await page.locator('#a').inputValue(), 'jolt');
   await click('[data-dim="2"]');
-  assert.equal(await page.locator('#completed').innerText(), '16 / 16');
+  assert.equal(await page.locator('#completed').innerText(), currentGroup(2) + ' / ' + currentGroup(2));
   await page.locator('#b').selectOption('flare');
   await click('[data-case="bounce"]');
   assert.match(await page.locator('#right .message').innerText(), /只支持/);
@@ -98,7 +99,7 @@ async function exercise(offline) {
   await click('#lang');
   await page.locator('#hz').selectOption('120');
   await ready();
-  assert.equal(await page.locator('#completed').innerText(), '2 / 16');
+  assert.equal(await page.locator('#completed').innerText(), '2 / ' + currentGroup(2));
   const fresh = JSON.parse(await download(page, '#json'));
   assert.equal(fresh.rows.length, 2);
   assert.ok(fresh.rows.every(r => r.timing.steps === 360));
@@ -116,7 +117,7 @@ async function exercise(offline) {
   await click('#toCompare');
   await page.locator('#rows tr').first().waitFor();
   await ready();
-  assert.equal(await page.locator('#completed').innerText(), '2 / 16');
+  assert.equal(await page.locator('#completed').innerText(), '2 / ' + currentGroup(3));
   await page.close();
   console.log(offline ? 'Offline HTML' : 'Nested HTTP', profiles.length, 'profiles, replay, presets, exports, cancellation and navigation OK');
 }

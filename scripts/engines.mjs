@@ -36,7 +36,7 @@ const notices = {
 };
 for (const item of profiles) {
   const { library, pkg, version } = item;
-  if (library === 'physx' || library === 'ammo') continue; // pinned upstream files
+  if (library === 'physx' || library === 'ammo' || library === 'warp') continue; // separate build recipes
   const folder = 'node_modules/' + pkg + '/';
   const meta = JSON.parse(await readFile(folder + 'package.json'));
   if (meta.version !== version) throw Error('Check catalog version for ' + pkg);

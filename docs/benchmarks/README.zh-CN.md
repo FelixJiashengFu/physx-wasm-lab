@@ -2,7 +2,7 @@
 
 [English](README.md) · [打开引擎对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&trials=9) · [完整结果表](results.md) · [原始数据](data/) · [实现与许可](engines.md)
 
-共测试 **16 个三维配置和 16 个二维配置**。同一引擎可以有不同的求解器、语言绑定、移植版和维度。此页单独运行四个受控实验，原实验台的 36 个实验和测量模式的 12 个主题仍由 PhysX 驱动。
+当前网页包含 **17 个三维配置和 16 个二维配置**。下方原始归档包含三维和二维各 16 个配置。[NVIDIA Warp 补测](../warp.md#paired-browser-runs)另收录 Warp 和 PhysX TGS 的 144 轮计时。同一引擎可以有不同的求解器、语言绑定、移植版和维度。此页单独运行四个受控实验，原实验台的 36 个实验和测量模式的 12 个主题仍由 PhysX 驱动。
 
 ![48 箱、60 Hz 下的步耗时中位数及四分位区间](timings.svg)
 
@@ -48,6 +48,6 @@ npm run test:compare
 npm run check:benchmarks
 ```
 
-额外兼容性测试可先执行 `npx playwright install chromium firefox webkit`，再执行 `npm run test:compat`。脚本在网页和单文件版各运行全部 32 个配置，使用较小的 24 箱负载。Chromium 关闭 WebGL 以覆盖 XY 投影。因 Playwright 的离线开关会影响 WebKit 打开本地文件，WebKit 测试改为拦截所有 HTTP 和 HTTPS 请求。兼容性检查使用桌面浏览器引擎，归档性能数据只来自 Chrome。
+额外兼容性测试可先执行 `npx playwright install chromium firefox webkit`，再执行 `npm run test:compat`。脚本在网页和单文件版各运行全部 33 个配置，使用较小的 24 箱负载。Chromium 关闭 WebGL 以覆盖 XY 投影。因 Playwright 的离线开关会影响 WebKit 打开本地文件，WebKit 测试改为拦截所有 HTTP 和 HTTPS 请求。兼容性检查使用桌面浏览器引擎，归档性能数据只来自 Chrome。
 
 新结果写入 `output/`，只选择部分配置时文件名带有 `-subset`。全量复测会按顺序执行，建议关闭其他高负载任务。[归档数据](data/)不会被复测覆盖。维护者主动替换完整数据后，可运行 `node scripts/benchmark-report.mjs` 重新生成图表。校验命令会重算各分位数、比对 CSV 与 JSON，并检查归档图表能否由原始数据复现。

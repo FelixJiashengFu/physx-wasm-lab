@@ -1,0 +1,111 @@
+/* Extend the lab's comparison view with a single sky and parameter rail. */
+.runtime { font: 12px var(--mono); color: var(--sub); letter-spacing: -.02em }
+.heading .exports { margin-left: auto; gap: 8px }
+.heading .exports button { min-height: 34px; padding-inline: 14px }
+.flyby {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 316px);
+  grid-template-rows: minmax(424px, 50vh) auto auto;
+  grid-template-areas: "sky params" "timeline params" "trace trace";
+}
+.sky {
+  grid-area: sky;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #eef5ff;
+  background: #050c1a;
+  font-size: 12px;
+}
+#space { position: absolute; inset: 0; touch-action: none; cursor: grab; outline-offset: -3px }
+#space:active { cursor: grabbing }
+.sky-labels, .distance, .camera, .scale, #loading { position: absolute; pointer-events: none; text-shadow: 0 1px 3px #010513 }
+.sky-labels { top: 20px; left: 22px; display: flex; align-items: center; gap: 18px; font-weight: 580 }
+.sky-labels span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor }
+.primary { color: #8ed4ff }
+.companion { color: #ffc187 }
+.distance { top: 18px; right: 22px; text-align: right; color: #b5c7df }
+.distance b { display: block; font: 18px/1.5 var(--mono); color: #fff }
+.camera { right: 16px; bottom: 15px; display: flex; gap: 7px }
+.camera button {
+  pointer-events: auto; color: #eff4ff; background: #0d1a30cd; border-color: #ffffff3b;
+  font-weight: 520; font-size: 12px; min-height: 32px; padding-block: 5px;
+}
+.camera button:hover:not(:disabled) { color: white; background: #273e61; border-color: #aec5eb }
+.scale { bottom: 22px; left: 22px; font: 11px var(--mono); text-align: center; color: #dae6f6 }
+.scale i { display: block; height: 6px; border: solid currentColor; border-width: 0 1px 1px; margin-top: 3px }
+#loading { inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 14px; background: #040b1785 }
+.flyby .timeline { grid-area: timeline; min-height: 54px }
+#clock { color: var(--ink); min-width: 10ch; text-align: right }
+#time, .parameters input { accent-color: var(--blue) }
+.parameters {
+  grid-area: params; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;
+  gap: 14px; padding: 17px 22px 18px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.panel-head, .sliders label, .toggle, .under { display: flex; align-items: center; justify-content: space-between }
+.panel-head h2 { font-size: 16px }
+#defaults { color: var(--blue); min-height: 30px; padding: 3px 5px }
+.parameters .switch button { flex: 1; padding-inline: 5px; font-size: 12px }
+.sliders { display: grid; gap: 16px }
+.sliders label { font-size: 13px; font-weight: 550; flex-wrap: wrap; gap: 7px }
+.sliders output { font: 13px var(--mono); color: #174ed5 }
+.sliders input { width: 100%; height: 18px; margin: 0 }
+#stars { min-height: 32px; padding: 4px 8px; font: 13px var(--mono) }
+.toggle { gap: 9px; justify-content: flex-start; cursor: pointer; font-size: 13px }
+.toggle input { width: 16px; height: 16px; margin: 0 }
+.jumps { display: flex; gap: 8px }
+.jumps button { flex: 1; padding-inline: 4px; color: #174ecf; border-color: #bccef9; background: #f2f6ff }
+.jumps button:hover { background: #e2ebff }
+.hint, .under { color: var(--sub); font-size: 12px; line-height: 1.6 }
+.flyby .trace { grid-area: trace }
+.flyby .plot { height: 108px }
+#graph { cursor: crosshair }
+.under { margin: 14px 2px 0; gap: 12px; flex-wrap: wrap }
+#runPair { font-weight: 620; font-size: 13px }
+#command { display: block; background: #f3f6fb; padding: 10px; margin-bottom: 10px; font: 12px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere; user-select: all }
+@media(max-width: 920px) {
+  .parameters { padding-inline: 15px }
+  .sky-labels { gap: 12px }
+}
+@media(max-width: 800px) {
+  .flyby {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(300px, 76vw, 465px) auto auto auto;
+    grid-template-areas: "sky" "timeline" "params" "trace";
+  }
+  .parameters { padding: 10px 16px 14px; border-left: 0; gap: 12px; display: grid; grid-template-columns: 1fr 1fr }
+  .panel-head, .sliders, .hint { grid-column: 1 / -1 }
+  .sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px }
+  .sliders label:last-child { flex-direction: column; align-items: flex-start; gap: 4px }
+  #stars { width: 100% }
+  .parameters .switch { grid-column: 1 / -1 }
+  .toggle, .jumps { grid-column: 1 / -1 }
+  .sky-labels { top: 14px; left: 14px }
+  .distance { right: 14px; top: 12px }
+  .distance b { font-size: 15px }
+  .camera { bottom: 12px; right: 12px }
+  .scale { bottom: 16px; left: 14px }
+}
+@media(max-width: 540px) {
+  .heading { gap: 8px; flex-wrap: wrap }
+  .heading .exports { gap: 5px }
+  .heading .exports button { padding-inline: 7px; font-size: 11px; min-height: 30px }
+  .runtime { flex-basis: 100%; order: 1; font-size: 11px }
+  .sliders label { font-size: 12px; gap: 4px 6px; align-content: flex-start }
+  .sliders input { margin-top: auto }
+  .sliders output { font-size: 12px }
+  .parameters { padding-inline: 12px }
+  .sky-labels { font-size: 11px; flex-direction: column; align-items: flex-start; gap: 4px }
+  .camera button { font-size: 11px; padding-inline: 9px }
+  .trace-head h2 { flex-basis: 100% }
+  .flyby .timeline { padding-inline: 9px; min-height: 48px }
+  .flyby #restart { display: inline-flex }
+  .toggle, .jumps button { font-size: 12px }
+}
+@media(max-width: 360px) {
+  .toggle { gap: 4px }
+  .sliders { column-gap: 15px }
+}
+@media(max-width: 389px) {
+  :lang(en) .sliders label { flex-direction: column; align-items: flex-start }
+}

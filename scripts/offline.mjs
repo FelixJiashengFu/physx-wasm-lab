@@ -8,6 +8,7 @@ for (const name of [
   'index.html',
   'measure.html',
   'compare.html',
+  'warp.html',
   'src',
   'assets',
   'vendor',
@@ -21,5 +22,7 @@ for (const name of [
   'Start Lab.cmd',
   '.nojekyll',
 ]) {
-  cpSync(new URL(name, root), new URL(name, dist), { recursive: true });
+  cpSync(new URL(name, root), new URL(name, dist), {
+    recursive: true, filter: path => !path.endsWith('__pycache__'),
+  });
 }

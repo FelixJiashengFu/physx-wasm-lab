@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Open the comparison](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&trials=9) · [All results](results.md) · [Raw trials](data/) · [Implementations and licenses](engines.md)
 
-The lab runs **16 three-dimensional and 16 two-dimensional profiles**. A profile identifies one runtime, binding, dimension and solver choice. Several profiles share a codebase. The comparison is separate from the 36 PhysX workbench experiments and 12 measurement topics.
+The live lab runs **17 three-dimensional and 16 two-dimensional profiles**. The original archive below covers 16 in each dimension. The [NVIDIA Warp supplement](../warp.md#paired-browser-runs) contains 144 additional trials with Warp and PhysX TGS. A profile identifies one runtime, binding, dimension and solver choice. Several profiles share a codebase. The comparison is separate from the 36 PhysX workbench experiments and 12 measurement topics.
 
 ![Median step cost and interquartile range for 48 boxes at 60 Hz](timings.svg)
 
@@ -48,6 +48,6 @@ npm run test:compare
 npm run check:benchmarks
 ```
 
-For the optional compatibility tests, install the browsers with `npx playwright install chromium firefox webkit` and run `npm run test:compat`. The script exercises all 32 profiles over HTTP and from the standalone file, using a smaller 24-box workload. Chromium runs with WebGL disabled to cover the XY renderer. WebKit blocks HTTP requests explicitly since its Playwright offline switch can also block file navigation. These checks cover desktop browser engines. The archived timing data comes only from Chrome.
+For the optional compatibility tests, install the browsers with `npx playwright install chromium firefox webkit` and run `npm run test:compat`. The script exercises all 33 profiles over HTTP and from the standalone file, using a smaller 24-box workload. Chromium runs with WebGL disabled to cover the XY renderer. WebKit blocks HTTP requests explicitly since its Playwright offline switch can also block file navigation. These checks cover desktop browser engines. The archived timing data comes only from Chrome.
 
 New measurements go to `output/`. A list of profile IDs produces a separate `-subset` file. The matrix runs serially. Keep other CPU-heavy tasks idle. The [archived CSV and JSON](data/) stay unchanged until a maintainer explicitly replaces them. After replacing a complete set, run `node scripts/benchmark-report.mjs` to rebuild the graph and tables. The check recomputes the quantiles, cross-checks the CSV against the JSON and checks the published chart and results against the raw data.

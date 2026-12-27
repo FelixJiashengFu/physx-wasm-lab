@@ -12,6 +12,7 @@ This is a dated inventory of open-source rigid-body implementations that were ma
 | --- | --- | --- |
 | [PhysX · TGS](https://github.com/NVIDIA-Omniverse/PhysX) | [physx-js-webidl 2.9.1](https://github.com/fabmax/physx-js-webidl) · 5.12.0 | Temporal Gauss–Seidel, 10 position / 3 velocity iterations, sleep threshold 0. |
 | [PhysX · PGS](https://github.com/NVIDIA-Omniverse/PhysX) | Same runtime / 相同运行库 | Projected Gauss–Seidel, same iteration counts and materials. |
+| [NVIDIA Warp · Lab](https://github.com/NVIDIA/warp) | [warp-lang 1.20.1](../../examples/warp_lab/kernels.py) · [WASM build](../warp.md) | Lab-authored CPU kernels, translation only, two substeps and 16 Jacobi passes for boxes, two passes for spheres. [Paired trials](data/warp.json) / 项目自编的浏览器 CPU 求解器，箱体轴对齐，无转动。计时不含 CUDA。 |
 | [Rapier 3D](https://github.com/dimforge/rapier.js) | @dimforge/rapier3d-compat 0.21.0 | Embedded WASM, engine integration defaults, sleeping off. |
 | [Jolt](https://github.com/jrouwe/JoltPhysics.js) | jolt-physics 1.1.2 | One collision step, two object layers, no helper threads. |
 | [Bullet · Ammo.js](https://github.com/kripken/ammo.js/tree/c8779e60159d428f11ff1eb553dc9b6b6e2d317a) | c8779e6 | DBVT and sequential impulses, one explicit step. Square-root material coefficients account for product mixing. |

@@ -57,12 +57,12 @@ i { display: inline-flex; }
 #library { padding: 17px 12px; border-right: 1px solid var(--rule); }
 h2 { font-size: 15px; font-weight: 600; }
 .library-title { padding: 2px 9px; gap: 10px; }
-#toWorkbench, #toCompare {
+#toWorkbench, #toCompare, #toWarp {
   display: flex; align-items: center; gap: 9px; margin-bottom: 14px;
   padding: 10px; border: 1px solid #255358; border-radius: 8px;
   background: #153437; color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none;
 }
-#toWorkbench:hover, #toCompare:hover { background: #204945; }
+#toWorkbench:hover, #toCompare:hover, #toWarp:hover { background: #204945; }
 #count { font-size: 11px; }
 h3 { font-size: 12px; font-weight: 500; color: var(--muted); margin: 19px 10px 6px; }
 .preset-btn { width: 100%; justify-content: flex-start; text-align: left; gap: 11px; padding: 6px 8px; margin: 1px 0; white-space: normal; font-size: 13px; font-weight: 500; color: #ced9e7; border-radius: 8px; }

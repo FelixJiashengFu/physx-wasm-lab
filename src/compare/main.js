@@ -4,6 +4,7 @@ import { csv, series, setup, stackStatus, summary } from './results.js';
 import { translate } from './i18n.js';
 import { runProfile } from './runner.js';
 import { makeView, plot } from './replay.js';
+import { warpUrl } from './link.js';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -34,6 +35,7 @@ function link() {
   try { history.replaceState(null, '', '?' + params); } catch { /* file: history may be read-only */ }
   $('home').href = $('workbench').href = standalone ? location.pathname : './index.html';
   $('measure').href = (standalone ? '' : './measure.html') + '?scene=bridge&lang=' + lang;
+  $('toWarp').href = $('warpExample').href = warpUrl(lang, standalone);
 }
 
 function localize() {
@@ -111,6 +113,7 @@ function showRecording(rewind = false) {
   for (const el of document.querySelectorAll('[data-case]')) el.setAttribute('aria-pressed', el.dataset.case === id);
   $('signal').textContent = t(id + 'Series') + ' (m)';
   $('caption').textContent = t(id + 'Caption');
+  $('warpNote').hidden = !pair().includes('warp');
   $('time').max = spec.steps;
   for (const button of ['play', 'time', 'restart', 'speed']) $(button).disabled = !lines.some(Boolean);
   for (const { key, view, panel } of views) {
@@ -131,7 +134,7 @@ function showRecording(rewind = false) {
     }
     if (data) {
       const m = row.metrics;
-      const number = { stack: format(row.timing.medianMs) + ' ms', flight: format(m.flightErrorMm, 2) + ' mm',
+      const number = { stack: format(row.timing.medianMs) + ' ms', flight: format(m.flightErrorMm, m.flightErrorMm < 0.01 ? 5 : 2) + ' mm',
         bounce: format(m.effectiveE), collision: format(m.relativeE) }[id];
       result.querySelector('.metric').textContent = t(id + 'Metric');
       result.querySelector('b').textContent = number;
@@ -187,7 +190,8 @@ function board() {
     const cost = addCell(tr, format(timing?.medianMs), 'cost');
     if (timing) cost.style.setProperty('--width', (100 * timing.medianMs / max) + '%');
     addCell(tr, timing ? format(timing.q1Ms) + '–' + format(timing.q3Ms) : '—');
-    for (const value of [m?.flightErrorMm, m?.effectiveE, m?.relativeE, m?.meanY]) addCell(tr, format(value));
+    addCell(tr, format(m?.flightErrorMm, m?.flightErrorMm < 0.01 ? 5 : 3));
+    for (const value of [m?.effectiveE, m?.relativeE, m?.meanY]) addCell(tr, format(value));
     const status = m ? stackStatus(m) : row?.error ? 'failed' : active?.id === p.id ? 'loading' : 'waiting';
     const tag = addCell(tr, (m?.escaped ? m.escaped + ' ' : '') + t(status), status);
     if (row?.error) tag.title = row.error;

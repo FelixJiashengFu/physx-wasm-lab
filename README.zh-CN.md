@@ -1,7 +1,7 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  在浏览器里做 <strong>36 个 PhysX 实验</strong>，实测对比 <strong>32 个开源物理引擎配置</strong>。
+  在浏览器里做 <strong>36 个 PhysX 实验</strong>，用 <strong>NVIDIA Warp</strong> 模拟星系近掠，实测对比 <strong>33 个物理配置</strong>。
 </p>
 
 <p align="center">
@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh"><strong>Warp 星系实验</strong></a> ·
   <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh"><strong>打开引擎对比</strong></a> ·
   <a href="docs/benchmarks/results.md">实测结果</a> ·
   <a href="docs/experiments.zh-CN.md">实验手册</a> ·
@@ -32,11 +33,21 @@
   <a href="#本地运行与复测">本地运行</a>
 </p>
 
+## NVIDIA Warp 星系实验
+
+**[运行星系近掠](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh)** · [对比 PhysX 和 Warp](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=warp) · [模型与 CPU、CUDA 复算说明](docs/warp.md)
+
+跳到[最近点之后 9,430 万年](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&frame=600&paused=1)，把伴星系从**顺行**切换为**逆行**，观察橙色潮汐尾。默认 32,768 个示踪粒子中，橙色粒子距原星系中心超过 15 kpc 的比例从 **37.63%** 变为 **11.25%**。可旋转星图、拖动时间轴、导出 CSV 和 PNG。
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-zh.png" width="100%" alt="最近点后，蓝色和橙色星系形成两条潮汐尾，图表显示两组粒子的外移比例"></a>
+
+网页与当前源码构建的单文件版都在本机 CPU 上逐步计算。项目将[自编的 Warp 内核](examples/warp_lab/kernels.py)编译为 WebAssembly，也可通过 Python 在原生 CPU 或 CUDA 上复算。
+
 ## 物理引擎实测对比
 
-**[三维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=rapier3d&trials=9)** · **[二维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** · [32 个配置与来源](docs/benchmarks/engines.md) · [完整实测结果](docs/benchmarks/results.md) · [CSV 和 JSON](docs/benchmarks/data/)
+**[三维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=rapier3d&trials=9)** · **[二维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** · [33 个配置与来源](docs/benchmarks/engines.md) · [原始实测结果](docs/benchmarks/results.md) · [Warp 补测](docs/warp.md#paired-browser-runs) · [CSV 和 JSON](docs/benchmarks/data/)
 
-选两个引擎，让它们在相同初始条件下做箱体堆叠、抛体运动、落球反弹和双球碰撞。拖动时间轴，两侧会停在同一个物理步。点 **测本组** 逐个测试所选维度的 16 个配置，点 **测全部** 依次运行 32 个配置。CSV 和 JSON 可导出每轮耗时和物理测量值。
+选两个引擎，让它们在相同初始条件下做箱体堆叠、抛体运动、落球反弹和双球碰撞。拖动时间轴，两侧会停在同一个物理步。点 **测本组** 可测三维的 17 个或二维的 16 个配置，点 **测全部** 依次运行 33 个配置。CSV 和 JSON 可导出每轮耗时和物理测量值。**NVIDIA Warp · Lab** 使用项目自编的求解器，箱体保持轴对齐，只计算平移。
 
 <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;trials=9"><img src="docs/gallery/compare-zh.png" width="100%" alt="PhysX TGS 与 Rapier 3D 在第 0.60 秒的箱体堆叠回放和平均中心高度曲线"></a>
 
@@ -315,7 +326,7 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 
 [下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html)指向最近发布的版本。合并到 `main` 不会自动替换发布附件。拿到 **PhysX-Lab.html** 时，直接用支持 WebGL 2、WebAssembly、导入映射和 gzip 解压的现代浏览器打开。文件已包含引擎、缩略图和许可文本。
 
-**v1.1.0 的下载附件早于引擎对比功能。** 要使用三种模式，可[在线打开](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh)或用当前源码构建。源码可通过 `python start.py` 启动，Windows 也可双击 `Start Lab.cmd`。使用 Node.js 22 或以上版本和 npm 可生成包含三种模式、引擎和许可的离线单文件。在线版按需加载引擎。在没有 WebGL 2 的浏览器上，对比页可显示 XY 投影与测量曲线。
+**v1.1.0 的下载附件早于引擎对比和 Warp 功能。** 要使用四种模式，可[在线打开](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh)或用当前源码构建。源码可通过 `python start.py` 启动，Windows 也可双击 `Start Lab.cmd`。使用 Node.js 22 或以上版本和 npm 可生成包含四种模式、引擎和许可的离线单文件。在线版按需加载引擎。在没有 WebGL 2 的浏览器上，对比页可显示 XY 投影与测量曲线，星系实验可用 Canvas 绘制。
 
 ### 用本机服务器运行
 
@@ -334,6 +345,7 @@ npm test
 npx playwright install chromium
 npm run test:browser
 npm run test:compare
+npm run test:warp
 npm run check:benchmarks
 npm run benchmark -- --count 48 --hz 60 --trials 9
 ```
@@ -343,6 +355,8 @@ npm run benchmark -- --count 48 --hz 60 --trials 9
 生成的 `dist/PhysX-Lab.html` 可以直接打开。要以本机服务器方式访问离线版，可运行 `python dist/start.py`。测试支持标准安装位置的 Windows Chrome，也可以通过 `CHROME_PATH` 指定浏览器。如需单独验证实验台交互，安装 Python Playwright 和 Chromium 后运行 `python tests/browser.py`，可用 `CHROMIUM` 指定浏览器。
 
 ### 源码导航
+
+- [Warp 星系近掠](warp.html) · [Warp 内核](examples/warp_lab/) · [浏览器仿真](src/warp/) · [对比适配器](src/compare/adapters/warp.js) · [Warp 声明](vendor/engines/warp-NOTICE)
 
 - [引擎对比](compare.html) · [配置目录](src/compare/catalog.js) · [适配器](src/compare/adapters/) · [测试协议](src/compare/protocol.js)
 

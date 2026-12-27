@@ -2,10 +2,13 @@
 // Replacing the published snapshot is deliberately separate from running a benchmark.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
-import { profiles } from '../src/compare/catalog.js';
+import { profiles as catalog } from '../src/compare/catalog.js';
 import { options, quantile } from '../src/compare/protocol.js';
 import { csv, stackStatus } from '../src/compare/results.js';
 
+// The original 2026-12-26 archive predates Warp. Its paired runs live in
+// a separate snapshot and are checked against the shipped WASM by warp.test.mjs.
+const profiles = catalog.filter(p => p.id !== 'warp');
 const root = new URL('../docs/benchmarks/', import.meta.url);
 const read = async path => (await readFile(new URL(path, root), 'utf8')).replaceAll('\r\n', '\n');
 const check = process.argv.includes('--check');

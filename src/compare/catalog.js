@@ -7,6 +7,7 @@ function profile(id, name, dimension, version, type, pkg, source, adapter = id, 
 export const profiles = [
   profile('physx', 'PhysX · TGS', 3, '5.12.0', 'WASM', 'physx-js-webidl', 'fabmax/physx-js-webidl'),
   profile('physx-pgs', 'PhysX · PGS', 3, '5.12.0', 'WASM', 'physx-js-webidl', 'fabmax/physx-js-webidl', 'physx', 'physx'),
+  profile('warp', 'NVIDIA Warp · Lab', 3, '1.20.1', 'WASM', null, 'NVIDIA/warp'),
   profile('rapier3d', 'Rapier 3D', 3, '0.21.0', 'WASM', '@dimforge/rapier3d-compat', 'dimforge/rapier.js', 'rapier'),
   profile('jolt', 'Jolt', 3, '1.1.2', 'WASM', 'jolt-physics', 'jrouwe/JoltPhysics.js'),
   profile('ammo', 'Bullet · Ammo.js', 3, 'c8779e6', 'WASM', null, 'kripken/ammo.js'),
@@ -40,6 +41,7 @@ export const profiles = [
 ];
 
 export function resources({ library }) {
+  if (library === 'warp') return { module: 'src/warp/runtime.js', wasm: 'vendor/engines/warp.wasm' };
   const root = library === 'physx' ? 'vendor/physx/physx-js-webidl' : 'vendor/engines/' + library;
   const externalWasm = ['physx', 'ammo', 'bullet', 'jolt', 'mujoco', 'box3d', 'box2d', 'box2d3', 'liquidfun'];
   return { module: root + '.mjs', wasm: externalWasm.includes(library) ? root + '.wasm' : null };

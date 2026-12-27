@@ -5,3 +5,7 @@ export function comparisonUrl(lang, scene, solver, standalone = Boolean(globalTh
   if (solver === 'PGS') params.set('a', 'physx-pgs');
   return (standalone ? '?view=compare&' : './compare.html?') + params;
 }
+
+export function warpUrl(lang, standalone = Boolean(globalThis.labPreviews)) {
+  return (standalone ? '?view=warp&' : './warp.html?') + 'lang=' + (lang === 'en' ? 'en' : 'zh');
+}
