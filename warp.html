@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>星系近掠 · NVIDIA Warp · PhysX Lab</title>
+  <meta name="description" content="Explore tidal tails with NVIDIA Warp kernels compiled to WebAssembly. Run, scrub and measure a galactic flyby in your browser.">
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./src/compare/styles.css">
+  <link rel="stylesheet" href="./src/warp/styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/" } }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" id="workbench" href="./index.html"><img alt="" src="./assets/mark.svg">PhysX<span>Lab</span></a>
+      <nav>
+        <a id="home" href="./index.html" data-t="home"></a>
+        <a id="measure" href="./measure.html" data-t="measure"></a>
+        <a id="compare" href="./compare.html?b=warp" data-t="compare"></a>
+        <span aria-current="page" data-t="warpLab"></span>
+      </nav>
+      <button id="lang" class="quiet">EN</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1 data-t="title"></h1>
+      <span class="runtime">NVIDIA Warp <span>1.20.1</span> · WASM</span>
+      <div class="exports">
+        <button id="csv" data-title="exportCsv" disabled>CSV ↓</button>
+        <button id="png" data-title="exportPng" disabled>PNG ↓</button>
+      </div>
+    </div>
+    <section class="bench flyby" aria-labelledby="sceneLabel">
+      <div class="sky">
+        <canvas id="space" tabindex="0" data-label="sky"></canvas>
+        <div class="sky-labels">
+          <span class="primary" data-t="primary"></span>
+          <span class="companion" data-t="companion"></span>
+        </div>
+        <div class="distance"><span id="sceneLabel" data-t="distance"></span><b id="separation"></b></div>
+        <div class="scale"><span id="scale"></span><i></i></div>
+        <div class="camera">
+          <button id="topView" data-t="topView"></button>
+          <button id="resetView" data-t="resetView"></button>
+        </div>
+        <div id="loading" role="status">正在加载 Warp… · Loading Warp…</div>
+      </div>
+      <div class="timeline">
+        <button id="play" class="solid" data-title="play" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>
+        </button>
+        <button id="restart" class="quiet" data-title="restart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 2.4-6L3 8M3 3v5h5"/>
+          </svg>
+        </button>
+        <input id="time" type="range" min="0" max="960" step="1" value="0" data-label="time">
+        <output id="clock" for="time"></output>
+        <select id="speed" data-label="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
+      <aside class="parameters" aria-labelledby="controlsTitle">
+        <div class="panel-head"><h2 id="controlsTitle" data-t="conditions"></h2><button id="defaults" class="quiet" data-t="reset"></button></div>
+        <div class="switch" role="group" data-label="orientation">
+          <button data-tilt="25" data-t="prograde"></button>
+          <button data-tilt="90" data-t="polar"></button>
+          <button data-tilt="155" data-t="retrograde"></button>
+        </div>
+        <div class="sliders">
+          <label><span data-t="tilt"></span><output for="tilt" id="tiltValue"></output>
+            <input type="range" min="0" max="180" id="tilt" step="1" data-label="tilt">
+          </label>
+          <label><span data-t="peri"></span><output for="peri" id="periValue"></output>
+            <input type="range" min="8" max="28" id="peri" step="1" data-label="peri">
+          </label>
+          <label><span data-t="ratio"></span><output for="ratio" id="ratioValue"></output>
+            <input type="range" min="0.25" max="1.5" step="0.05" id="ratio" data-label="ratio">
+          </label>
+          <label><span data-t="stars"></span><select id="stars"></select></label>
+        </div>
+        <label class="toggle"><input type="checkbox" id="paths" checked><span data-t="paths"></span></label>
+        <div class="jumps">
+          <button id="passage" data-t="passage"></button>
+          <button id="tails" data-t="tails"></button>
+        </div>
+        <p class="hint" data-t="hint"></p>
+      </aside>
+      <div class="trace">
+        <div class="trace-head">
+          <h2 data-t="signal"></h2>
+          <span class="a-value">A <b id="aValue"></b></span>
+          <span class="b-value">B <b id="bValue"></b></span>
+        </div>
+        <div class="plot"><canvas id="graph" data-label="graph"></canvas></div>
+        <p id="caption" data-t="caption"></p>
+      </div>
+    </section>
+    <div class="under">
+      <p data-t="backend"></p>
+      <a href="./compare.html?b=warp" id="runPair" data-t="runPair"></a>
+    </div>
+    <details>
+      <summary data-t="method"></summary>
+      <div id="notes">
+        <p data-t="physics"></p>
+        <p data-t="units"></p>
+        <p data-t="scope"></p>
+        <p data-t="keyboard"></p>
+        <p data-t="native"></p>
+        <code id="command"></code>
+      </div>
+      <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/tree/main/examples/warp_lab" target="_blank" rel="noopener" data-t="source"></a>
+    </details>
+  </main>
+  <script type="module" src="./src/warp/main.js"></script>
+</body>
+</html>

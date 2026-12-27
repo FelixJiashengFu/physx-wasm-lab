@@ -1,6 +1,7 @@
 const labels = {
   workbench: ['返回实验台', 'Back to workbench'],
   engineComparison: ['引擎对比', 'Compare engines'],
+  warpLab: ['Warp 星系实验', 'Warp galaxies'],
   sweep: ['自动扫参', 'Sweep'],
   sweepKey: ['变量', 'Parameter'],
   sweepFrom: ['起点', 'Start'],

@@ -1,4 +1,4 @@
-// Run after offline.mjs. Bundle all three views into a single file:// entry.
+// Run after offline.mjs. Bundle the four views into a single file:// entry.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -25,9 +25,10 @@ async function startLab() {
   if (!globalThis.DecompressionStream || !HTMLScriptElement.supports?.('importmap')) {
     throw Error('请升级浏览器 · This edition requires gzip decompression and JavaScript import maps.');
   }
-  const { modules, previews, workbench, measure, compare } = await unpack('lab-modules').json();
+  const { modules, previews, workbench, measure, compare, warp } = await unpack('lab-modules').json();
   const query = new URLSearchParams(location.search);
-  const view = query.get('view') === 'compare' ? compare
+  const view = query.get('view') === 'warp' ? warp
+    : query.get('view') === 'compare' ? compare
     : ['scene', 'paused', 'solver', 'lang', 'gravSlider'].some((key) => query.has(key))
     ? measure
     : workbench;
@@ -56,6 +57,8 @@ async function startLab() {
         return { source: source.slice(0, source.size, 'text/javascript'), wasm };
       };
     }
+    // This is the same payload used by the Warp comparison worker.
+    if (view === warp) globalThis.labWarpWasm = await unpack('vendor/engines/warp.wasm').arrayBuffer();
     await import(view.entry);
   } finally {
     for (const url of Object.values(imports)) URL.revokeObjectURL(url);
@@ -75,6 +78,8 @@ function view(name, entry, stylesheet) {
 const workbench = view('index.html', 'lab/src/main.js', 'src/styles.css');
 const measure = view('measure.html', 'lab/src/measure/main.js', 'src/measure/styles.css');
 const compare = view('compare.html', 'lab/src/compare/main.js', 'src/compare/styles.css');
+const warp = view('warp.html', 'lab/src/warp/main.js', 'src/warp/styles.css');
+warp.css = compare.css + '\n' + warp.css;
 const logo = dataUri('assets/mark.svg', 'image/svg+xml');
 // Prefix symbol IDs so fragment references cannot collide with control IDs.
 const sprite = read('vendor/icons/sprite.svg')
@@ -82,6 +87,7 @@ const sprite = read('vendor/icons/sprite.svg')
   .replaceAll('<symbol id="', '<symbol id="lucide-');
 workbench.body = sprite + workbench.body.replaceAll('./assets/mark.svg', logo);
 compare.body = compare.body.replaceAll('./assets/mark.svg', logo);
+warp.body = warp.body.replaceAll('./assets/mark.svg', logo);
 
 const previews = {};
 for (const dir of ['assets', 'src/previews']) {
@@ -184,7 +190,7 @@ const output = `<!doctype html>
 <body>
   <p id="loadingOverlay">正在启动 PhysX Lab… · Starting PhysX Lab…</p>
   <pre id="licenses" hidden>${notices}</pre>
-  ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure, compare }))}
+  ${payload('lab-modules', JSON.stringify({ modules, previews, workbench, measure, compare, warp }))}
   ${payload('lab-wasm', readFileSync(file(physx + '.wasm')))}
   ${[...workers.values()].join('\n')}
   <script>

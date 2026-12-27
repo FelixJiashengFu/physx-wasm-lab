@@ -4,11 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 
-export async function launch() {
+export async function launch({ webgl = true } = {}) {
   const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
   return chromium.launch({
     executablePath: process.env.CHROME_PATH || (existsSync(chrome) ? chrome : undefined),
-    args: ['--enable-unsafe-swiftshader'],
+    args: [webgl ? '--enable-unsafe-swiftshader' : '--disable-webgl'],
   });
 }
 
@@ -30,7 +30,7 @@ export async function serve(root = new URL('../', import.meta.url)) {
       }
       if (!url.pathname.startsWith(prefix)) throw Error();
       const path = url.pathname.slice(prefix.length) || 'index.html';
-      if (!/^(?:(?:vendor|src|assets)\/[\w./-]+|(?:compare|measure|index)\.html)$/.test(path) || path.includes('..')) throw Error();
+      if (!/^(?:(?:vendor|src|assets)\/[\w./-]+|(?:compare|measure|warp|index)\.html)$/.test(path) || path.includes('..')) throw Error();
       const data = await readFile(new URL(path, root));
       res.writeHead(200, { 'Content-Type': types[extname(path)] ?? 'application/octet-stream' });
       res.end(data);

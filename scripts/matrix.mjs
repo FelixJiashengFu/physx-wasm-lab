@@ -7,6 +7,7 @@ for (const hz of options.hz) {
     console.log('\n' + count + ' boxes at ' + hz + ' Hz');
     const run = spawnSync(process.execPath, [
       'scripts/benchmark.mjs', '--trials', '9', '--count', String(count), '--hz', String(hz),
+      ...process.argv.slice(2),
     ], { stdio: 'inherit' });
     if (run.error) throw run.error;
     if (run.status !== 0) process.exitCode = 1;

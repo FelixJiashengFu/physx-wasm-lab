@@ -1,6 +1,8 @@
 const copy = {
   final: ['末帧', 'Final frame'],
   home: ['实验台', 'Workbench'], measure: ['测量模式', 'Measurements'], compare: ['引擎对比', 'Compare'],
+  warpLab: ['Warp 星系实验', 'Warp galaxies'],
+  warpNote: ['NVIDIA Warp · Lab 使用实验室自编的 Warp 内核，在浏览器 CPU 上运行 WASM。箱体仅平移，不计算转动。', 'NVIDIA Warp · Lab uses custom Warp kernels compiled to CPU WebAssembly. Boxes translate without rotation.'],
   title: ['物理引擎对比', 'Physics engine comparison'], how: ['测试方法 ↓', 'Method ↓'],
   dimension: ['空间维度', 'Dimensions'], case: ['实验场景', 'Experiment'],
   stack: ['箱体堆叠', 'Box stack'], flight: ['抛体运动', 'Projectile'], bounce: ['落球反弹', 'Rebound'],

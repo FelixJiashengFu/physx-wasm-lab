@@ -9,7 +9,7 @@ import { icon } from '../icons.js';
 import { catalog, groups, defaults, validValue } from '../catalog.js';
 import { bindSweep } from '../sweep-ui.js';
 import { I18N } from './i18n.js';
-import { comparisonUrl } from '../compare/link.js';
+import { comparisonUrl, warpUrl } from '../compare/link.js';
 
 // ---------------------------------------------------------------------------
 // DOM References
@@ -339,6 +339,7 @@ function applyLanguage() {
   document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
   langToggleBtn.querySelector('span').textContent = state.lang === 'zh' ? 'EN' : '中文';
   $('toCompare').href = comparisonUrl(state.lang, state.currentScene, bridge.solverType);
+  $('toWarp').href = warpUrl(state.lang);
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   document.querySelectorAll('[data-tip]').forEach(el => describe(el, tr(el.dataset.tip)));
   document.querySelectorAll('#presetGrid h3').forEach((el, i) => { el.textContent = translated(groups[i].name); });
