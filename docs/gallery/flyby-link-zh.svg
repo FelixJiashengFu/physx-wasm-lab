@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="181" height="38" viewBox="0 0 181 38" role="img" aria-label="运行 Warp 星系实验">
+  <rect x="0.5" y="0.5" width="180" height="37" rx="8" fill="#1954e9" stroke="#537dd0" stroke-opacity=".58"/>
+  <g transform="translate(23 19) rotate(-30)"><ellipse rx="10" ry="4.6" fill="none" stroke="white" stroke-width="1.5"/><circle r="2.3" fill="white"/><circle cx="8.7" cy="-2.2" r="1.9" fill="white"/></g>
+  <text x="100.5" y="24" fill="white" text-anchor="middle" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="600">运行 Warp 星系实验</text>
+</svg>

@@ -1,57 +1,85 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  在浏览器里做 <strong>36 个 PhysX 实验</strong>，用 <strong>NVIDIA Warp</strong> 模拟星系近掠，实测对比 <strong>33 个物理配置</strong>。
+  用 <strong>NVIDIA Warp</strong> 模拟星系近掠，在浏览器中实测对比 <strong>33 个物理引擎配置</strong>。
 </p>
 
 <p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/"><img src="docs/gallery/start-zh.svg" alt="打开实验台" height="38"></a> &nbsp; <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-zh.svg" alt="下载离线版" height="38"></a>
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh"><img src="docs/gallery/flyby-link-zh.svg" height="38" alt="运行 Warp 星系实验"></a> &nbsp;
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-link-zh.svg" height="38" alt="对比物理引擎"></a> &nbsp;
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-zh.svg" height="38" alt="下载离线版"></a>
 </p>
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh"><strong>Warp 星系实验</strong></a> ·
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh"><strong>打开引擎对比</strong></a> ·
-  <a href="docs/benchmarks/results.md">实测结果</a> ·
-  <a href="docs/experiments.zh-CN.md">实验手册</a> ·
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">源码 ZIP</a> ·
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">发布说明</a>
-</p>
-
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="双星实验中橙、蓝两颗恒星环绕白色标记的共同质心公转"></a>
-
-<p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">打开双星实验</a> · 双星间距 1.1 AU，伴星质量 0.85 M☉，首圈实测周期为 <strong>309.8&nbsp;天</strong>。
-</p>
-
-<p align="center">
-  <a href="#物理引擎实测对比">引擎对比</a> ·
-  <a href="#四种尺度12-个新实验">截图</a> ·
-  <a href="#实验索引">目录</a> ·
-  <a href="#实验台操作与数据">操作</a> ·
-  <a href="#测量模式入门">测量</a> ·
-  <a href="#本地运行与复测">本地运行</a>
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0">v1.2.0</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/">36 个 PhysX 实验</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&amp;lang=zh">12 个测量主题</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">源码 ZIP</a>
 </p>
 
 ## NVIDIA Warp 星系实验
 
-**[运行星系近掠](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh)** · [对比 PhysX 和 Warp](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=warp) · [模型与 CPU、CUDA 复算说明](docs/warp.md)
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;tilt=25&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-prograde.png" width="100%" alt="顺行时，橙色潮汐尾从两星系下方伸出。"></a><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;tilt=25&amp;frame=600&amp;paused=1"><strong>顺行 · 25°</strong></a><br>
+      15&nbsp;kpc 以外占 <strong>37.63%</strong>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;tilt=155&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-retrograde.png" width="100%" alt="逆行时，橙色星盘更紧凑，蓝色潮汐尾基本不变。"></a><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;tilt=155&amp;frame=600&amp;paused=1"><strong>逆行 · 155°</strong></a><br>
+      15&nbsp;kpc 以外占 <strong>11.25%</strong>
+    </td>
+  </tr>
+</table>
 
-跳到[最近点之后 9,430 万年](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&frame=600&paused=1)，把伴星系从**顺行**切换为**逆行**，观察橙色潮汐尾。默认 32,768 个示踪粒子中，橙色粒子距原星系中心超过 15 kpc 的比例从 **37.63%** 变为 **11.25%**。可旋转星图、拖动时间轴、导出 CSV 和 PNG。
+**橙色潮汐尾去哪了？** 两幅图都定格在最近点之后 9,430 万年，使用相同的 32,768 个示踪粒子。只改变伴星系的盘面倾角，距伴星系中心超过 15 kpc 的橙色粒子占比就从 **37.63% 降至 11.25%**。点击任一图片，往回拖动时间轴，看看潮汐尾是怎样形成的。
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-zh.png" width="100%" alt="最近点后，蓝色和橙色星系形成两条潮汐尾，图表显示两组粒子的外移比例"></a>
+[星系近掠](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh)最多支持 **65,536 个示踪粒子**。项目用 [NVIDIA Warp](https://github.com/NVIDIA/warp) 编写[仿真内核](examples/warp_lab/kernels.py)，再编译为 WebAssembly，供浏览器在本机 CPU 上运行。也可用 [Python 示例](docs/warp.md#reproduce--本机复算)在 CPU 或 CUDA 上复算。
 
-网页与当前源码构建的单文件版都在本机 CPU 上逐步计算。项目将[自编的 Warp 内核](examples/warp_lab/kernels.py)编译为 WebAssembly，也可通过 Python 在原生 CPU 或 CUDA 上复算。
+[查看操作界面与曲线](docs/gallery/warp-zh.png) · [下载 161 个采样点](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) · [模型与适用范围](docs/warp.md)
 
-## 物理引擎实测对比
+<a name="物理引擎实测对比"></a>
 
-**[三维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=rapier3d&trials=9)** · **[二维对比](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** · [33 个配置与来源](docs/benchmarks/engines.md) · [原始实测结果](docs/benchmarks/results.md) · [Warp 补测](docs/warp.md#paired-browser-runs) · [CSV 和 JSON](docs/benchmarks/data/)
+## 对比 33 个物理引擎配置
 
-选两个引擎，让它们在相同初始条件下做箱体堆叠、抛体运动、落球反弹和双球碰撞。拖动时间轴，两侧会停在同一个物理步。点 **测本组** 可测三维的 17 个或二维的 16 个配置，点 **测全部** 依次运行 33 个配置。CSV 和 JSON 可导出每轮耗时和物理测量值。**NVIDIA Warp · Lab** 使用项目自编的求解器，箱体保持轴对齐，只计算平移。
+**[三维 · 17 个配置](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=warp&case=stack&count=48&hz=60&trials=9)**　让 PhysX TGS 和 NVIDIA Warp · Lab 同时模拟 48 个箱体的堆叠过程，拖动时间轴，逐步对照两侧的接触和堆高。
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;trials=9"><img src="docs/gallery/compare-zh.png" width="100%" alt="PhysX TGS 与 Rapier 3D 在第 0.60 秒的箱体堆叠回放和平均中心高度曲线"></a>
+**[二维 · 16 个配置](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=bounce&trials=9)**　在 Box2D v3 和 Matter.js 中从同一高度释放小球，观察首次反弹高度，再切换到抛体运动或双球碰撞。
 
-截图来自单独一次交互运行。下表取自 [2026 年 12 月 26 日的正式实测](docs/benchmarks/README.zh-CN.md)。测试机为 Ryzen 9 9950X3D、Windows x64、无头 Chrome 159。步频 60 Hz，每轮新建场景，取 9 轮平均步耗时的中位数，单位为**毫秒/步**。抛体误差是 1 秒后球心与解析位置的距离。二维与三维的布局不同，分组比较更有意义。
+选择「测本组」可测试当前维度，选择「测全部」可依次运行 33 个配置。耗时与测量值均可导出为 CSV 或 JSON。配置按绑定、移植版本和求解器分别计数，例如 PhysX TGS 与 PGS 共用同一个引擎。
+
+<details>
+<summary><strong>展开全部 33 个配置，点击名称直接运行</strong></summary>
+
+每个链接都会打开堆叠实验，所选配置显示在 A 侧。三维默认与 PhysX TGS 对比，二维默认与 Box2D v3 对比。选择这两个基准配置时，B 侧分别使用 Warp 和 Matter.js。
+
+**3D · 17**
+
+- WebAssembly (10) — [PhysX · TGS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=warp&case=stack) · [PhysX · PGS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx-pgs&b=physx&case=stack) · [NVIDIA Warp · Lab](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=warp&b=physx&case=stack) · [Rapier 3D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=rapier3d&b=physx&case=stack) · [Jolt](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=jolt&b=physx&case=stack) · [Bullet · Ammo.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=ammo&b=physx&case=stack) · [Bullet · Bullet TS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=bullet&b=physx&case=stack) · [MuJoCo](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=mujoco&b=physx&case=stack) · [Box3D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=box3d&b=physx&case=stack) · [ODE.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=ode&b=physx&case=stack)
+
+- JavaScript (7) — [Cannon-es](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=cannon&b=physx&case=stack) · [OimoPhysics](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=oimophysics&b=physx&case=stack) · [Oimo.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=oimo&b=physx&case=stack) · [Crashcat](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=crashcat&b=physx&case=stack) · [Goblin Physics](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=goblin&b=physx&case=stack) · [Bearing 3D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=bearing3d&b=physx&case=stack) · [Triforge](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=triforge&b=physx&case=stack)
+
+**2D · 16**
+
+- WebAssembly (4) — [Rapier 2D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=rapier2d&b=box2d3&case=stack) · [Box2D v3](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=stack) · [Box2D v2](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d&b=box2d3&case=stack) · [LiquidFun](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=liquidfun&b=box2d3&case=stack)
+
+- JavaScript (12) — [Box2D.ts](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2dts&b=box2d3&case=stack) · [Planck.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=planck&b=box2d3&case=stack) · [Matter.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=matter&b=box2d3&case=stack) · [p2-es](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=p2&b=box2d3&case=stack) · [Chipmunk.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=chipmunk&b=box2d3&case=stack) · [Nape.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=nape&b=box2d3&case=stack) · [PhysicsJS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=physicsjs&b=box2d3&case=stack) · [Bearing 2D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=bearing2d&b=box2d3&case=stack) · [Nexus2D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=nexus&b=box2d3&case=stack) · [PhysEngine](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=physengine&b=box2d3&case=stack) · [BumpR](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=bumpr&b=box2d3&case=stack) · [Flare](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=flare&b=box2d3&case=stack)
+
+[版本、求解设置与许可](docs/benchmarks/engines.md)
+
+</details>
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-zh.png" width="100%" alt="PhysX TGS 与 NVIDIA Warp · Lab 在第 0.60 秒的堆叠回放，共用一条时间轴。测全部包含 33 个配置。"></a>
+
+**如何看 Warp 的耗时。** 项目自编的 Warp 求解器只计算轴对齐箱体的平移，PhysX 还计算转动。截图显示一次浏览器运行的结果。[144 轮配对测试](docs/warp.md#paired-browser-runs)列出了 60 和 120 Hz 下的中位数和四分位区间，计时均来自 CPU。
+
+<details>
+<summary><strong>原始实测 · 32 个配置，2,304 轮计时</strong></summary>
+
+[原始实测](docs/benchmarks/README.zh-CN.md)于 2026 年 12 月 26 日完成，Warp 配对测试单独归档。测试机为 Ryzen 9 9950X3D、Windows x64、无头 Chrome 159。下表步频为 60 Hz，取九轮平均步耗时的中位数，单位为**毫秒/步**。抛体误差是 1 秒后球心与解析位置的距离。[原始 CSV 与 JSON](docs/benchmarks/data/)
 
 <!-- benchmark-summary:start -->
 | 维度 | 配置节选 | 48 箱 | 48 箱四分位区间 | 192 箱 | 抛体误差 mm |
@@ -74,9 +102,23 @@
 
 **比较速度前先看堆叠状态。** 在 48 箱、60 Hz 下，Triforge 有 48 个箱心越界，Nexus2D 有 42 个。PhysicsJS 和 BumpR 的堆高偏低。[完整结果](docs/benchmarks/results.md)保留并标记了这些记录。归档共含 **2,304 轮计时**，覆盖 24 至 192 箱、60 和 120 Hz，并提供四分位区间及每轮耗时。
 
-配置数包含不同的绑定、移植版和求解器，部分配置共用底层引擎。Flare 只支持箱体，MuJoCo 保留柔性接触模型。对比页使用独立场景，原有 36 个实验和测量模式继续使用 PhysX。详见[收录标准、未纳入的项目及许可](docs/benchmarks/engines.md)。
+</details>
 
-## 四种尺度，12 个新实验
+Flare 只支持箱体堆叠，MuJoCo 保留柔性接触模型。各配置的求解设置、绑定和适用范围见[引擎清单](docs/benchmarks/engines.md)。
+
+<p align="center">
+  <a href="#nvidia-warp-星系实验">Warp</a> ·
+  <a href="#对比-33-个物理引擎配置">引擎对比</a> ·
+  <a href="#四种尺度的-physx-实验">截图</a> ·
+  <a href="#实验索引">目录</a> ·
+  <a href="#实验台操作与数据">操作</a> ·
+  <a href="#测量模式入门">测量</a> ·
+  <a href="#本地运行与复测">本地运行</a>
+</p>
+
+<a name="四种尺度12-个新实验"></a>
+
+## 四种尺度的 PhysX 实验
 
 以下截图均来自在线实验台。点图片查看大图，点实验名直接运行。
 
@@ -115,6 +157,17 @@
   </tr>
 </table>
 
+<details>
+<summary><strong>双星共舞 · 测量公转周期</strong></summary>
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="双星实验中橙、蓝两颗恒星环绕白色标记的共同质心公转"></a>
+
+<p align="center">
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">打开双星实验</a> · 双星间距 1.1 AU，伴星质量 0.85 M☉，首圈实测周期为 <strong>309.8&nbsp;天</strong>。
+</p>
+
+</details>
+
 ### 12 个尺度实验入口
 
 点击场景库上方的尺度即可切换实验组。选「全部 36」回到完整列表。下表中每个实验都可直接打开。
@@ -139,7 +192,7 @@
 
 ## 实验索引
 
-实验台由 NVIDIA PhysX 5.12.0 WebAssembly 和 Three.js 驱动。顶栏可切换中英文。下方 24 个实验与上面的 [12 个尺度实验](#12-个尺度实验入口) 合计 **36 项**。
+实验台和测量模式由 NVIDIA PhysX 5.12.0 WebAssembly 和 Three.js 驱动。顶栏可切换中英文。下方 24 个实验与上面的 [12 个尺度实验](#12-个尺度实验入口) 合计 **36 项**。
 
 - **[实验台](https://felixjiashengfu.github.io/physx-wasm-lab/)** 可以直接操纵刚体、按时间轴回放最近 12 秒，导出最近 60 秒的采样。试试让重卡通过 36 米悬索桥、驾驶六轮越野车，或让 4,320 颗粒子通过闸门。[实验台操作手册](docs/experiments.zh-CN.md)介绍所有场景与模型假设。
 - **[测量模式](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge)** 提供其中 12 个主题的测量装置，可固定曲线、对比试次、自动扫参。实验台的五轨斜面使用固定材料，测量模式的双轨斜面可以调整两条轨道的摩擦系数。多摆波在测量模式下还可以改变摆长和摆球数。
@@ -317,16 +370,18 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 
 ## 本地运行与复测
 
+**[v1.2.0](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0) 已包含 NVIDIA Warp 和引擎对比。** 下载单文件版，用现代浏览器直接打开，在场景库中选择「Warp 星系实验」或「引擎对比」。离线运行无需安装 Python 或 Node.js。
+
 | 附件 | 用途 |
 | --- | --- |
-| [`PhysX-Lab.html`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) | 单文件离线版，直接用浏览器打开全部 36 个实验。 |
-| [`PhysX-Lab-offline.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-offline.zip) | 离线整包，含单文件版、静态站点、本地启动脚本及手册。 |
-| [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | 发布版完整源码，含测试、构建脚本和浏览器运行依赖。 |
-| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | 校验下载文件的 SHA-256。 |
+| [`PhysX-Lab.html`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) | 直接打开，离线使用实验台、测量模式、Warp 星系实验和 33 个配置的引擎对比。 |
+| [`PhysX-Lab-offline.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-offline.zip) | 单文件版、静态站点、本地启动器及手册。 |
+| [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | 完整源码、Warp 内核、Python 示例、构建脚本及测试。 |
+| [`Warp-Flyby.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) | 默认 32,768 粒子星系实验的 161 个采样点。 |
+| [`Bridge-Load-18.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Bridge-Load-18.csv) | 使用两种 PhysX 求解器分别测量九组桥梁载荷。 |
+| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | 以上五个文件的 SHA-256 校验值。 |
 
-[下载单文件离线版](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html)指向最近发布的版本。合并到 `main` 不会自动替换发布附件。拿到 **PhysX-Lab.html** 时，直接用支持 WebGL 2、WebAssembly、导入映射和 gzip 解压的现代浏览器打开。文件已包含引擎、缩略图和许可文本。
-
-**v1.1.0 的下载附件早于引擎对比和 Warp 功能。** 要使用四种模式，可[在线打开](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh)或用当前源码构建。源码可通过 `python start.py` 启动，Windows 也可双击 `Start Lab.cmd`。使用 Node.js 22 或以上版本和 npm 可生成包含四种模式、引擎和许可的离线单文件。在线版按需加载引擎。在没有 WebGL 2 的浏览器上，对比页可显示 XY 投影与测量曲线，星系实验可用 Canvas 绘制。
+若要启动本地站点，可在解压目录运行 `python start.py`，Windows 也可双击 `Start Lab.cmd`。浏览器需支持 WebAssembly、导入映射和 gzip 解压。实验台和测量模式需要 WebGL 2。没有 WebGL 2 时，对比页仍可显示 XY 投影，星系实验可用 Canvas 绘制。
 
 ### 用本机服务器运行
 
@@ -337,6 +392,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 打开 [localhost:3000](http://localhost:3000/)，试试[悬索桥轻载](http://localhost:3000/#suspension?c0=1&c1=4&c2=28)和[重载](http://localhost:3000/#suspension?c0=6&c1=4&c2=28)。静态站点可以部署在子目录。服务器应将 `.mjs` 作为 JavaScript、`.wasm` 作为 `application/wasm` 提供。直接双击源码的 `index.html` 可能被浏览器拦截，单文件版可以直接打开。
 
 ### 构建和测试
+
+使用 Node.js 22 或以上版本和 npm 构建。仓库已包含编译好的 Warp 模块。原生 CPU、CUDA 复算和重新编译内核的步骤见 [Warp 指南](docs/warp.md)。
 
 ```sh
 npm ci
@@ -350,7 +407,7 @@ npm run check:benchmarks
 npm run benchmark -- --count 48 --hz 60 --trials 9
 ```
 
-执行 `npm run benchmark:matrix` 复测全部 8 组负载。新结果写入 `output/`，不会改动归档数据。计时范围和求解器差异见[实测方法](docs/benchmarks/README.zh-CN.md)。
+执行 `npm run benchmark:matrix` 复测全部 8 组负载，或执行 `npm run benchmark:matrix -- physx warp` 只对比 PhysX TGS 与 Warp。新结果写入 `output/`，不会改动归档数据。计时范围和求解器差异见[实测方法](docs/benchmarks/README.zh-CN.md)。
 
 生成的 `dist/PhysX-Lab.html` 可以直接打开。要以本机服务器方式访问离线版，可运行 `python dist/start.py`。测试支持标准安装位置的 Windows Chrome，也可以通过 `CHROME_PATH` 指定浏览器。如需单独验证实验台交互，安装 Python Playwright 和 Chromium 后运行 `python tests/browser.py`，可用 `CHROMIUM` 指定浏览器。
 

@@ -1,57 +1,87 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  Run <strong>36 PhysX experiments</strong>, explore a <strong>galactic flyby with NVIDIA Warp</strong> and compare <strong>33 physics configurations</strong> in your browser.
+  Simulate a galactic flyby with <strong>NVIDIA Warp</strong> and compare <strong>33 physics engine configurations</strong> in your browser.
 </p>
 
 <p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/"><img src="docs/gallery/start-en.svg" alt="Open the lab" height="38"></a> &nbsp; <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-en.svg" alt="Offline HTML" height="38"></a>
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en"><img src="docs/gallery/flyby-link-en.svg" height="38" alt="Try NVIDIA Warp"></a> &nbsp;
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-link-en.svg" height="38" alt="Compare engines"></a> &nbsp;
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-en.svg" height="38" alt="Offline HTML"></a>
 </p>
 
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en"><strong>Warp galaxies</strong></a> ·
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en"><strong>Compare engines</strong></a> ·
-  <a href="docs/benchmarks/results.md">Benchmark results</a> ·
-  <a href="docs/experiments.zh-CN.md">中文手册</a> ·
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">Source ZIP</a> ·
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest">Releases</a>
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0">v1.2.0</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/">36&nbsp;PhysX&nbsp;experiments</a> ·
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&amp;lang=en">12&nbsp;measurement&nbsp;topics</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">Source&nbsp;ZIP</a>
 </p>
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="Two stars in the binary experiment, with their shared centre of mass marked in white"></a>
+<a name="nvidia-warp"></a>
 
-<p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">Run the binary experiment</a> · With the stars 1.1 AU apart and a 0.85 M☉ companion, one orbit took <strong>309.8 simulated days</strong>.
-</p>
+## NVIDIA Warp galactic flyby
 
-<p align="center">
-  <a href="#compare-physics-engines">Benchmarks</a> ·
-  <a href="#four-scales-and-12-new-experiments">Gallery</a> ·
-  <a href="#experiment-index">Index</a> ·
-  <a href="#workbench-controls-and-data">Controls</a> ·
-  <a href="#measurement-mode">Measure</a> ·
-  <a href="#run-locally">Build</a>
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&amp;tilt=25&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-prograde.png" width="100%" alt="A long orange tidal tail curves below the two galaxy cores."></a><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&amp;tilt=25&amp;frame=600&amp;paused=1"><strong>Prograde · 25°</strong></a><br>
+      <strong>37.63%</strong> beyond 15&nbsp;kpc
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&amp;tilt=155&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-retrograde.png" width="100%" alt="The orange disk stays compact while the blue tidal tail keeps the same shape."></a><br>
+      <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&amp;tilt=155&amp;frame=600&amp;paused=1"><strong>Retrograde · 155°</strong></a><br>
+      <strong>11.25%</strong> beyond 15&nbsp;kpc
+    </td>
+  </tr>
+</table>
 
-## NVIDIA Warp
+**What happened to the orange tail?** Both views show 32,768 tracers at the same instant, 94.3 million years after closest approach. Only the companion disk’s tilt changes. In the prograde run, **37.63%** of its orange tracers lie more than 15 kpc from its centre. In the retrograde run, that share falls to **11.25%**. Click either image and drag the timeline back to see how the tail formed.
 
-**[Run the flyby](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en)** · [Compare PhysX and Warp](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=warp) · [Model and native CPU/CUDA instructions](docs/warp.md)
+The [flyby](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en) supports up to **65,536 tracers**. We wrote the [simulation kernels](examples/warp_lab/kernels.py) in [NVIDIA Warp](https://github.com/NVIDIA/warp). Your browser runs them on the CPU via WebAssembly. The [Python example](docs/warp.md#reproduce--本机复算) runs the same kernels on CPU or CUDA.
 
-Switch between **Prograde** and **Retrograde** at [94.3 million years after closest approach](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&frame=600&paused=1). The orange disk changes direction while the blue disk keeps the same initial conditions. With 32,768 tracers, the share of orange particles beyond 15 kpc changes from **37.63%** to **11.25%**. Drag to orbit, scrub the timeline or export a CSV and PNG.
+[Flyby controls and chart](docs/gallery/warp-en.png) · [Download 161 samples](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) · [Model and assumptions](docs/warp.md)
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&amp;frame=600&amp;paused=1"><img src="docs/gallery/warp-en.png" width="100%" alt="Blue and orange tracer disks forming tidal tails after closest approach, with measured outer fractions"></a>
+<a name="compare-physics-engines"></a>
 
-The lab compiles its [own Warp kernels](examples/warp_lab/kernels.py) to CPU WebAssembly. The page and the current standalone build compute every step locally. The optional Python example runs the same kernels natively on CPU or CUDA.
+## Compare 33 physics engine configurations
 
-## Compare physics engines
+**[3D · 17 configurations](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=warp&case=stack&count=48&hz=60&trials=9)** — Compare PhysX TGS and NVIDIA Warp · Lab on a 48-box stack. Drag the timeline to inspect both simulations at the same step.
 
-**[Run a 3D comparison](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=rapier3d&trials=9)** · **[Run a 2D comparison](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** · [All 33 profiles](docs/benchmarks/engines.md) · [Original results](docs/benchmarks/results.md) · [Warp trials](docs/warp.md#paired-browser-runs) · [CSV and JSON](docs/benchmarks/data/)
+**[2D · 16 configurations](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** — Drop the same ball in Box2D v3 and Matter.js. Compare the first rebound, then try a projectile or a two-ball collision.
 
-Select two engines to replay the same box stack, projectile, rebound or two-ball impact. Drag the time slider to inspect one step on both sides. **Run group** measures 17 profiles in 3D or 16 in 2D. **Run all** tests all 33 in sequence. Export the trial times and physical measurements with **CSV** or **JSON**. The **NVIDIA Warp · Lab** profile uses a custom solver with axis-aligned boxes and no rotation.
+Choose **Run group** for the current dimension or **Run all** for all 33. Export timings and measurements as CSV or JSON. The count includes different bindings, ports and solver settings. For example, PhysX TGS and PGS share the same engine.
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;trials=9"><img src="docs/gallery/compare-en.png" width="100%" alt="PhysX TGS and Rapier 3D at 0.60 seconds, with two synchronized stacks and the measured mean heights"></a>
+<details>
+<summary><strong>Open any of the 33 configurations</strong></summary>
 
-The screenshot shows a separate interactive run. The table below uses the [archived benchmark](docs/benchmarks/README.md) on a Ryzen 9 9950X3D, Windows x64 and headless Chrome 159 on 26 December 2026. Each timing is the median **milliseconds per step** across nine fresh worlds at 60 Hz. The flight column measures distance from the exact position at one second. The two dimensions have different layouts.
+Each link opens the stack with the selected configuration on side A. Side B uses PhysX TGS in 3D or Box2D v3 in 2D. Selecting either reference pairs it with Warp or Matter.js, respectively.
+
+**3D · 17**
+
+- WebAssembly (10) — [PhysX · TGS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=warp&case=stack) · [PhysX · PGS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx-pgs&b=physx&case=stack) · [NVIDIA Warp · Lab](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=warp&b=physx&case=stack) · [Rapier 3D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=rapier3d&b=physx&case=stack) · [Jolt](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=jolt&b=physx&case=stack) · [Bullet · Ammo.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=ammo&b=physx&case=stack) · [Bullet · Bullet TS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=bullet&b=physx&case=stack) · [MuJoCo](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=mujoco&b=physx&case=stack) · [Box3D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=box3d&b=physx&case=stack) · [ODE.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=ode&b=physx&case=stack)
+
+- JavaScript (7) — [Cannon-es](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=cannon&b=physx&case=stack) · [OimoPhysics](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=oimophysics&b=physx&case=stack) · [Oimo.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=oimo&b=physx&case=stack) · [Crashcat](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=crashcat&b=physx&case=stack) · [Goblin Physics](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=goblin&b=physx&case=stack) · [Bearing 3D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=bearing3d&b=physx&case=stack) · [Triforge](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=triforge&b=physx&case=stack)
+
+**2D · 16**
+
+- WebAssembly (4) — [Rapier 2D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=rapier2d&b=box2d3&case=stack) · [Box2D v3](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2d3&b=matter&case=stack) · [Box2D v2](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2d&b=box2d3&case=stack) · [LiquidFun](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=liquidfun&b=box2d3&case=stack)
+
+- JavaScript (12) — [Box2D.ts](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2dts&b=box2d3&case=stack) · [Planck.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=planck&b=box2d3&case=stack) · [Matter.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=matter&b=box2d3&case=stack) · [p2-es](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=p2&b=box2d3&case=stack) · [Chipmunk.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=chipmunk&b=box2d3&case=stack) · [Nape.js](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=nape&b=box2d3&case=stack) · [PhysicsJS](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=physicsjs&b=box2d3&case=stack) · [Bearing 2D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=bearing2d&b=box2d3&case=stack) · [Nexus2D](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=nexus&b=box2d3&case=stack) · [PhysEngine](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=physengine&b=box2d3&case=stack) · [BumpR](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=bumpr&b=box2d3&case=stack) · [Flare](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=flare&b=box2d3&case=stack)
+
+[Versions, solver settings and licenses](docs/benchmarks/engines.md)
+
+</details>
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-en.png" width="100%" alt="PhysX TGS and NVIDIA Warp · Lab at 0.60 s. The two stacks share the same timeline. Run all includes 33 configurations."></a>
+
+**Reading the Warp comparison.** The lab’s Warp solver keeps boxes axis-aligned. PhysX also computes rotation. The times in this screenshot come from one browser run. See the [144 paired trials](docs/warp.md#paired-browser-runs) at 60 and 120 Hz for medians and quartiles. These are CPU measurements.
+
+<details>
+<summary><strong>Original benchmark · 32 configurations and 2,304 timed trials</strong></summary>
+
+The [original benchmark](docs/benchmarks/README.md) predates the Warp trials. It ran on a Ryzen 9 9950X3D, Windows x64 and headless Chrome 159 on 26 December 2026. Each timing below is the median **milliseconds per step** across nine fresh worlds at 60 Hz. Flight error measures distance from the exact position after one second. [Raw CSV and JSON](docs/benchmarks/data/)
 
 <!-- benchmark-summary:start -->
 | Group | Selected profile | 48 boxes | 48-box Q1–Q3 | 192 boxes | Flight error (mm) |
@@ -74,9 +104,23 @@ The screenshot shows a separate interactive run. The table below uses the [archi
 
 **Check the stack before comparing speed.** At 48 boxes and 60 Hz, all 48 Triforge centres and 42 Nexus2D centres ended outside the slab or below ground. PhysicsJS and BumpR produced lower stacks. These rows remain flagged in the [complete results](docs/benchmarks/results.md). The archive covers **2,304 timed trials** across 24–192 boxes and 60/120 Hz, with quartiles and individual trial times.
 
-The catalog includes distinct bindings, ports and solver settings. Some share a codebase. Flare supports the stack only. MuJoCo retains compliant contacts. The comparison uses dedicated scenarios, while the original 36 experiments and measurement mode still run on PhysX. See [scope, exclusions and license notices](docs/benchmarks/engines.md).
+</details>
 
-## Four scales and 12 new experiments
+Flare supports only box stacks. MuJoCo retains compliant contacts. The [comparison guide](docs/benchmarks/engines.md) documents the solver settings, bindings and limitations.
+
+<p align="center">
+  <a href="#nvidia-warp-galactic-flyby">Warp</a> ·
+  <a href="#compare-33-physics-engine-configurations">Benchmarks</a> ·
+  <a href="#physx-experiments-across-four-scales">Gallery</a> ·
+  <a href="#experiment-index">Index</a> ·
+  <a href="#workbench-controls-and-data">Controls</a> ·
+  <a href="#measurement-mode">Measure</a> ·
+  <a href="#run-locally">Downloads</a>
+</p>
+
+<a name="four-scales-and-12-new-experiments"></a>
+
+## PhysX experiments across four scales
 
 Select a screenshot for a closer look, or open the experiment from its title. All four views were captured in the live workbench.
 
@@ -115,6 +159,17 @@ Select a screenshot for a closer look, or open the experiment from its title. Al
   </tr>
 </table>
 
+<details>
+<summary><strong>Binary stars · measure the orbital period</strong></summary>
+
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2"><img src="docs/gallery/binary-orbit.webp" width="100%" alt="Two stars in the binary experiment, with their shared centre of mass marked in white"></a>
+
+<p align="center">
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/#binary?c0=0.85&amp;c1=1.1&amp;speed=2">Run the binary experiment</a> · With the stars 1.1 AU apart and a 0.85 M☉ companion, one orbit took <strong>309.8 simulated days</strong>.
+</p>
+
+</details>
+
 ### The 12 scale experiments
 
 Choose a scale in the library to open its first experiment. **All 36** restores the full list. Follow a link below to open a specific setup.
@@ -137,7 +192,7 @@ Open **Experiment notes & units** for scaling and assumptions. The caption displ
 
 ## Experiment index
 
-PhysX Lab runs on NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The 24 experiments below and the [12 scale experiments](#the-12-scale-experiments) make up the full library. Use the top bar to switch between English and Chinese.
+The workbench and measurement mode use NVIDIA PhysX 5.12.0 WebAssembly and Three.js. The 24 experiments below and the [12 scale experiments](#the-12-scale-experiments) make up the full library. Use the top bar to switch between English and Chinese.
 
 - **[Workbench](https://felixjiashengfu.github.io/physx-wasm-lab/)** lets you manipulate 3D models and replay the last 12 seconds. Start with three ion beams in the magnetic sector, or open a double slit in the wave tank.
 - **[Measurement mode](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&lang=en)** provides detailed measurements for 12 of those topics. Pin one run as a reference or [sweep a parameter](#try-a-load-test) across two solvers. The cable-stayed bridge uses a rolling ball to measure midspan sag.
@@ -316,12 +371,16 @@ Simulated time can lag wall time on slower machines. The render loop caps catch-
 
 ## Run locally
 
+**[v1.2.0](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0) includes NVIDIA Warp and engine comparison.** Download the single HTML file and open it in a modern browser. Choose **Warp galaxies** or **Compare engines** in the scene library. This file runs without Python, Node.js or a network connection.
+
 | File | Use |
 | --- | --- |
-| [`PhysX-Lab.html`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) | Run all 36 experiments offline in a browser. |
-| [`PhysX-Lab-offline.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-offline.zip) | Standalone HTML, static site, local launchers and guides. |
-| [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | Full release source with tests, scripts and dependencies for the browser. |
-| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | Verify the downloaded files. |
+| [`PhysX-Lab.html`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) | Open directly to use all four views offline, including Warp and the 33 configurations. |
+| [`PhysX-Lab-offline.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-offline.zip) | Standalone HTML, static site, launchers and guides. |
+| [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | Full source, Warp kernels, Python example, build scripts and tests. |
+| [`Warp-Flyby.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) | 161 samples from the default flyby with 32,768 tracers. |
+| [`Bridge-Load-18.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Bridge-Load-18.csv) | Nine bridge loads measured with both PhysX solvers. |
+| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | SHA-256 digests for the five downloads above. |
 
 The runtime files, fonts and icons are included in the repository. Use a modern browser with WebGL 2, WebAssembly and import maps. Run `python start.py` from the project directory, or double-click **Start Lab.cmd** on Windows with Python on PATH. To choose a specific port instead, run this command and open [localhost:3000](http://localhost:3000/).
 
@@ -333,18 +392,18 @@ Try [a lighter suspension bridge load](http://localhost:3000/#suspension?c0=1&c1
 
 ## Standalone build
 
-The [download link](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html) points to the latest published release. **The v1.1.0 download predates engine comparison and Warp.** For all four views, use the [online lab](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en) or build from this checkout with Node.js 22 or later and npm.
+To rebuild the standalone HTML from source, use Node.js 22 or later and npm. The browser build includes the compiled Warp module. See the [native Warp guide](docs/warp.md) to run on CPU or CUDA or to rebuild the kernels.
 
 ```sh
 npm ci
 npm run offline
 ```
 
-Open **dist/PhysX-Lab.html** directly in a modern browser that supports gzip decompression. The file embeds the engines, images and licenses. To serve the static distribution over HTTP, use `python dist/start.py`. The online site loads engines on demand. If WebGL 2 is unavailable, the comparison page can still plot the data and show an XY projection.
+Open **dist/PhysX-Lab.html** directly in a modern browser that supports gzip decompression. The file embeds the engines, images and licenses. To serve the static distribution over HTTP, use `python dist/start.py`. The online site loads engines on demand. Without WebGL 2, the comparison page offers an XY projection and the flyby uses Canvas 2D.
 
 ## Development
 
-After `npm ci`, run the tests with these commands. Use `npm run vendor` to regenerate the checked-in browser assets from the pinned packages.
+After `npm ci`, run the tests with these commands. Use `npm run vendor` to regenerate the npm-based browser assets from the pinned packages.
 
 ```sh
 npm test
@@ -356,7 +415,7 @@ npm run check:benchmarks
 npm run benchmark -- --count 48 --hz 60 --trials 9
 ```
 
-Use `npm run benchmark:matrix` to repeat all eight workloads. Runs write to `output/` and leave the archived snapshot unchanged. See the [protocol](docs/benchmarks/README.md) for timing boundaries and solver differences.
+Use `npm run benchmark:matrix` to repeat all eight workloads or `npm run benchmark:matrix -- physx warp` for the paired comparison. Runs write to `output/` and leave the archived snapshot unchanged. See the [protocol](docs/benchmarks/README.md) for timing boundaries and solver differences.
 
 The Node tests execute the WASM build and cover scene cleanup, raycasting, thin-wall collisions, replay, exports and physical behavior in both solvers. The measurement browser suite checks numerical results, batch cancellation, pointer hits, downloads, mobile controls and opening the standalone build with networking disabled. Set `CHROME_PATH` to an existing browser executable or use the default Windows Chrome installation.
 
