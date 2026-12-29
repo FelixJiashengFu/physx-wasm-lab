@@ -8,8 +8,15 @@ import { profiles, resources } from '../src/compare/catalog.js';
 
 const dist = new URL('../dist/', import.meta.url);
 const file = (name) => new URL(name, dist);
-const read = (name) => readFileSync(file(name), 'utf8');
-const dataUri = (name, type) => 'data:' + type + ';base64,' + readFileSync(file(name)).toString('base64');
+// Windows checkouts may mix LF and CRLF. Normalize source text (including
+// functions embedded via toString) before compressing. Never rewrite binaries.
+const lf = text => text.replaceAll('\r\n', '\n');
+const read = name => lf(readFileSync(file(name), 'utf8'));
+const list = dir => readdirSync(file(dir), { recursive: true }).map(name => name.replaceAll('\\', '/')).sort();
+const dataUri = (name, type) => {
+  const bytes = type === 'image/svg+xml' ? Buffer.from(read(name)) : readFileSync(file(name));
+  return 'data:' + type + ';base64,' + bytes.toString('base64');
+};
 
 // These functions are embedded in the output. Keep them independent of Node and the build scope.
 function unpack(id, keep = false) {
@@ -100,7 +107,7 @@ warp.body = warp.body.replaceAll('./assets/mark.svg', logo);
 
 const previews = {};
 for (const dir of ['assets', 'src/previews']) {
-  for (const name of readdirSync(file(dir)).filter((name) => name.endsWith('.webp'))) {
+  for (const name of readdirSync(file(dir)).filter(name => name.endsWith('.webp')).sort()) {
     const path = './' + dir + '/' + name;
     previews[path] = dataUri(path, 'image/webp');
   }
@@ -110,9 +117,8 @@ for (const dir of ['assets', 'src/previews']) {
 // and normalize imports relative to the original module, including nested views.
 const modules = {};
 for (const dir of ['src', 'vendor/three']) {
-  for (const relative of readdirSync(file(dir), { recursive: true })) {
-    if (!relative.endsWith('.js')) continue;
-    const name = relative.replaceAll('\\', '/');
+  for (const name of list(dir)) {
+    if (!name.endsWith('.js')) continue;
     if (name.startsWith('compare/adapters/') || name === 'compare/engine-worker.js' || name === 'warp/scan-worker.js') continue;
     const path = dir + '/' + name;
     if (dir === 'vendor/three') {
@@ -135,7 +141,7 @@ const physx = 'vendor/physx/physx-js-webidl';
 modules['lab/physx-core'] = read(physx + '.mjs');
 modules['lab/' + physx + '.mjs'] = `
   import initialize from 'lab/physx-core';
-  ${unpack}
+  ${lf(String(unpack))}
   const wasmBinary = new Uint8Array(await unpack('lab-wasm').arrayBuffer());
   export default async function start(options = {}) {
     return initialize({ ...options, wasmBinary, locateFile: name => name });
@@ -149,9 +155,9 @@ function payload(id, data) {
 
 const notices = [
   'LICENSE',
-  ...readdirSync(file('vendor'), { recursive: true })
+  ...list('vendor')
     .filter((name) => /LICENSE|NOTICE|COPYRIGHT|AUTHORS/.test(name))
-    .map((name) => 'vendor/' + name.replaceAll('\\', '/')),
+    .map(name => 'vendor/' + name),
 ]
   .map((name) => name + '\n\n' + read(name))
   .join('\n\n')
@@ -203,8 +209,8 @@ const output = `<!doctype html>
   ${payload('lab-wasm', readFileSync(file(physx + '.wasm')))}
   ${[...workers.values()].join('\n')}
   <script>
-  ${unpack}
-  ${startLab}
+  ${lf(String(unpack))}
+  ${lf(String(startLab))}
   startLab().catch(error => {
     const box = document.createElement('pre');
     box.style.cssText = 'position:fixed;inset:0;background:white;color:#1e3045;padding:1rem;white-space:pre-wrap';
