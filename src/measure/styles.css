@@ -284,27 +284,43 @@ button:disabled { opacity: .4; cursor: default; }
 }
 #sweepOpen { font-size: 12px; padding-inline: 9px; border-color: #285453; background: #123635; color: var(--accent); }
 #sweepOpen:hover { background: #1d4945; }
-#sweepDialog { width: min(94vw, 882px); padding: 24px; }
+#sweepDialog { width: min(94vw, 1024px); padding: 22px; max-height: 92dvh; }
 #sweepTitle { font-size: 18px; }
 #sweepDescription { margin: 9px 0 20px; font-size: 13px; }
-#sweepFields { display: grid; grid-template-columns: 1.75fr 1fr 1fr .9fr 1.25fr; gap: 11px; padding: 0; margin: 0; border: 0; }
+#sweepFields { display: grid; grid-template-columns: 1.5fr .9fr .9fr .9fr 1.15fr 1.15fr; gap: 11px; padding: 0; margin: 0; border: 0; }
 #sweepFields label { display: grid; min-width: 0; gap: 7px; color: #a9bdd1; font-size: 12px; }
 #sweepFields :is(select,input) { font-size: 14px; color: var(--text); min-width: 0; width: 100%; border: 1px solid #364657; background: var(--soft); padding: 6px 8px; border-radius: 6px; height: 37px; }
 .sweep-actions { display: flex; margin: 17px 0 0; gap: 8px; align-items: center; flex-wrap: wrap; }
 .sweep-actions span { font-size: 12px; color: var(--muted); }
 #sweepStatus { color: var(--accent); margin-left: auto; }
-#sweepResults { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(160px,1fr); align-items: start; gap: 14px; margin-top: 18px; }
+#sweepResults { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 14px }
+.sweep-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(370px, 1fr); gap: 16px; align-items: start }
+#sweepViews, #sweepLegend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px }
+#sweepViews button { font-size: 12px; min-height: 32px; padding: 5px 9px }
+#sweepViews [aria-pressed=true] { background: #163e3d; color: var(--accent); border-color: #297469 }
+#sweepLegend { font: 11px var(--mono); gap: 6px 14px; margin-block: 8px 10px }
+#sweepLegend span::before { content: ""; display: inline-block; border-top: 2px solid; width: 14px; margin: 0 5px 3px 0 }
+#sweepLegend .dash::before { border-top-style: dashed }
+#sweepNote { color: #b5c7d9; font-size: 12px; margin: 10px 0 0; line-height: 1.65 }
+.trial-table { overflow: auto; max-width: 100% }
+#sweepTable :is(th,td):first-child { position: sticky; left: 0; background: var(--panel); z-index: 1 }
+#sweepTable td { white-space: nowrap }
 #sweepTable { text-align: right; margin: 0; border-collapse: collapse; font-size: 12px; white-space: normal; }
 #sweepTable th { line-height: 1.35; font-size: 12px; color: #b5c6d9; }
 #sweepTable :is(td,th) { padding: 9px 6px; border-bottom: 1px solid var(--rule); }
 #sweepTable :is(td,th):first-child { text-align: left; }
 #sweepTable tr:hover { background-color: var(--soft); }
+@media(min-width: 741px) and (max-width: 920px) {
+  #sweepFields { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  .sweep-grid { grid-template-columns: minmax(0, 1fr) }
+}
 #sweepPlot { width: 100%; background: #0c151f; border-radius: 9px; font-size: 13px; }
 @media(max-width: 740px) {
   #sweepDialog { padding: 16px; max-height: 91dvh; }
   #sweepFields { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #sweepFields label:first-child { grid-column: 1/-1; }
-  #sweepResults { grid-template-columns: 1fr; }
+  .sweep-grid { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  #sweepFields label:last-child { grid-column: 1/-1 }
   #sweepPlot { font-size: 16px; }
   #sweepActual { display: none; }
 }

@@ -212,7 +212,8 @@ try {
   await offline.locator('#sweepOpen').click();
   await offline.locator('#sweepRun').click();
   await offline.waitForFunction(() => !document.getElementById('sweepCsv').disabled);
-  assert.equal(await offline.locator('#sweepPlot circle').count(), 10);
+  assert.equal(await offline.locator('#sweepPlot circle[data-source=simulation]').count(), 10);
+  assert.equal(await offline.locator('#sweepPlot circle[data-source=ideal]').count(), 5);
   await offline.keyboard.press('Escape');
   await offline.evaluate(() => {
     for (const button of document.querySelectorAll('.preset-btn')) {

@@ -5,7 +5,7 @@
   "scripts": {
     "offline": "node scripts/offline.mjs && node scripts/standalone.mjs",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs",
-    "test:browser": "npm run offline && node tests/browser.mjs",
+    "test:browser": "npm run offline && node tests/browser.mjs && node tests/workbench-analysis.mjs && node tests/rate-browser.mjs",
     "vendor": "node scripts/vendor.mjs && node scripts/engines.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "benchmark:matrix": "node scripts/matrix.mjs",

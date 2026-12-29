@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bobPeriod, bobRadius, equivalentLength } from './references.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const steel = 0x586f86, graphite = 0x23384d, zinc = 0xc2d5df;
@@ -204,7 +205,7 @@ function buildBridge(b, camera, controls, { mass, speed, stiffness }) {
 
 function buildWave(b, camera, controls, { count, length, angle }) {
   const kit = detailing(b);
-  const pivotY = 5.34, span = 9.9, r = 0.327, cycles = 11;
+  const pivotY = 5.34, span = 9.9, r = bobRadius, cycles = 11;
   const theta = THREE.MathUtils.degToRad(angle);
   const axle = fixture(b, [span + 0.86, 0.22, 0.3], [0, pivotY, 0], steel);
   const post = span / 2 + 0.28;
@@ -223,7 +224,7 @@ function buildWave(b, camera, controls, { count, length, angle }) {
   // A solid sphere has I/m = 2r²/5. Account for its spin about the
   // horizontal pivot so each bob completes cycles+i ideal oscillations.
   const k2 = 0.4 * r * r;
-  const equivalent = length + k2 / length;
+  const equivalent = equivalentLength(length);
   let first;
   for (let i = 0; i < count; i++) {
     const u = i / (count - 1), x = (u - 0.5) * (span - 0.5);
@@ -254,10 +255,9 @@ function buildWave(b, camera, controls, { count, length, angle }) {
   controls.update();
 
   // Time two successive crossings in the same direction, interpolating
-  // between fixed steps. The theoretical period uses a finite-angle series.
+  // between fixed steps. The ideal period retains the full release angle.
   let previousZ = first.mesh.position.z, previousTime = 0, gravity = b.gravityY;
   let lastCrossing, period;
-  const correction = 1 + theta ** 2 / 16 + 11 * theta ** 4 / 3072;
   return {
     id: 'wave',
     sweepValue: () => period ?? null,
@@ -280,7 +280,7 @@ function buildWave(b, camera, controls, { count, length, angle }) {
       previousTime = t;
     },
     readout() {
-      const ideal = b.gravityY < 0 ? 2 * Math.PI * Math.sqrt(equivalent / -b.gravityY) * correction : null;
+      const ideal = bobPeriod(length, angle, b.gravityY);
       return [
         { label: ['长摆理论周期', 'Long bob · ideal'], value: ideal ? `${ideal.toFixed(2)} s` : '—' },
         { label: ['长摆实测周期', 'Long bob · measured'], value: period && gravity === b.gravityY ? `${period.toFixed(2)} s` : '—' },

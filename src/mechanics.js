@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { flightDuration, slideLength } from './references.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const lagoon = 0x42dbc0, amber = 0xffb350, silver = 0xdce8f4;
@@ -83,7 +84,7 @@ function projectile(bridge, camera, controls, { speed, angle, height }) {
   const vx = speed * Math.cos(theta), vy = speed * Math.sin(theta);
   const g = -bridge.gravityY;
   // Height denotes the clearance under the sphere; compare until its first floor crossing.
-  const flight = g > 0 ? (vy + Math.sqrt(vy * vy + 2 * g * height)) / g : Infinity;
+  const flight = flightDuration(vy, height, bridge.gravityY);
   const range = vx * flight;
   const length = THREE.MathUtils.clamp(Math.ceil(range + 1), 7, 30);
   const x0 = -length / 2, y0 = height + radius;
@@ -178,7 +179,7 @@ function incline(bridge, camera, controls, { angle, frictionA, frictionB }) {
   deck.rotation.z = -theta;
   bridge.simGroup.add(deck);
   const rotation = [0, 0, -theta];
-  const start = -4.5, finish = 3.5;
+  const start = -4.5, finish = start + slideLength;
   for (const x of [-4.8, 0, 4.8]) {
     const [px, py] = world(x, -0.32, 0);
     box(bridge.simGroup, [0.57, 0.14, 4.65], [px, 0.07, 0], rubber, 0.06);

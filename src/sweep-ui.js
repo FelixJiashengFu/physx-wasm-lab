@@ -1,5 +1,7 @@
 import { catalog, validValue } from './catalog.js';
 import { runSweep, sweepSeconds } from './sweep.js';
+import { sweepCsv, sweepSeries } from './sweep-analysis.js';
+import { referenceCases } from './references.js';
 
 const metrics = {
   bridge: ['peak_sag_cm', '峰值下挠', 'Peak sag', 'cm'],
@@ -9,8 +11,15 @@ const metrics = {
   incline: ['sled_a_time_s', '滑块 A 用时', 'Sled A time', 's'],
   collision: ['cart_b_vx_m_s', '碰后 B 车速度', 'Cart B after impact', 'm/s'],
 };
-const colors = { TGS: '#4de0c8', PGS: '#ffb350' };
-const fmt = number => number == null ? '—' : Number(number.toPrecision(4)).toString();
+const colors = { TGS: ['#4de0c8', '#85abff'], PGS: ['#ffb350', '#f793cd'] };
+const notes = {
+  wave: ['理论周期计入摆球的转动惯量和完整的有限摆角修正，忽略阻尼。', 'The ideal period includes bob inertia and finite amplitude, without damping.'],
+  projectile: ['理论射程使用恒定向下的重力，忽略阻力，从球底初始高度算至落地。', 'The ideal range uses the initial clearance, constant downward gravity and no drag.'],
+  incline: ['理论时间按滑块从静止滑行 8 m 计算。若摩擦足以阻止起滑，理论值留空。', 'Ideal time assumes an 8 m slide from rest with Coulomb friction. A stationary sled has no finish time.'],
+  collision: ['理论值由一维动量守恒和恢复系数算出，B 车初始静止。', 'The prediction uses 1D momentum conservation and restitution. B starts at rest.'],
+};
+const fmt = n => n == null ? '—' : n && (Math.abs(n) < .001 || Math.abs(n) >= 1e5)
+  ? n.toExponential(2) : Number(n.toPrecision(4)).toString();
 const $ = id => document.getElementById(id);
 
 // Snap to the same discrete values accepted in the scene controls.
@@ -21,7 +30,7 @@ export function sweepPoints(param, from, to, count) {
     validValue(start + i * (end - start) / (count - 1), param)))];
 }
 
-function renderChart({ points, solvers, rows, xLabel, yLabel }) {
+function renderChart({ points, xLabel, yLabel, mode }, lines) {
   const svg = $('sweepPlot');
   svg.replaceChildren();
   const render = (type, attrs, text, parent = svg) => {
@@ -31,72 +40,95 @@ function renderChart({ points, solvers, rows, xLabel, yLabel }) {
     parent.append(node);
     return node;
   };
-  const finite = rows.map(r => r.y).filter(Number.isFinite);
-  const lo = Math.min(0, ...finite), hi = Math.max(0, ...finite);
+  svg.setAttribute('aria-label', yLabel + ' / ' + xLabel);
+  const finite = lines.flatMap(line => line.values).filter(Number.isFinite);
+  const amplitude = Math.max(0, ...finite.map(Math.abs)) || 1;
+  const lo = mode === 'measured' ? Math.min(0, ...finite) : -amplitude;
+  const hi = mode === 'measured' ? Math.max(0, ...finite) : amplitude;
   const span = hi - lo || 1;
-  const x = v => 68 + 478 * (v - points[0]) / (points.at(-1) - points[0]);
+  const x = v => 84 + 462 * (v - points[0]) / (points.at(-1) - points[0]);
   const y = v => 234 - 184 * (v - lo) / span;
   const label = (px, py, text, anchor = 'middle') =>
     render('text', { x: px, y: py, 'text-anchor': anchor, fill: '#bdcddd' }, text);
   label(17, 24, yLabel, 'start');
   label(305, 285, xLabel);
-  for (let i = 0; i <= 4; i++) {
+  if (finite.length) for (let i = 0; i <= 4; i++) {
     const tick = lo + span * i / 4;
-    render('line', { x1: 68, x2: 546, y1: y(tick), y2: y(tick), stroke: '#2f4154' });
-    label(60, y(tick) + 4, fmt(tick), 'end');
+    render('line', { x1: 84, x2: 546, y1: y(tick), y2: y(tick), stroke: '#2f4154' });
+    label(76, y(tick) + 4, fmt(tick), 'end');
   }
   for (const value of points) label(x(value), 257, fmt(value));
-  for (const [index, solver] of solvers.entries()) {
-    const color = colors[solver];
-    const linestyle = { stroke: color, 'stroke-width': 2.6, 'stroke-dasharray': solver === 'TGS' ? 'none' : '6 4' };
-    const start = 389 + index * 90;
-    render('line', { ...linestyle, x1: start, x2: start + 22, y1: 20, y2: 20 });
-    label(start + 29, 24, solver, 'start');
+  for (const line of lines) {
+    const { color, dash, label, values, ideal } = line;
+    const linestyle = { stroke: color, 'stroke-width': ideal ? 1.5 : 2.5, 'stroke-dasharray': dash ? '5 4' : 'none' };
     let previous;
-    for (const value of points) {
-      const row = rows.find(r => r.solver === solver && r.x === value);
-      if (row?.y == null) { previous = null; continue; }
-      const cx = x(value), cy = y(row.y);
+    for (const [i, value] of values.entries()) {
+      if (!Number.isFinite(value)) { previous = null; continue; }
+      const cx = x(points[i]), cy = y(value);
       if (previous) render('line', { ...linestyle, ...previous, x2: cx, y2: cy });
-      const mark = render('circle', { cx, cy, r: solver === 'PGS' ? 3 : 5, fill: color, stroke: '#101922' });
-      render('title', {}, solver + '   ' + fmt(value) + ' → ' + fmt(row.y), mark);
+      const mark = render('circle', {
+        'data-source': ideal ? 'ideal' : 'simulation', cx, cy, r: ideal ? 6.5 : dash ? 3 : 5, fill: ideal ? 'none' : color, stroke: ideal ? color : '#101922',
+      });
+      render('title', {}, label + '   ' + fmt(points[i]) + ' → ' + fmt(value), mark);
       previous = { x1: cx, y1: cy };
     }
   }
 }
 
 function renderResults(run) {
-  renderChart(run);
+  const zh = run.lang === 'zh';
+  const labels = { step: '120 Hz − 60 Hz', residual: zh ? '测量值 − 理论值' : 'Measured − ideal' };
+  const lines = sweepSeries(run, run.mode).map(line => ({
+    ...line, color: line.ideal ? '#e0ebfa' : colors[line.solver][line.hz === 120 ? 1 : 0],
+    dash: line.ideal || (run.rates.length === 2 && run.mode !== 'step' ? line.hz === 120 : line.solver === 'PGS'),
+  }));
+  const label = labels[run.mode] ?? (zh ? run.metric[1] : run.metric[2]);
+  const yLabel = label + ' / ' + run.metric[3];
+  const available = referenceCases.includes(run.scene);
+  for (const el of document.querySelectorAll('[data-plot]')) {
+    const key = el.dataset.plot;
+    el.hidden = key === 'step' && run.rates.length < 2 || key === 'residual' && !available;
+    el.setAttribute('aria-pressed', run.mode === key);
+  }
+  $('sweepViews').hidden = !available && run.rates.length < 2;
+  $('sweepNote').textContent = run.mode === 'step' ?
+    (zh ? '同一求解器、同一参数下，120 Hz 读数减去 60 Hz 读数。步频差只能反映步长敏感度。' :
+      'For each solver and parameter value, subtract the 60 Hz reading from the 120 Hz reading. This measures sensitivity to step size.') :
+    available ? notes[run.scene][zh ? 0 : 1] + (zh ? ' 理论值不受仿真时限限制，缺测时不计算差值。' :
+      ' Ideal values are independent of the time limit. Missing results have no residual.') : '';
+  $('sweepLegend').replaceChildren(...lines.map(line => {
+    const item = document.createElement('span');
+    item.style.color = line.color;
+    if (line.dash) item.className = 'dash';
+    item.textContent = line.label + (line.ideal || run.mode === 'step' ? '' : ' Hz');
+    return item;
+  }));
+  renderChart({ ...run, yLabel }, lines);
   const table = $('sweepTable');
+  table.setAttribute('aria-label', yLabel);
   table.replaceChildren();
   const head = table.createTHead().insertRow();
-  for (const title of [run.xLabel, ...run.solvers]) {
+  for (const { label, color } of [{ label: run.xLabel }, ...lines]) {
     const th = document.createElement('th');
-    th.textContent = title;
-    if (colors[title]) th.style.color = colors[title];
+    th.textContent = label;
+    th.scope = 'col';
+    if (color) th.style.color = color;
     head.append(th);
   }
   const body = table.createTBody();
-  for (const value of run.points) {
+  for (const [i, value] of run.points.entries()) {
     const tr = body.insertRow();
     tr.insertCell().textContent = fmt(value);
-    for (const solver of run.solvers) {
-      const row = run.rows.find(r => r.x === value && r.solver === solver);
-      tr.insertCell().textContent = row ? fmt(row.y) : '…';
+    for (const line of lines) {
+      const v = line.values[i];
+      tr.insertCell().textContent = v === undefined ? (run.done ? '—' : '…') : fmt(v);
     }
   }
 }
 
 function saveResults(run) {
-  const keys = Object.keys(run.values);
-  const lines = [['scene', 'solver', 'gravity_y_m_s2', 'default_position_iterations',
-    'duration_s', 'default_static_friction', 'default_restitution', 'swept_key', ...keys, run.metric[0]].join(',')];
-  for (const { solver, x, y } of run.rows) {
-    lines.push([run.scene, solver, run.gravity, run.iterations, sweepSeconds[run.scene], run.friction, run.restitution, run.key,
-      ...keys.map(key => key === run.key ? x : run.values[key]), y].join(','));
-  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([sweepCsv(run)], { type: 'text/csv;charset=utf-8' }));
   a.download = 'physx-' + run.scene + '-' + run.key + '.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
@@ -150,6 +182,12 @@ export function bindSweep(getContext, pause, resume) {
   });
   $('sweepCancel').onclick = () => controller?.abort();
   $('sweepCsv').onclick = () => saveResults(trial);
+  for (const el of document.querySelectorAll('[data-plot]')) {
+    el.onclick = () => {
+      trial.mode = el.dataset.plot;
+      renderResults(trial);
+    };
+  }
   $('sweepForm').onsubmit = async event => {
     event.preventDefault();
     if (controller) return;
@@ -162,10 +200,12 @@ export function bindSweep(getContext, pause, resume) {
     const solver = $('sweepSolver').value;
     const solvers = solver === 'both' ? ['TGS','PGS'] : [solver];
     const metric = metrics[ctx.scene];
-    trial = { ...ctx, key: p.key, points, solvers, rows: [], metric,
-      xLabel: [t(...p.label),p.unit].filter(Boolean).join(' / '),
-      yLabel: t(metric[1],metric[2]) + ' / ' + metric[3] };
-    const total = points.length * solvers.length;
+    const rate = $('sweepRate').value;
+    const rates = rate === 'both' ? [60, 120] : [Number(rate)];
+    trial = { ...ctx, key: p.key, points, solvers, rates, rows: [], metric,
+      duration: sweepSeconds[ctx.scene], mode: 'measured', done: false,
+      xLabel: [t(...p.label),p.unit].filter(Boolean).join(' / ') };
+    const total = points.length * solvers.length * rates.length;
     $('sweepResults').hidden = false;
     $('sweepOpen').disabled = $('sweepFields').disabled = true;
     $('sweepRun').disabled = $('sweepCsv').disabled = true;
@@ -186,6 +226,8 @@ export function bindSweep(getContext, pause, resume) {
       $('sweepOpen').disabled = $('sweepFields').disabled = $('sweepRun').disabled = false;
       $('sweepCsv').disabled = !trial.rows.length;
       $('sweepCancel').hidden = true;
+      trial.done = true;
+      renderResults(trial);
       controller = null;
     }
   };
