@@ -49,7 +49,23 @@ function output(name, content) {
   const normalized = text => text.replaceAll('\r\n', '\n');
   if (action === '--check') {
     const expected = readFileSync(new URL('../examples/' + name, import.meta.url), 'utf8');
-    assert.equal(normalized(content), normalized(expected), name);
+    const parse = text => normalized(text).trim().split('\n').map(line => line.split(','));
+    const [head, ...rows] = parse(content), [archivedHead, ...archived] = parse(expected);
+    assert.deepEqual(head, archivedHead);
+    assert.equal(rows.length, archived.length, name);
+    const continuous = new Set(['time_Myr', 'step_Myr', 'separation_kpc']);
+    rows.forEach((row, i) => {
+      assert.equal(row.length, head.length);
+      assert.equal(archived[i].length, head.length);
+      row.forEach((item, j) => {
+        const label = name + ' row ' + (i + 2) + ' ' + head[j];
+        // Host math libraries may round the analytic orbit differently.
+        // All counted fractions, frame numbers and grid parameters stay exact.
+        if (continuous.has(head[j])) {
+          assert.ok(item && archived[i][j] && Math.abs(+item - +archived[i][j]) < 1e-11, label);
+        } else assert.equal(item, archived[i][j], label);
+      });
+    });
   } else {
     writeFileSync(resolve(directory, name), normalized(content), { flag: 'wx' });
   }

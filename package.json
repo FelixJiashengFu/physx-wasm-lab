@@ -9,6 +9,7 @@
     "vendor": "node scripts/vendor.mjs && node scripts/engines.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "benchmark:matrix": "node scripts/matrix.mjs",
+    "check:step-rates": "node scripts/record-sweeps.mjs --check",
     "check:warp-study": "node scripts/warp-study.mjs --check",
     "check:benchmarks": "node scripts/benchmark-report.mjs --check",
     "test:compare": "npm run offline && node tests/compare-browser.mjs",
