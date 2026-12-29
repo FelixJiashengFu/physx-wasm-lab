@@ -56,11 +56,17 @@ async function exercise(offline) {
   await ready();
   assert.match(await page.locator('#status').innerText(), /已停止/);
   assert.ok(parseInt(await page.locator('#completed').innerText()) >= 2, 'previously recorded profiles lost');
+  const stopped = JSON.parse(await download(page, '#json'));
+  const kept = stopped.rows.filter(r => r.retained);
+  assert.ok(kept.length > 0 && kept.every(r => Number.isFinite(Date.parse(r.recordedAt))));
+  assert.equal(await page.locator('.name .retained').count(), kept.length);
+  assert.match(await download(page, '#csv'), /,recordedAt,retained\r?\n/);
   await click('#all');
   await ready();
   const data = JSON.parse(await download(page, '#json'));
   const csv = await download(page, '#csv');
   assert.equal(data.rows.length, profiles.length);
+  assert.ok(data.rows.every(row => row.retained === false));
   assert.equal(csv.trim().split('\n').length, profiles.length + 1);
   assert.deepEqual(data.rows.filter(r => r.error), []);
   for (const row of data.rows) {

@@ -55,6 +55,10 @@ At frame 46 the mean heights differ by only 1.98 mm. At frame 180 both round to 
 
 第 46 帧两组平均高度仅差 1.98 mm。第 180 帧，平均高度保留三位小数均为 2.999 m。Warp 箱体只平移，PhysX 还会求解转动。两者的差异不能单独判定物理准确性。耗时仍只统计独立的箱体步进试验，回放和诊断不计入。
 
+If you stop a rerun, any restored rows are marked **Previous**. Interactive CSV and JSON include a completion timestamp (`recordedAt`) and a `retained` flag. Changing the workload or rate clears old rows.
+
+中止批量重测时，恢复的旧数据会标为「旧记录」。交互式导出的 CSV 和 JSON 含记录完成时间 `recordedAt` 和保留标记 `retained`。更改负载或步频会清空旧记录。
+
 **Ideal error** compares each engine with the ballistic solution, repeated instantaneous rebounds at fixed restitution or a one-dimensional impulse between two balls. The stack has no analytical trace here. The diagnostic CSV leaves the corresponding columns empty. A failed or unsupported pair does not produce a comparison curve.
 
 「理想解误差」分别将每个引擎与无阻力抛体、固定恢复系数的瞬时反弹、一维双球碰撞对照。箱体堆叠不提供解析解，导出时相关列留空。如果任一侧缺少当前实验的轨迹，页面只显示可用读数。

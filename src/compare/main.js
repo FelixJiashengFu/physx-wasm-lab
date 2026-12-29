@@ -126,7 +126,7 @@ function showRecording(rewind = false) {
   for (const { key, view, panel } of views) {
     const p = byId(state[key]), row = results.get(p.id);
     const data = row?.frames?.[id];
-    panel.querySelector('.version').textContent = p.type + ' · ' + p.version;
+    panel.querySelector('.version').textContent = p.type + ' · ' + p.version + (row?.retained ? ' · ' + t('retained') : '');
     const msg = panel.querySelector('.message');
     msg.hidden = !!data;
     msg.textContent = row?.error ? t('failed') + ' · ' + row.error
@@ -192,6 +192,11 @@ function board() {
     label.textContent = p.name;
     const version = document.createElement('small');
     version.textContent = p.type + ' · ' + p.version;
+    if (row?.recordedAt) version.title = row.recordedAt;
+    if (row?.retained) {
+      version.className = 'retained';
+      version.textContent += ' · ' + t('retained');
+    }
     label.append(version);
     cell.append(label);
     const cost = addCell(tr, format(timing?.medianMs), 'cost');
@@ -249,17 +254,17 @@ async function run(ids, autoPlay = true) {
           $('status').textContent = prefix + info;
         },
       });
-      results.set(id, row);
+      results.set(id, { ...row, recordedAt: new Date().toISOString() });
     } catch (error) {
       if (controller.signal.aborted) break;
-      results.set(id, { id, error: error.message.split('\n')[0].slice(0, 180) });
+      results.set(id, { id, error: error.message.split('\n')[0].slice(0, 180), recordedAt: new Date().toISOString() });
     }
     previous.delete(id);
     $('progress').value = index + 1;
   }
   stopped = controller.signal.aborted;
   if (stopped) {
-    for (const [id, row] of previous) if (!results.has(id)) results.set(id, row);
+    for (const [id, row] of previous) if (!results.has(id)) results.set(id, { ...row, retained: true });
   }
   active = null;
   board();

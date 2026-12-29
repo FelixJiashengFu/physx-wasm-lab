@@ -121,6 +121,7 @@ td:last-child { font: 550 12px Inter, sans-serif }
 .name button { font: 12px var(--mono); min-height: 28px; padding: 4px 8px; vertical-align: middle; margin-right: 4px; border-radius: 6px }
 .name button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: white; opacity: 1 }
 .name button + button[aria-pressed=true] { background: var(--orange); border-color: var(--orange) }
+.name .retained { color: #94400d; font-weight: 600 }
 .name a { font: 600 13px Inter, sans-serif; color: var(--ink); display: inline-block; vertical-align: middle; margin-left: 6px }
 .name small { display: block; margin-top: 3px; font: 10px var(--mono); color: var(--sub) }
 .selected-a td { background-color: #f4f8ff }

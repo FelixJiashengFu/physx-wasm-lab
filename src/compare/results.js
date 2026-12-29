@@ -12,8 +12,12 @@ export function stackStatus(metrics) {
 export function summary(row) {
   const { id, timing, metrics, error } = row;
   const { name, dimension, version, type } = profiles.find(p => p.id === id);
-  if (error) return { id, name, dimension, version, type, error };
-  return { id, name, dimension, version, type, status: stackStatus(metrics), metrics, timing };
+  const profile = { id, name, dimension, version, type };
+  if (row.recordedAt) {
+    profile.recordedAt = row.recordedAt;
+    profile.retained = Boolean(row.retained);
+  }
+  return error ? { ...profile, error } : { ...profile, status: stackStatus(metrics), metrics, timing };
 }
 
 function csvCell(value) {
@@ -26,10 +30,13 @@ export function csv({ rows, config }) {
     'postA', 'postB', 'relativeE', 'momentumError', 'meanY', 'minY', 'maxY', 'escaped', 'finalRmsSpeed'];
   const header = ['id', 'name', 'dimension', 'version', 'runtime', 'status', 'boxes', 'hz', 'trials',
     ...fields, 'steps', 'medianMs', 'q1Ms', 'q3Ms', ...Array.from({ length: config.trials }, (_, i) => 'totalMs' + (i + 1))];
-  const lines = rows.map(({ id, name, dimension, version, type, metrics, timing, status, error }) => [
+  const dated = rows.some(row => row.recordedAt);
+  if (dated) header.push('recordedAt', 'retained');
+  const lines = rows.map(({ id, name, dimension, version, type, metrics, timing, status, error, recordedAt, retained }) => [
     id, name, dimension, version, type, error ? 'failed' : status, config.count, config.hz, config.trials,
     ...fields.map(k => metrics?.[k]), timing?.steps, timing?.medianMs, timing?.q1Ms, timing?.q3Ms,
     ...(timing?.totalsMs ?? Array(config.trials).fill('')),
+    ...(dated ? [recordedAt, recordedAt ? Boolean(retained) : ''] : []),
   ]);
   return [header, ...lines].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
