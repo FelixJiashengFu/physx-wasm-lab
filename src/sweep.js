@@ -5,7 +5,6 @@ import { structures } from './structures.js';
 
 const presets = { ...mechanics, ...structures };
 export const sweepSeconds = { bridge: 6, wave: 10, quake: 8, projectile: 8, incline: 8, collision: 4 };
-const dt = 1 / 60;
 
 function checkAbort(signal) {
   if (signal?.aborted) throw new DOMException('Sweep cancelled', 'AbortError');
@@ -28,7 +27,7 @@ function releaseWorld(b) {
 }
 
 export async function runSweep({
-  scene, values, key, points, solvers, gravity = -9.81, iterations = 10, friction, restitution, signal, onResult,
+  scene, values, key, points, solvers, rates = [60], gravity = -9.81, iterations = 10, friction, restitution, signal, onResult,
 }) {
   checkAbort(signal);
   const preset = presets[scene];
@@ -37,7 +36,8 @@ export async function runSweep({
       points.some(x => !Number.isFinite(x) || x < param.min || x > param.max)) {
     throw new RangeError('Invalid sweep parameter or points');
   }
-  if (!solvers.length || solvers.some(s => s !== 'TGS' && s !== 'PGS') ||
+  if (!rates.length || rates.some(hz => ![60, 120].includes(hz)) || new Set(rates).size !== rates.length ||
+      !solvers.length || solvers.some(s => s !== 'TGS' && s !== 'PGS') || new Set(solvers).size !== solvers.length ||
       !Number.isFinite(gravity) || !Number.isInteger(iterations) || iterations < 1 || iterations > 255 ||
       (friction !== undefined && !(Number.isFinite(friction) && friction >= 0)) ||
       (restitution !== undefined && !(Number.isFinite(restitution) && restitution >= 0 && restitution <= 1))) {
@@ -46,7 +46,7 @@ export async function runSweep({
 
   // Snapshot controls before awaiting WASM startup. The UI can be edited while this runs.
   const base = { ...values };
-  const plan = points.flatMap(x => solvers.map(solver => ({ x, solver })));
+  const plan = points.flatMap(x => solvers.flatMap(solver => rates.map(hz => ({ x, solver, hz }))));
   const world = new THREE.Scene();
   const group = new THREE.Group();
   world.add(group);
@@ -60,7 +60,8 @@ export async function runSweep({
     b.setMaterialParams({ friction, restitution });
     b.setSolverIterations(iterations, Math.max(1, Math.round(iterations / 4)));
     let deadline = performance.now() + 8;
-    for (const { x, solver } of plan) {
+    for (const { x, solver, hz } of plan) {
+      const dt = 1 / hz;
       checkAbort(signal);
       // Each trial gets a clean native scene, including contact caches and sleep state.
       if (rows.length || solver !== b.solverType) b.rebuildWithSolver(solver);
@@ -68,7 +69,7 @@ export async function runSweep({
       try {
         b.syncMeshes(false);
         ctx.onAfterSync?.(0);
-        for (let frame = 0; frame < sweepSeconds[scene] * 60; frame++) {
+        for (let frame = 0; frame < sweepSeconds[scene] * hz; frame++) {
           if (performance.now() >= deadline) {
             await new Promise(resolve => setTimeout(resolve, 0));
             checkAbort(signal);
@@ -83,7 +84,7 @@ export async function runSweep({
           ctx.onAfterSync?.((frame + 1) * dt);
         }
         const y = ctx.sweepValue();
-        const row = { x, solver, y: Number.isFinite(y) ? y : null };
+        const row = { x, solver, hz, y: Number.isFinite(y) ? y : null };
         rows.push(row);
         onResult?.(row);
         checkAbort(signal);

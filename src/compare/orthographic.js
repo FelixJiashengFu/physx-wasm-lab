@@ -23,7 +23,7 @@ export function orthographic(canvas, side) {
       frames = data;
       fit();
     },
-    draw(step) {
+    draw(step, body) {
       ctx.clearRect(0, 0, w, h);
       if (!frames) return;
       const floor = h - 40;
@@ -49,6 +49,10 @@ export function orthographic(canvas, side) {
       ctx.font = '11px Mono, monospace';
       ctx.textAlign = 'right';
       ctx.fillText('XY', w - 10, 17);
+      if (body) {
+        const j = (step * spec.dynamic + body - 1) * STRIDE;
+        return [.5 + scale * frames[j] / w, (floor - scale * frames[j + 1]) / h];
+      }
     },
   };
 }

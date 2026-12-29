@@ -268,19 +268,32 @@
         <label><span data-i18n="sweepFrom"></span><input id="sweepFrom" type="number" required></label>
         <label><span data-i18n="sweepTo"></span><input id="sweepTo" type="number" required></label>
         <label><span data-i18n="sweepCount"></span><select id="sweepCount"><option>3</option><option selected>5</option><option>7</option><option>9</option></select></label>
+        <label><span data-i18n="sweepRate"></span><select id="sweepRate"><option value="60">60 Hz</option><option value="120">120 Hz</option><option value="both">60 + 120 Hz</option></select></label>
         <label><span data-i18n="solverLabel"></span><select id="sweepSolver"><option value="both" data-i18n="sweepBoth"></option><option>TGS</option><option>PGS</option></select></label>
       </fieldset>
       <div class="sweep-actions">
         <button id="sweepRun" class="primary" type="submit" data-i18n="sweepRun"></button>
         <button id="sweepCancel" type="button" data-i18n="sweepCancel" hidden></button>
         <button id="sweepCsv" type="button" data-icon="download" disabled>CSV</button>
+        <button id="sweepShare" type="button" data-i18n="sweepShare"></button>
         <span id="sweepActual"></span>
         <span role="status" id="sweepStatus"></span>
       </div>
     </form>
     <div id="sweepResults" hidden>
-      <svg id="sweepPlot" viewBox="0 0 580 302" role="img" aria-describedby="sweepDescription"></svg>
-      <table id="sweepTable"></table>
+      <div id="sweepViews" role="group" aria-labelledby="sweepTitle">
+        <button type="button" data-plot="measured" data-i18n="sweepMeasured"></button>
+        <button type="button" data-plot="residual" data-i18n="sweepResidual"></button>
+        <button type="button" data-plot="step" data-i18n="sweepDelta"></button>
+      </div>
+      <div class="sweep-grid">
+        <div>
+          <div id="sweepLegend"></div>
+          <svg id="sweepPlot" viewBox="0 0 580 302" role="img" aria-describedby="sweepDescription sweepNote"></svg>
+        </div>
+        <div class="trial-table" tabindex="0"><table id="sweepTable"></table></div>
+      </div>
+      <p id="sweepNote"></p>
     </div>
   </dialog>
   <dialog id="scopeModal"></dialog>

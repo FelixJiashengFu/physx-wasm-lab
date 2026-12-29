@@ -27,10 +27,10 @@ def centres(peri, ratio, frame):
             wp.vec3(-a * d * speed, 0, a * speed), wp.vec3(-b * d * speed, 0, b * speed))
 
 
-def simulate(device, stars=32768, peri=14, ratio=0.8, tilt=25, steps=END, sample=None):
+def simulate(device, stars=32768, peri=14, ratio=0.8, tilt=25, steps=END, sample=None, substeps=1):
     """An optional callback receives synchronized host samples every six steps."""
     if not (stars >= 2 and stars % 2 == 0 and 0 <= steps <= END and 8 <= peri <= 28
-            and 0.25 <= ratio <= 1.5 and 0 <= tilt <= 180):
+            and 0.25 <= ratio <= 1.5 and 0 <= tilt <= 180 and substeps in (1, 2, 4)):
         raise ValueError("Invalid encounter parameters")
     with wp.ScopedDevice(device):
         x = wp.empty(stars, dtype=wp.vec3)
@@ -40,9 +40,10 @@ def simulate(device, stars=32768, peri=14, ratio=0.8, tilt=25, steps=END, sample
         old = start[:2]
         for step in range(steps + 1):
             if step:
-                new = centres(peri, ratio, step)[:2]
-                wp.launch(kernels.tide, stars, [x, v, ratio, DT, *old, *new])
-                old = new
+                for i in range(1, substeps + 1):
+                    new = centres(peri, ratio, step - 1 + i / substeps)[:2]
+                    wp.launch(kernels.tide, stars, [x, v, ratio, DT / substeps, *old, *new])
+                    old = new
             if sample is not None and (step % 6 == 0 or step == steps):
                 sample(step, old, x.numpy())
         wp.synchronize_device(device)
@@ -57,6 +58,7 @@ def main():
     parser.add_argument("--ratio", type=float, default=0.8, help="Mass B / mass A (0.25 to 1.5)")
     parser.add_argument("--tilt", type=int, default=25, help="Inclination of disk B in degrees (0 to 180)")
     parser.add_argument("--steps", type=int, default=END, help="Stop at an outer frame (0 to 960)")
+    parser.add_argument("--substeps", type=int, choices=[1, 2, 4], default=1, help="Verlet substeps per frame")
     parser.add_argument("--csv", type=Path, help="Save a new measurement file")
     args = parser.parse_args()
     device = wp.get_preferred_device() if args.device == "auto" else wp.get_device(args.device)
@@ -70,17 +72,19 @@ def main():
         rows.append((frame, (frame - PASSAGE) * DT * MYR, 10 * np.linalg.norm(b - a),
                      pct_a, pct_b, args.stars, args.peri, args.ratio, args.tilt))
 
-    x, v = simulate(device, args.stars, args.peri, args.ratio, args.tilt, args.steps, record)
+    x, v = simulate(device, args.stars, args.peri, args.ratio, args.tilt, args.steps, record, args.substeps)
     if not (np.isfinite(x).all() and np.isfinite(v).all()):
         raise ValueError("Non-finite tracer state")
-    print(f"{device} · {device.name} · {args.stars} tracers · frame {args.steps}")
+    print(f"{device} · {device.name} · {args.stars} tracers · frame {args.steps} · {args.substeps} substep(s)")
     print("t = %.3f Myr, separation = %.3f kpc, outside 15 kpc = %.3f%% / %.3f%%" % rows[-1][1:5])
     if args.csv:
         with args.csv.open("x", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["frame", "time_Myr", "separation_kpc", "primary_outside_15kpc_pct",
-                             "companion_outside_15kpc_pct", "stars", "peri_kpc", "mass_ratio", "tilt_deg"])
-            writer.writerows(rows)
+                             "companion_outside_15kpc_pct", "stars", "peri_kpc", "mass_ratio", "tilt_deg"] +
+                            (["substeps", "step_Myr"] if args.substeps > 1 else []))
+            extra = (args.substeps, DT * MYR / args.substeps) if args.substeps > 1 else ()
+            writer.writerows(row + extra for row in rows)
 
 
 if __name__ == "__main__":

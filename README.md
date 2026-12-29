@@ -1,18 +1,18 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  Simulate a galactic flyby with <strong>NVIDIA Warp</strong> and compare <strong>33 physics engine configurations</strong> in your browser.
+  Run paired galaxy flybys with <strong>NVIDIA Warp</strong> and compare <strong>33 physics engine configurations</strong> frame by frame in your browser.
 </p>
 
 <p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en"><img src="docs/gallery/flyby-link-en.svg" height="38" alt="Try NVIDIA Warp"></a> &nbsp;
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-link-en.svg" height="38" alt="Compare engines"></a> &nbsp;
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&amp;tilt=25&amp;vs=155&amp;frame=600&amp;paused=1"><img src="docs/gallery/flyby-link-en.svg" height="38" alt="Try NVIDIA Warp"></a> &nbsp;
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9&amp;chart=gap&amp;frame=46"><img src="docs/gallery/compare-link-en.svg" height="38" alt="Compare engines"></a> &nbsp;
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-en.svg" height="38" alt="Offline HTML"></a>
 </p>
 
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0">v1.2.0</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.3.0">v1.3.0</a> ·
   <a href="https://felixjiashengfu.github.io/physx-wasm-lab/">36&nbsp;PhysX&nbsp;experiments</a> ·
   <a href="https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&amp;lang=en">12&nbsp;measurement&nbsp;topics</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">Source&nbsp;ZIP</a>
@@ -37,9 +37,11 @@
   </tr>
 </table>
 
-**What happened to the orange tail?** Both views show 32,768 tracers at the same instant, 94.3 million years after closest approach. Only the companion disk’s tilt changes. In the prograde run, **37.63%** of its orange tracers lie more than 15 kpc from its centre. In the retrograde run, that share falls to **11.25%**. Click either image and drag the timeline back to see how the tail formed.
+**What happened to the orange tail?** Both views show 32,768 tracers at the same instant, 94.3 million years after closest approach. Only the companion disk’s tilt changes. In the prograde run, **37.63%** of its orange tracers lie more than 15 kpc from its centre. In the retrograde run, that share falls to **11.25%**. [Open both runs together](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en&tilt=25&vs=155&frame=600&paused=1) and use one timeline and camera to follow the tails.
 
 The [flyby](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en) supports up to **65,536 tracers**. We wrote the [simulation kernels](examples/warp_lab/kernels.py) in [NVIDIA Warp](https://github.com/NVIDIA/warp). Your browser runs them on the CPU via WebAssembly. The [Python example](docs/warp.md#reproduce--本机复算) runs the same kernels on CPU or CUDA.
+
+**Does a larger tilt always weaken the tail?** Run the 15-tilt sweep. At frame 600 the lowest sampled fraction is 8.44% at 135°. At 180° it rises to 15.73%. Distance alone cannot establish escape. Explore the [time map](docs/gallery/tilt-map-en.png), [2,415 samples](examples/warp-tilts.csv) and [180 runs at different step sizes and tracer counts](docs/quantitative.md).
 
 [Flyby controls and chart](docs/gallery/warp-en.png) · [Download 161 samples](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) · [Model and assumptions](docs/warp.md)
 
@@ -50,6 +52,8 @@ The [flyby](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=en) 
 **[3D · 17 configurations](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=warp&case=stack&count=48&hz=60&trials=9)** — Compare PhysX TGS and NVIDIA Warp · Lab on a 48-box stack. Drag the timeline to inspect both simulations at the same step.
 
 **[2D · 16 configurations](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=2&a=box2d3&b=matter&case=bounce&trials=9)** — Drop the same ball in Box2D v3 and Matter.js. Compare the first rebound, then try a projectile or a two-ball collision.
+
+[Inspect frame 46](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&dim=3&a=physx&b=warp&case=stack&count=48&hz=60&trials=9&chart=gap&frame=46). The mean heights differ by only 1.98 mm, yet the root mean square (RMS) distance between matching centres reaches 23.18 mm. Box 42 differs by 54.41 mm. Select **A vs B** to jump to the first threshold crossing or peak, or **Ideal error** for flight, rebound and collision. The [frame CSV](examples/physx-warp-stack.csv) contains all 181 frames.
 
 Choose **Run group** for the current dimension or **Run all** for all 33. Export timings and measurements as CSV or JSON. The count includes different bindings, ports and solver settings. For example, PhysX TGS and PGS share the same engine.
 
@@ -74,7 +78,7 @@ Each link opens the stack with the selected configuration on side A. Side B uses
 
 </details>
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-en.png" width="100%" alt="PhysX TGS and NVIDIA Warp · Lab at 0.60 s. The two stacks share the same timeline. Run all includes 33 configurations."></a>
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=en&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9&amp;chart=gap&amp;frame=46"><img src="docs/gallery/compare-en.png" width="100%" alt="Frame 46 of the stack. Circles identify box 42, with RMS and maximum distances below."></a>
 
 **Reading the Warp comparison.** The lab’s Warp solver keeps boxes axis-aligned. PhysX also computes rotation. The times in this screenshot come from one browser run. See the [144 paired trials](docs/warp.md#paired-browser-runs) at 60 and 120 Hz for medians and quartiles. These are CPU measurements.
 
@@ -273,6 +277,8 @@ Use the scene library or append the fragment in the first column to the app URL.
 
 ## Workbench controls and data
 
+Press <kbd>/</kbd> to search by Chinese or English name or scene ID. Enter opens the first match. Try `beats`, expand the scope, and select **Interval**. Drag across the trace for endpoint values, mean, extrema and their times. The [1–3.5 s example](docs/gallery/interval-en.png) contains 151 samples. Interval CSV saves all channels for that selection. In replay, the snapshot ends at the displayed frame.
+
 | Control | Action |
 | --- | --- |
 | Drag, right-drag, wheel | Orbit, pan, zoom. On touch screens, drag or pinch. |
@@ -287,7 +293,7 @@ Use the scene library or append the fragment in the first column to the app URL.
 <summary><strong>Sampling, exports and playback</strong></summary>
 
 - The workbench samples every 1/60 timeline second. Scaled scenes convert time and may take several physics steps per sample. Rendering has its own cadence. Stress tests can run slower than wall time on less powerful devices. Lower the grain count or disable debug lines to reduce load.
-- **CSV** holds up to 60 timeline seconds of samples. Rigid-body energy includes translation, rotation and gravitational potential. The orbit scene includes the softened central potential. The coupled carts and tower damper include elastic potential. The celestial scenes include gravitational potential. Other spring energies, actuator work, aerodynamic energy and fluid energy are excluded. Joint angles use degrees in the UI and radians in data exports.
+- **CSV** holds up to 60 timeline seconds of samples. Rigid-body energy includes translation, rotation and gravitational potential. The orbit scene includes the softened central potential. The coupled carts and tower damper include elastic potential. The celestial scenes include gravitational potential. Other spring energies, actuator work, aerodynamic energy and fluid energy are excluded. The live scope shows joint angles in degrees. Interval analysis and exported data use radians.
 - **JSON** exports live body and joint states, including velocities and orientations. **PNG** saves the 3D viewport. Setup links restart an experiment from its parameters. They omit past actions, current body poses and vehicle progress.
 - **Playback is view-only.** Seeking changes render transforms and the scope while leaving PhysX untouched. Replacing a setup, breaking structural connections, or evicting old projectiles can shorten the available history. Switching between TGS and PGS rebuilds the scene. The same seeded initial inputs support comparisons between the two solvers.
 - Friction and restitution sliders control the shared material. Individual demonstrations also use dedicated contact materials, damping and solver settings.
@@ -315,13 +321,15 @@ Use the scene library to enter measurement mode, or open `measure.html?scene=bri
 
 1. Choose **Cable-stayed bridge**. Press <kbd>R</kbd> to restart and watch a 24 kg ball cross the span. The two middle panels define the midspan sag relative to the starting deck.
 2. Select **Pin run**. Change the mass to 48 kg and release the slider. The solid trace shows the new measurement and the dashed trace shows the previous run. Press <kbd>P</kbd> to pause or resume.
-3. Select **Sweep**. Choose 2–50 kg, nine points and both solvers. Select **Run sweep** for 18 independent six-second trials in a separate WASM instance. Export all values with **CSV**. Closing the dialog returns to the original experiment.
+3. Select **Sweep**. Choose 2–50 kg, nine points, 60 Hz and both solvers. Select **Run sweep** for 18 independent six-second trials in a separate WASM instance. Export all values with **CSV**. Closing the dialog returns to the original experiment.
 
 ![Peak sag for nine loads and two solvers](docs/sweep.png)
 
 > In the [example run](examples/bridge-load.csv), the 50 kg load produced 23.42 cm peak sag under TGS and 24.33 cm under PGS. Each trial used a 3.5 m/s launch, 550 N/m stays, Earth gravity and 10 default position iterations. These results describe the numerical model. The bridge uses hinged rigid panels and tension-only elastic stays. It cannot predict real structural capacity.
 
 ### Compare runs
+
+[Open the two-rate pendulum sweep](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=wave&lang=en&paused=1&sweep=length&sweepRate=both&sweepCount=9) and select **Run sweep**. All six sweeps support 60 Hz, 120 Hz or both. Differences match the same solver and parameter value. Pendulum, projectile, incline and cart experiments also offer **Measured − ideal**. **Share sweep** restores the range, point count, rates and solvers. See the [residual plot](docs/gallery/sweep-en.png) and [216 trials](examples/step-rates/).
 
 The first six experiments support automatic sweeps. The next six report live measurements.
 
@@ -361,7 +369,7 @@ Sweep points snap to the slider increments. Duplicate points collapse. An unfini
 <details>
 <summary><strong>Interpreting the measurements</strong></summary>
 
-In measurement mode the energy sum includes translational kinetic energy and uniform gravitational potential of ordinary dynamic bodies relative to y = 0. Rotation, elastic energy, the orbital potential and articulation links are excluded. The orbital attraction is softened near the core. The cradle uses 10 cm clearance to resolve successive contacts. Projectile landings are estimated from discrete steps and can fall outside the visible range in low gravity. The pendulum estimate includes finite bob inertia and a finite-angle approximation.
+In measurement mode the energy sum includes translational kinetic energy and uniform gravitational potential of ordinary dynamic bodies relative to y = 0. Rotation, elastic energy, the orbital potential and articulation links are excluded. The orbital attraction is softened near the core. The cradle uses 10 cm clearance to resolve successive contacts. Projectile landings are estimated from discrete steps and can fall outside the visible range in low gravity. The [pendulum prediction](docs/quantitative.md) includes the bob’s inertia and uses the full finite-angle period.
 
 Simulated time can lag wall time on slower machines. The render loop caps catch-up at six steps per frame. Solver timings depend on browser clock precision. The arm and wrecking chain use at least 16 position and 4 velocity iterations, and the cradle uses at least 20 and 6. Material sliders change the default material only.
 
@@ -371,7 +379,7 @@ Simulated time can lag wall time on slower machines. The render loop caps catch-
 
 ## Run locally
 
-**[v1.2.0](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0) includes NVIDIA Warp and engine comparison.** Download the single HTML file and open it in a modern browser. Choose **Warp galaxies** or **Compare engines** in the scene library. This file runs without Python, Node.js or a network connection.
+**[v1.3.0](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.3.0) includes synchronized flybys, frame diagnostics, interval measurements and two-rate sweeps.** Download the single HTML file and open it in a modern browser. Choose **Warp galaxies** or **Compare engines** in the scene library. This file runs without Python, Node.js or a network connection.
 
 | File | Use |
 | --- | --- |
@@ -380,7 +388,12 @@ Simulated time can lag wall time on slower machines. The render loop caps catch-
 | [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | Full source, Warp kernels, Python example, build scripts and tests. |
 | [`Warp-Flyby.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) | 161 samples from the default flyby with 32,768 tracers. |
 | [`Bridge-Load-18.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Bridge-Load-18.csv) | Nine bridge loads measured with both PhysX solvers. |
-| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | SHA-256 digests for the five downloads above. |
+| [`Warp-Pair.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Pair.csv) | 161 paired samples at 25° and 155°. |
+| [`Warp-15-Tilts.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-15-Tilts.csv) | 15 tilts at 161 times in the companion heatmap. |
+| [`Warp-Refinement-180.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Refinement-180.csv) | Four tracer counts, three integration settings and 15 tilts. |
+| [`PhysX-Warp-Frames.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Warp-Frames.csv) | Frame-by-frame centre differences for 48 boxes. |
+| [`PhysX-Step-Rates-216.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Step-Rates-216.zip) | 216 trials across six sweeps with reference and step-size differences. |
+| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | SHA-256 digests for the ten downloads above. |
 
 The runtime files, fonts and icons are included in the repository. Use a modern browser with WebGL 2, WebAssembly and import maps. Run `python start.py` from the project directory, or double-click **Start Lab.cmd** on Windows with Python on PATH. To choose a specific port instead, run this command and open [localhost:3000](http://localhost:3000/).
 
@@ -413,6 +426,13 @@ npm run test:compare
 npm run test:warp
 npm run check:benchmarks
 npm run benchmark -- --count 48 --hz 60 --trials 9
+```
+
+The [reproduction guide](docs/quantitative.md) explains the measurements and limitations. These optional checks rerun 180 flybys and 216 PhysX trials and can take several minutes.
+
+```sh
+npm run check:warp-study
+npm run check:step-rates
 ```
 
 Use `npm run benchmark:matrix` to repeat all eight workloads or `npm run benchmark:matrix -- physx warp` for the paired comparison. Runs write to `output/` and leave the archived snapshot unchanged. See the [protocol](docs/benchmarks/README.md) for timing boundaries and solver differences.

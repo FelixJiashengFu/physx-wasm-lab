@@ -5,7 +5,7 @@
 .flyby {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 316px);
-  grid-template-rows: minmax(424px, 50vh) auto auto;
+  grid-template-rows: minmax(470px, 50vh) auto auto;
   grid-template-areas: "sky params" "timeline params" "trace trace";
 }
 .sky {
@@ -50,7 +50,8 @@
 .sliders label { font-size: 13px; font-weight: 550; flex-wrap: wrap; gap: 7px }
 .sliders output { font: 13px var(--mono); color: #174ed5 }
 .sliders input { width: 100%; height: 18px; margin: 0 }
-#stars { min-height: 32px; padding: 4px 8px; font: 13px var(--mono) }
+#stars, #substeps { min-height: 32px; padding: 4px 6px; font: 12px var(--mono) }
+.sliders label:has(select) { gap: 4px; font-size: 12px }
 .toggle { gap: 9px; justify-content: flex-start; cursor: pointer; font-size: 13px }
 .toggle input { width: 16px; height: 16px; margin: 0 }
 .jumps { display: flex; gap: 8px }
@@ -62,7 +63,7 @@
 #graph { cursor: crosshair }
 .under { margin: 14px 2px 0; gap: 12px; flex-wrap: wrap }
 #runPair { font-weight: 620; font-size: 13px }
-#command { display: block; background: #f3f6fb; padding: 10px; margin-bottom: 10px; font: 12px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere; user-select: all }
+#command, #peerCommand { display: block; background: #f3f6fb; padding: 10px; margin-bottom: 10px; font: 12px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere; user-select: all }
 @media(max-width: 920px) {
   .parameters { padding-inline: 15px }
   .sky-labels { gap: 12px }
@@ -76,8 +77,10 @@
   .parameters { padding: 10px 16px 14px; border-left: 0; gap: 12px; display: grid; grid-template-columns: 1fr 1fr }
   .panel-head, .sliders, .hint { grid-column: 1 / -1 }
   .sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px }
-  .sliders label:last-child { flex-direction: column; align-items: flex-start; gap: 4px }
-  #stars { width: 100% }
+  .sliders label:has(select) { flex-direction: column; align-items: flex-start; gap: 4px }
+  #stars, #substeps { width: 100%; min-width: 0 }
+  .flyby:not(.paired) .sliders label:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center }
+  .flyby:not(.paired) #substeps { width: auto }
   .parameters .switch { grid-column: 1 / -1 }
   .toggle, .jumps { grid-column: 1 / -1 }
   .sky-labels { top: 14px; left: 14px }
@@ -104,8 +107,99 @@
 }
 @media(max-width: 360px) {
   .toggle { gap: 4px }
-  .sliders { column-gap: 15px }
+  .sliders { column-gap: 12px }
+  #substeps, #stars { font-size: 11px; padding-inline: 2px }
 }
 @media(max-width: 389px) {
   :lang(en) .sliders label { flex-direction: column; align-items: flex-start }
+}
+
+.mode button { min-height: 28px; padding: 4px 12px; font-size: 12px }
+.flyby.paired { grid-template-rows: minmax(544px, 52vh) auto auto }
+.paired .sliders { gap: 11px }
+#pairInfo { font-size: 12px; font-weight: 600 }
+#pairInfo b { font: 13px var(--mono); color: var(--ink) }
+#pairInfo .hint { margin-top: 4px; font-weight: 400 }
+.paired .a-value { color: var(--orange) }
+.paired .b-value, #vsValue { color: #087969 }
+.paired #tiltValue { color: var(--orange) }
+.paired #tilt { accent-color: var(--orange) }
+.paired #vs { accent-color: #087969 }
+#pairLabels { position: absolute; display: grid; grid-template-columns: 1fr 1fr; inset: 0; pointer-events: none }
+#pairLabels span { padding: 16px 18px; font: 550 14px/1.5 var(--mono); color: #ffd3aa; text-shadow: 0 1px 4px #010513 }
+#pairLabels span::before { content: ""; display: inline-block; width: 18px; border-top: 2px solid; margin: 0 8px 4px 0 }
+#pairLabels #runTwo { color: #81eedb; border-left: 1px solid #7995b777 }
+#pairLabels #runTwo::before { border-top-style: dashed }
+.paired .sky-labels { top: 45px; left: 18px; font-size: 11px; gap: 12px }
+.paired .distance { top: 15px; right: 16px }
+.paired .distance b { font-size: 15px }
+#graph { touch-action: pan-y }
+@media(min-width: 801px) and (max-width: 1020px) {
+  .paired .distance { top: 50px; font-size: 11px }
+  .paired .distance b { font-size: 13px }
+}
+@media(max-width: 800px) {
+  .flyby.paired { grid-template-rows: clamp(315px, 60vw, 420px) auto auto auto }
+  #pairInfo { grid-column: 1 / -1 }
+  .heading { gap: 10px; flex-wrap: wrap }
+  .runtime { order: 1; flex-basis: 100% }
+}
+@media(max-width: 650px) {
+  .flyby.paired { grid-template-rows: clamp(504px, 132vw, 660px) auto auto auto }
+  #pairLabels { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr }
+  #pairLabels span { font-size: 12px; padding: 12px }
+  #pairLabels #runTwo { border-left: 0; border-top: 1px solid #7995b777 }
+  .paired .sky-labels { top: 33px; left: 12px; font-size: 10px; gap: 9px; flex-direction: row }
+  .paired .distance { top: 10px; right: 12px; font-size: 11px }
+  .paired .distance b { font-size: 13px }
+  .mode button { padding-inline: 8px; font-size: 11px }
+  .heading { gap: 7px }
+  .heading .exports { gap: 4px }
+}
+@media(max-width: 450px) {
+  .heading .mode { order: 2 }
+  .heading .runtime { flex-basis: auto; margin-right: auto; font-size: 10px }
+}
+@media(max-width: 370px) {
+  .mode button { padding-inline: 6px }
+  .runtime span { display: none }
+}
+
+#scan { padding: 16px 20px; --cols: 52px minmax(0, 1fr) 76px }
+#scan .row { padding: 0; margin-bottom: 8px }
+#scanTitle { font-size: 17px }
+#scanStatus { margin-top: 6px; color: #2450a2; font: 12px/1.7 var(--mono) }
+#scanStatus:empty { display: none }
+.scan-key, .colour-scale, .scan-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.scan-key { margin: 18px 0 10px; font-size: 12px; font-weight: 600 }
+.scan-key output { min-width: 10ch; color: #174ed5; font: 13px var(--mono) }
+#scanTime { flex: 1; min-width: 66px; margin: 0; accent-color: var(--blue) }
+.colour-scale { gap: 7px; font: 11px var(--mono); color: var(--sub) }
+.colour-scale i { height: 9px; width: 110px; border-radius: 3px }
+.map-row, .map-axis { width: 100%; display: grid; grid-template-columns: var(--cols); padding: 0; border: 0;
+  text-align: left; border-radius: 4px; font: 12px var(--mono); min-height: 25px; color: var(--ink) }
+.map-axis { font-size: 11px; color: var(--sub); align-items: center }
+.map-axis > span:last-child, .map-row b { text-align: right; font-weight: 500 }
+#ticks { position: relative; height: 16px }
+#ticks span { position: absolute; transform: translateX(-50%) }
+#ticks span:first-child { transform: none }
+#ticks span:last-child { transform: translateX(-100%) }
+.map-row .colour-strip { height: 24px; position: relative }
+.map-row canvas { cursor: crosshair; image-rendering: pixelated }
+.map-row .colour-strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; left: var(--sample);
+  background: white; box-shadow: 0 0 2px #102041; pointer-events: none }
+.map-row:is(:hover,:focus-visible) canvas { outline: 2px solid #427aea; outline-offset: -2px }
+.scan-summary { justify-content: space-between; margin: 13px 0 8px; gap: 8px }
+#scanStats { font: 12px/1.7 var(--mono); white-space: pre-wrap }
+#scanCompare { color: #174ecf; background: #f2f6ff; border-color: #bccef9 }
+@media(max-width: 700px) {
+  #scan { padding: 13px 12px; --cols: 36px minmax(0, 1fr) 54px }
+  #scan .row { flex-wrap: wrap }
+  .map-row, .map-axis { font-size: 11px }
+  .scan-key { gap: 7px; margin: 10px 0 6px }
+  .colour-scale { width: 100%; justify-content: flex-end }
+  .colour-scale i { width: 80px }
+  .map-row { min-height: 29px }
+  .map-row .colour-strip { height: 28px }
+  #scanStats { white-space: normal; word-spacing: 1px }
 }

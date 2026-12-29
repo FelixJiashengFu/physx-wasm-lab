@@ -13,6 +13,8 @@ import { parseSetup, setting } from './recipe.js';
 import { scaleNotes } from './scales/captions.js';
 import { modes, profileFor, duration, measured } from './scales/profiles.js';
 import { scenes, I18N } from './i18n.js';
+import { sceneMatches } from './scene-search.js';
+import { bindInterval } from './interval-ui.js';
 import {
   $,
   all,
@@ -92,7 +94,8 @@ function transport() {
   $('pauseBtn').title = t()[paused ? 'play' : 'pause'];
   $('pauseBtn').setAttribute('aria-label', $('pauseBtn').title);
   $('inputs').disabled = $('exportJsonBtn').disabled = !live();
-  $('tools').hidden = $('bodyTable').hidden = !live();
+  $('tools').hidden = !live();
+  $('bodyTable').hidden = !live() || !$('intervalPanel').hidden;
   $('returnLive').hidden = live();
   $('mobileStart').hidden =
     !live() || (ctx.id !== 'stack' && !ctx.controls?.some((d) => d.onClick));
@@ -194,16 +197,28 @@ function linkMeasurements() {
 }
 
 let selectedMode;
+const search = $('sceneSearch');
 function showLibrary(mode) {
   selectedMode = mode;
+  search.value = '';
+  filterLibrary();
+}
+
+function filterLibrary() {
+  const query = search.value.trim();
+  const mode = query ? null : selectedMode;
+  const matches = sceneMatches(query, mode);
   active('[data-lab-mode]', btn => btn.dataset.labMode === mode);
-  $('allScenes').setAttribute('aria-pressed', String(!mode));
+  $('allScenes').setAttribute('aria-pressed', String(!mode && !query));
+  $('searchInfo').hidden = !query;
+  $('searchInfo').textContent = !query ? '' : matches.length ? matches.length + ' ' + t().matches : t().noMatch;
   for (const btn of all('[data-scene]')) {
-    const category = profileFor(btn.dataset.scene)?.mode ?? 'bench';
-    btn.hidden = !!mode && category !== mode;
+    const index = matches.indexOf(btn.dataset.scene);
+    btn.hidden = index < 0;
+    btn.style.order = query ? index : '';
   }
   for (const label of all('#presetGrid .category')) {
-    label.hidden = !!mode && (mode !== 'bench' || label.dataset.i18n === 'modesTitle');
+    label.hidden = !!query || (!!mode && (mode !== 'bench' || label.dataset.i18n === 'modesTitle'));
   }
   $('presetGrid').dataset.filter = mode ?? '';
   $('presetGrid').scrollTop = 0;
@@ -682,6 +697,23 @@ function focusMode() {
 
 function setupActions() {
   on('allScenes', () => showLibrary());
+  search.oninput = filterLibrary;
+  search.onkeydown = ev => {
+    if (ev.isComposing) return;
+    if (ev.key === 'Escape' && search.value) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      search.value = '';
+      filterLibrary();
+    } else if (ev.key === 'Enter' && search.value.trim()) {
+      ev.preventDefault();
+      const id = sceneMatches(search.value)[0];
+      if (id) {
+        search.blur();
+        document.querySelector('[data-scene="' + id + '"]').click();
+      }
+    }
+  };
   for (const btn of all('[data-lab-mode]')) {
     btn.onclick = () => {
       const next = btn.dataset.labMode;
@@ -753,10 +785,14 @@ function setupActions() {
       /* optional */
     }
     localize(lang);
+    if (search.value) filterLibrary();
     showScene();
   });
   on('exportJsonBtn', () => exportSceneSnapshotJson(bridge, ctx, ctx.id, poses.last / HZ));
-  for (const id of ['csv', 'csvModal']) on(id, () => telemetry.exportCsv(ctx.id));
+  on('csv', () => telemetry.exportCsv(ctx.id));
+  bindInterval(telemetry, () => ({
+    t: t(), live: live(), id: ctx.id, through: live() ? Infinity : replayFrame / HZ,
+  }));
   for (const id of ['picture', 'snapshot']) on(id, screenshot);
   window.addEventListener('keydown', (ev) => {
     if (document.querySelector('dialog[open]') || ev.altKey || ev.ctrlKey || ev.metaKey || ev.repeat) return;
@@ -769,6 +805,14 @@ function setupActions() {
       return;
     }
     if (ev.target.matches('input,select,textarea') || ev.target === $('scopeCanvas')) return;
+    if (ev.key === '/') {
+      ev.preventDefault();
+      if (document.body.classList.contains('focus')) focusMode();
+      if (window.innerWidth <= 1050) setDrawer('library');
+      search.focus();
+      search.select();
+      return;
+    }
     if (ev.code === 'Space') {
       if (ev.target.matches('button,summary,a') && document.body.classList.contains('keyboard')) return;
       ev.preventDefault();

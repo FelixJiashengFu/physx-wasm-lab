@@ -1,18 +1,18 @@
 <h1 align="center"><img src="assets/mark.svg" width="32" alt=""> PhysX Lab</h1>
 
 <p align="center">
-  用 <strong>NVIDIA Warp</strong> 模拟星系近掠，在浏览器中实测对比 <strong>33 个物理引擎配置</strong>。
+  用 <strong>NVIDIA Warp</strong> 同步对照星系近掠，逐帧比较 <strong>33 个物理引擎配置</strong>，在浏览器中复算实验数据。
 </p>
 
 <p align="center">
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh"><img src="docs/gallery/flyby-link-zh.svg" height="38" alt="运行 Warp 星系实验"></a> &nbsp;
-  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-link-zh.svg" height="38" alt="对比物理引擎"></a> &nbsp;
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&amp;tilt=25&amp;vs=155&amp;frame=600&amp;paused=1"><img src="docs/gallery/flyby-link-zh.svg" height="38" alt="运行 Warp 星系实验"></a> &nbsp;
+  <a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9&amp;chart=gap&amp;frame=46"><img src="docs/gallery/compare-link-zh.svg" height="38" alt="对比物理引擎"></a> &nbsp;
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-zh.svg" height="38" alt="下载离线版"></a>
 </p>
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0">v1.2.0</a> ·
+  <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.3.0">v1.3.0</a> ·
   <a href="https://felixjiashengfu.github.io/physx-wasm-lab/">36 个 PhysX 实验</a> ·
   <a href="https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=bridge&amp;lang=zh">12 个测量主题</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip">源码 ZIP</a>
@@ -35,9 +35,11 @@
   </tr>
 </table>
 
-**橙色潮汐尾去哪了？** 两幅图都定格在最近点之后 9,430 万年，使用相同的 32,768 个示踪粒子。只改变伴星系的盘面倾角，距伴星系中心超过 15 kpc 的橙色粒子占比就从 **37.63% 降至 11.25%**。点击任一图片，往回拖动时间轴，看看潮汐尾是怎样形成的。
+**橙色潮汐尾去哪了？** 两幅图都定格在最近点之后 9,430 万年，使用相同的 32,768 个示踪粒子。只改变伴星系的盘面倾角，距伴星系中心超过 15 kpc 的橙色粒子占比就从 **37.63% 降至 11.25%**。打开[双组对照](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh&tilt=25&vs=155&frame=600&paused=1)，拖动任一星图，两组会同步旋转、缩放和回放。
 
 [星系近掠](https://felixjiashengfu.github.io/physx-wasm-lab/warp.html?lang=zh)最多支持 **65,536 个示踪粒子**。项目用 [NVIDIA Warp](https://github.com/NVIDIA/warp) 编写[仿真内核](examples/warp_lab/kernels.py)，再编译为 WebAssembly，供浏览器在本机 CPU 上运行。也可用 [Python 示例](docs/warp.md#reproduce--本机复算)在 CPU 或 CUDA 上复算。
+
+**倾角越大，潮汐尾一定越弱吗？** 在「倾角扫描」中运行 15 组实验。第 600 帧时，已测角度中的最低占比出现在 135°（8.44%），到 180° 又回升至 15.73%。距离阈值无法判定逃逸。查看[热图](docs/gallery/tilt-map-zh.png)、[2,415 个样本](examples/warp-tilts.csv)和[180 组步长与粒子数复算](docs/quantitative.md)。
 
 [查看操作界面与曲线](docs/gallery/warp-zh.png) · [下载 161 个采样点](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) · [模型与适用范围](docs/warp.md)
 
@@ -48,6 +50,8 @@
 **[三维 · 17 个配置](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=warp&case=stack&count=48&hz=60&trials=9)**　让 PhysX TGS 和 NVIDIA Warp · Lab 同时模拟 48 个箱体的堆叠过程，拖动时间轴，逐步对照两侧的接触和堆高。
 
 **[二维 · 16 个配置](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=2&a=box2d3&b=matter&case=bounce&trials=9)**　在 Box2D v3 和 Matter.js 中从同一高度释放小球，观察首次反弹高度，再切换到抛体运动或双球碰撞。
+
+[检查第 46 帧](https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&dim=3&a=physx&b=warp&case=stack&count=48&hz=60&trials=9&chart=gap&frame=46)。两组箱体平均高度相差约 1.98 mm，但各箱体中心距离的均方根（RMS）达到 23.18 mm，42 号箱体相差 54.41 mm。切换「引擎差异」找首次超限和峰值，或在抛体、反弹、双球碰撞中查看「理想解误差」。[逐帧 CSV](examples/physx-warp-stack.csv) 保留 181 帧读数。
 
 选择「测本组」可测试当前维度，选择「测全部」可依次运行 33 个配置。耗时与测量值均可导出为 CSV 或 JSON。配置按绑定、移植版本和求解器分别计数，例如 PhysX TGS 与 PGS 共用同一个引擎。
 
@@ -72,7 +76,7 @@
 
 </details>
 
-<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9"><img src="docs/gallery/compare-zh.png" width="100%" alt="PhysX TGS 与 NVIDIA Warp · Lab 在第 0.60 秒的堆叠回放，共用一条时间轴。测全部包含 33 个配置。"></a>
+<a href="https://felixjiashengfu.github.io/physx-wasm-lab/compare.html?lang=zh&amp;dim=3&amp;a=physx&amp;b=warp&amp;case=stack&amp;count=48&amp;hz=60&amp;trials=9&amp;chart=gap&amp;frame=46"><img src="docs/gallery/compare-zh.png" width="100%" alt="第 46 帧的堆叠对照。两侧圆圈标出 42 号箱体，下方曲线显示 RMS 与最大距离。"></a>
 
 **如何看 Warp 的耗时。** 项目自编的 Warp 求解器只计算轴对齐箱体的平移，PhysX 还计算转动。截图显示一次浏览器运行的结果。[144 轮配对测试](docs/warp.md#paired-browser-runs)列出了 60 和 120 Hz 下的中位数和四分位区间，计时均来自 CPU。
 
@@ -271,6 +275,8 @@ Flare 只支持箱体堆叠，MuJoCo 保留柔性接触模型。各配置的求�
 
 ## 实验台操作与数据
 
+按 <kbd>/</kbd>，输入中文、英文或场景 ID，回车打开第一项。试试搜索「耦合振子」。放大示波器，打开「区间分析」，拖选一段曲线即可查看端点、均值、极值及其发生时间。[示例截图](docs/gallery/interval-zh.png)中的 1–3.5 秒区间含 151 个样本。区间 CSV 保存所选范围内全部原始通道。回放时取样截止到当前帧。
+
 | 操作 | 实验台功能 |
 | --- | --- |
 | 拖动、右键拖动、滚轮 | 旋转、平移、缩放。触屏可以拖动或双指缩放。 |
@@ -285,7 +291,7 @@ Flare 只支持箱体堆叠，MuJoCo 保留柔性接触模型。各配置的求�
 <summary><strong>采样、导出与回放</strong></summary>
 
 - 实验台按时间轴每秒采样 60 次，渲染单独计时。部分场景会在每次采样之间执行多个物理子步。设备负载高时，可减少颗粒数量或关闭调试线。
-- **CSV** 保留时间轴上最近 60 秒的样本。能量包括平动能、转动能和重力势能。引力井包含软化的中心势能，天体场景计入引力势能，耦合振子和楼顶阻尼器计入弹性势能。其他弹簧能量、驱动做功、空气动力和流体能量不计入。关节角在界面上以度显示，导出时用弧度。
+- **CSV** 保留时间轴上最近 60 秒的样本。能量包括平动能、转动能和重力势能。引力井包含软化的中心势能，天体场景计入引力势能，耦合振子和楼顶阻尼器计入弹性势能。其他弹簧能量、驱动做功、空气动力和流体能量不计入。实时曲线用度显示关节角，区间分析和导出使用弧度。
 - **JSON** 保存实时刚体与关节状态，包括速度和朝向。**PNG** 只保存三维画面。分享链接从设定的初始条件重新开始，不记录之前的操作、当前位姿和驾驶进度。
 - **回放只改变显示。** 拖动时间轴时求解器保留现场。更改初始条件、断开结构连接或移除旧弹丸可能缩短可回看的时长。切换 TGS 与 PGS 将重建场景，固定的随机种子有助于对比。
 - 摩擦和恢复系数滑块调整通用材质。部分场景使用独立的接触材质、阻尼和求解参数。
@@ -311,13 +317,15 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 
 1. 打开「斜拉桥载荷试验」，按 <kbd>R</kbd> 重新开始。观察 24 kg 滚珠经过桥中央时的跨中下挠。这个读数取两块中央桥板的平均高度相对初始位置的下降量。
 2. 点击「固定曲线」，把质量改为 48 kg。松手后新一轮实验开始，虚线保留上次的读数。按 <kbd>P</kbd> 暂停，再放大示波器，用方向键逐点检查。
-3. 点击「自动扫参」，选择滚珠质量，范围设为 2 至 50 kg，取 9 点，勾选「两种求解器」，点击「运行实验」。浏览器会在单独的 PhysX 实例中分别用 TGS 和 PGS 运行共 18 组实验。点 CSV 保存数据，关闭弹窗回到原来的场景。
+3. 点击「自动扫参」，选择滚珠质量，范围设为 2 至 50 kg，取 9 点，选择 60 Hz 和「两种求解器」，点击「运行实验」。浏览器会在单独的 PhysX 实例中分别用 TGS 和 PGS 运行共 18 组实验。点 CSV 保存数据，关闭弹窗回到原来的场景。
 
 ![同一载荷下比较 TGS 和 PGS](docs/sweep.png)
 
 > [实测示例](examples/bridge-load.csv)中，初速度为 3.5 m/s，单索刚度为 550 N/m，重力加速度为 −9.81 m/s²，默认位置迭代为 10 次。50 kg 载荷下，两种求解器给出的峰值下挠分别为 23.42 cm 和 24.33 cm。这些读数描述的是由 16 节铰接刚体和 32 根只受拉弹性索组成的教学模型，不能用于评定真实桥梁的承载能力。
 
 ## 六项自动扫参实验
+
+[打开双步频摆波实验](https://felixjiashengfu.github.io/physx-wasm-lab/measure.html?scene=wave&lang=zh&paused=1&sweep=length&sweepRate=both&sweepCount=9)，点击「运行实验」。6 项扫参均可分别使用 60 Hz、120 Hz 或两档同步测量。步频差按同一求解器和参数点配对。摆波、斜抛、斜面和一维碰撞还可查看「测量值 − 理论值」。点击「分享扫参设置」即可复用取点范围、步频和求解器。查看[残差图](docs/gallery/sweep-zh.png)和[216 次试验](examples/step-rates/)。
 
 | 实验 | 可改变的起始条件 | 每组记录的结果 |
 | --- | --- | --- |
@@ -360,7 +368,7 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 <details>
 <summary><strong>测量模式的读数范围</strong></summary>
 
-能量总和只统计普通动态刚体的平动能与匀强重力势能，势能零点为 y = 0。转动能、弹性势能、中心引力势能和机械臂连杆能量不计入。引力井在中心附近限制引力大小。牛顿摆球之间留有 10 cm 间隙，以便在固定步长下区分相继碰撞。斜抛按离散样本估计首次落地，低重力时可能飞出展示范围。摆波的理论周期包含球体转动惯量和有限摆角的近似修正。
+能量总和只统计普通动态刚体的平动能与匀强重力势能，势能零点为 y = 0。转动能、弹性势能、中心引力势能和机械臂连杆能量不计入。引力井在中心附近限制引力大小。牛顿摆球之间留有 10 cm 间隙，以便在固定步长下区分相继碰撞。斜抛按离散样本估计首次落地，低重力时可能飞出展示范围。摆波的理论周期计入球体转动惯量，按[有限摆角公式](docs/quantitative.md)求解。
 
 物理时间与屏幕刷新分开计算。每个渲染帧最多推进六步，较慢设备上仿真时间可能落后于实际时间。浏览器计时精度会影响单步耗时。机械臂和破拆链的最低位置、速度迭代次数为 16、4，牛顿摆为 20、6。默认材质滑块不影响独立材质。
 
@@ -370,7 +378,7 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 
 ## 本地运行与复测
 
-**[v1.2.0](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.2.0) 已包含 NVIDIA Warp 和引擎对比。** 下载单文件版，用现代浏览器直接打开，在场景库中选择「Warp 星系实验」或「引擎对比」。离线运行无需安装 Python 或 Node.js。
+**[v1.3.0](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.3.0) 包含 Warp 双组对照、逐帧轨迹分析、区间测量和双步频扫参。** 下载单文件版，用现代浏览器直接打开，在场景库中选择「Warp 星系实验」或「引擎对比」。离线运行无需安装 Python 或 Node.js。
 
 | 附件 | 用途 |
 | --- | --- |
@@ -379,7 +387,12 @@ PhysX 负责刚体、接触、约束和积分。悬索桥采用预设主缆形�
 | [`PhysX-Lab-source.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab-source.zip) | 完整源码、Warp 内核、Python 示例、构建脚本及测试。 |
 | [`Warp-Flyby.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Flyby.csv) | 默认 32,768 粒子星系实验的 161 个采样点。 |
 | [`Bridge-Load-18.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Bridge-Load-18.csv) | 使用两种 PhysX 求解器分别测量九组桥梁载荷。 |
-| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | 以上五个文件的 SHA-256 校验值。 |
+| [`Warp-Pair.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Pair.csv) | 顺行和逆行各 161 个时刻的同步读数。 |
+| [`Warp-15-Tilts.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-15-Tilts.csv) | 15 个倾角、161 个采样时刻的完整热图。 |
+| [`Warp-Refinement-180.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/Warp-Refinement-180.csv) | 4 档粒子数、3 档积分步长与 15 个倾角的复算结果。 |
+| [`PhysX-Warp-Frames.csv`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Warp-Frames.csv) | 48 个箱体的逐帧位置差异。 |
+| [`PhysX-Step-Rates-216.zip`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Step-Rates-216.zip) | 六项实验的 216 次扫参，含测量值、理论参考及配对差值。 |
+| [`SHA256SUMS.txt`](https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/SHA256SUMS.txt) | 以上十个下载文件的 SHA-256 校验值。 |
 
 若要启动本地站点，可在解压目录运行 `python start.py`，Windows 也可双击 `Start Lab.cmd`。浏览器需支持 WebAssembly、导入映射和 gzip 解压。实验台和测量模式需要 WebGL 2。没有 WebGL 2 时，对比页仍可显示 XY 投影，星系实验可用 Canvas 绘制。
 
@@ -405,6 +418,13 @@ npm run test:compare
 npm run test:warp
 npm run check:benchmarks
 npm run benchmark -- --count 48 --hz 60 --trials 9
+```
+
+[实验数据与复算指南](docs/quantitative.md)包含计算定义和模型边界。以下两项可选检查会重新运行 180 组星系模拟和 216 次 PhysX 扫参，需数分钟。
+
+```sh
+npm run check:warp-study
+npm run check:step-rates
 ```
 
 执行 `npm run benchmark:matrix` 复测全部 8 组负载，或执行 `npm run benchmark:matrix -- physx warp` 只对比 PhysX TGS 与 Warp。新结果写入 `output/`，不会改动归档数据。计时范围和求解器差异见[实测方法](docs/benchmarks/README.zh-CN.md)。

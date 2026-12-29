@@ -104,6 +104,8 @@ export const scenes = {
 const strings = {
   arrays: ['大规模实验', 'Many-body labs'],
   allScenes: ['全部', 'All'],
+  search: ['搜索全部实验', 'Search all experiments'],
+  matches: ['个匹配实验', 'matches'], noMatch: ['未找到实验。试试名称或关键词。', 'No matches. Try a name or keyword.'],
   modeGroup: ['选择物理尺度', 'Select physical scale'],
   modesTitle: ['尺度实验', 'Scale labs'],
   timeScale: ['实验提示与单位', 'Experiment notes & units'],
@@ -216,6 +218,20 @@ const strings = {
   grid: ['显示地面网格', 'Floor grid'],
   trails: ['所选物体轨迹', 'Selection trails'],
   graph: ['实时示波器', 'Live scope'],
+  liveScope: ['实时曲线', 'Scope'], interval: ['区间分析', 'Interval'],
+  captureAgain: ['重新取样', 'Refresh samples'], intervalCsv: ['区间 CSV', 'Interval CSV'],
+  selectChannel: ['分析量', 'Channel'], intervalStart: ['起点 A', 'Start A'], intervalEnd: ['终点 B', 'End B'],
+  allSamples: ['全部样本', 'All samples'], intervalHint: [
+    '这里固定了打开分析时的记录，回放时只取到当前帧。拖动图表选区间，端点均计入导出。横轴使用物理秒，空缺读数不参与平均。',
+    'This snapshot ends at the selected replay or live frame. Drag across the chart to select a range. Both endpoints are included. Time is in physical seconds. Missing readings are excluded from the mean.',
+  ],
+  energyHint: ['外力、耗散和未记录的储能都可能影响机械能变化。', 'External work, dissipation and untracked stored energy can all change the reported mechanical energy.'],
+  energy_total: ['机械能', 'Mechanical energy'], energy_ke: ['动能', 'Kinetic energy'],
+  energy_pe: ['势能', 'Potential energy'], energy_linear: ['平动动能', 'Translational energy'],
+  energy_rotational: ['转动动能', 'Rotational energy'], scopeStep: ['单帧仿真耗时', 'Simulation cost per frame'],
+  bodyCount: ['动态刚体数', 'Dynamic bodies'], validCount: ['有效样本', 'Valid samples'],
+  averageValue: ['平均值', 'Mean'], intervalMin: ['最小值', 'Minimum'], intervalMax: ['最大值', 'Maximum'],
+  intervalChange: ['变化量 B − A', 'Change B − A'], intervalPlot: ['已记录的分析量与所选区间', 'Recorded values and selected interval'],
   expand: ['放大并查看数据', 'Expand and inspect data'],
   scopeHint: [
     '悬停或用方向键查值，按 Esc 退出查值。CSV 保留最近 60 秒。',
@@ -250,6 +266,7 @@ export const I18N = Object.fromEntries(
 );
 
 export const guide = [
+  ['搜索中英文实验名称，回车打开首项', '/', 'Search in either language, Enter opens first', '/'],
   ['在场景库选择尺度可进入对应实验。标题上方显示每个模型单位的长度和已过的物理时间。底部时间轴按播放秒计，导出使用国际单位制。',
    'Choose a scale in the library. The caption shows length per model unit and elapsed physical time. The timeline uses playback seconds. Exports use SI units.'],
   ['越野车驾驶、制动', 'WASD / B', 'Rover drive, brake', 'WASD / B'],

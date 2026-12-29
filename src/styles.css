@@ -340,6 +340,20 @@ summary svg:first-child {
   border-radius: 6px;
   margin-left: auto;
 }
+.scene-search { display: flex; margin: 0 12px 9px; align-items: center; position: relative }
+#sceneSearch {
+  background: #f5f8fc; border: 1px solid #dce4f1; border-radius: 8px; color: var(--ink);
+  padding: 8px 10px; cursor: text; font-size: 13px; min-width: 0; width: 100%;
+}
+#sceneSearch::placeholder { color: #556882 }
+.scene-search kbd { position: absolute; right: 8px; border: 1px solid var(--line); padding: 0 5px; font: 12px/1.5 var(--mono);
+  border-radius: 4px; color: #51617d; background: white; pointer-events: none }
+#sceneSearch:not(:placeholder-shown) + kbd, #sceneSearch:focus + kbd { display: none }
+#searchInfo { padding: 0 16px 7px; font-size: 12px; color: #3b5171 }
+@media (max-height: 620px) {
+  #library { overflow-y: auto }
+  #library #presetGrid { min-height: 130px }
+}
 #presetGrid,
 .scroll {
   overflow: auto;
@@ -1012,6 +1026,40 @@ dialog p {
   font-size: 13px;
   line-height: 1.85;
   margin: 16px 0;
+}
+#dataModal { width: min(820px, 94vw) }
+#dataModal .modal-title { margin-bottom: 12px }
+.scope-modes, .range-tools, .interval-summary, .range-controls label { display: flex; align-items: center; gap: 10px }
+.scope-modes { margin-bottom: 14px; padding: 3px; border-radius: 9px; background: #edf2fb; width: fit-content; gap: 3px }
+.scope-modes button { padding-inline: 16px; font-size: 13px; min-height: 30px }
+.scope-modes [aria-pressed=true] { background: white; color: #174dda; box-shadow: 0 1px 3px #14213924 }
+.range-tools { flex-wrap: wrap; margin-bottom: 12px; gap: 6px }
+.range-tools button, .range-tools select { min-height: 34px; font-size: 13px; border: 1px solid #ccd8e9; border-radius: 7px }
+.range-tools select { flex: 1; min-width: 140px; max-width: 100%; padding-inline: 7px; font-weight: 600; background: white }
+.range-tools button { color: #134dcd }
+#rangeChart { width: 100%; display: block; height: clamp(145px, 26vh, 248px); background: #111d32; border-radius: 11px; touch-action: pan-y; cursor: crosshair }
+.range-controls { margin-top: 12px; display: grid; gap: 4px }
+.range-controls label { font-size: 13px; font-weight: 620 }
+.range-controls input { flex: 1; min-width: 36px }
+.range-controls output { min-width: 14ch; color: #183e84; font: 12px var(--mono); text-align: right }
+.interval-summary { margin-block: 12px; flex-wrap: wrap; color: #3c5270; font: 12px var(--mono); gap: 6px 18px }
+.interval-summary span:last-child { margin-left: auto }
+.range-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; font-size: 12px }
+.range-stats div { padding: 10px 12px; border-radius: 8px; background: #f2f6fb; color: #445877 }
+.range-stats b, .range-stats small { display: block; margin-top: 4px; overflow-wrap: anywhere; font: 13px var(--mono); color: var(--ink) }
+.range-stats small { color: #4a607f; font-size: 11px }
+.range-stats div:first-child b { color: #174dd2 }
+.precise .range-stats div { padding-inline: 7px }
+.precise .range-stats b { font-size: 12px }
+#intervalPanel p { margin: 12px 0 0; line-height: 1.65; font-size: 12px }
+@media(max-width: 610px) {
+  .range-stats { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .precise .range-stats b { font-size: 11px }
+  .range-tools select { flex-basis: 100% }
+  .range-controls output { font-size: 11px }
+  .interval-summary span:last-child { margin-left: 0 }
+  #dataModal .modal-title h2 { font-size: 15px }
+  #dataModal .modal-title button { font-size: 12px; padding-inline: 5px }
 }
 #scopeLarge .scope-top {
   display: none;

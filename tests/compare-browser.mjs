@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { launch, serve } from '../scripts/compare-browser.mjs';
+import { inspectReplay } from './inspect-replay.mjs';
 import { profiles } from '../src/compare/catalog.js';
 
 const browser = await launch();
@@ -35,6 +36,7 @@ async function exercise(offline) {
   assert.equal(await page.locator('#completed').innerText(), '2 / ' + currentGroup(3), await page.locator('.views').innerText());
   assert.equal(await page.locator('#a').inputValue(), 'physx');
   assert.equal(await page.locator('#b').inputValue(), 'rapier3d');
+  await inspectReplay(page, download);
   await click('[data-case="flight"]');
   await page.locator('#time').focus();
   await page.keyboard.press('End');
@@ -53,11 +55,18 @@ async function exercise(offline) {
   await click('#stop');
   await ready();
   assert.match(await page.locator('#status').innerText(), /已停止/);
+  assert.ok(parseInt(await page.locator('#completed').innerText()) >= 2, 'previously recorded profiles lost');
+  const stopped = JSON.parse(await download(page, '#json'));
+  const kept = stopped.rows.filter(r => r.retained);
+  assert.ok(kept.length > 0 && kept.every(r => Number.isFinite(Date.parse(r.recordedAt))));
+  assert.equal(await page.locator('.name .retained').count(), kept.length);
+  assert.match(await download(page, '#csv'), /,recordedAt,retained\r?\n/);
   await click('#all');
   await ready();
   const data = JSON.parse(await download(page, '#json'));
   const csv = await download(page, '#csv');
   assert.equal(data.rows.length, profiles.length);
+  assert.ok(data.rows.every(row => row.retained === false));
   assert.equal(csv.trim().split('\n').length, profiles.length + 1);
   assert.deepEqual(data.rows.filter(r => r.error), []);
   for (const row of data.rows) {
@@ -90,6 +99,8 @@ async function exercise(offline) {
   await page.locator('#b').selectOption('flare');
   await click('[data-case="bounce"]');
   assert.match(await page.locator('#right .message').innerText(), /只支持/);
+  assert.ok(await page.locator('#inspector').isHidden());
+  assert.ok(await page.locator('[data-chart=gap]').isDisabled());
   await page.locator('#b').selectOption('matter');
   for (const w of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });

@@ -78,6 +78,12 @@
           <button id="closeLibrary" data-title="close" class="close"><i data-icon="x"></i></button>
         </div>
         <div id="modeGroup" role="group" data-aria="modeGroup"></div>
+        <div class="scene-search">
+          <input id="sceneSearch" type="search" data-aria="search" aria-controls="presetGrid"
+                 autocomplete="off" spellcheck="false" aria-keyshortcuts="/" />
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div id="searchInfo" role="status" hidden></div>
         <div id="presetGrid"></div>
         <a id="toWarp" href="./warp.html">
           <i data-icon="orbit"></i><span data-i18n="warpLab"></span><i data-icon="arrow-up-right"></i>
@@ -402,8 +408,41 @@
         <button id="csvModal" data-title="csv"><i data-icon="download"></i><span data-i18n="csv"></span></button
         ><button id="closeData" data-title="close"><i data-icon="x"></i></button>
       </div>
+      <div class="scope-modes" role="group" data-aria="graph">
+        <button id="liveMode" aria-pressed="true" data-i18n="liveScope"></button>
+        <button id="rangeMode" aria-pressed="false" data-i18n="interval"></button>
+      </div>
       <div id="scopeLarge"></div>
-      <p data-i18n="scopeHint"></p>
+      <p id="liveHint" data-i18n="scopeHint"></p>
+      <section id="intervalPanel" hidden data-aria="interval">
+        <div class="range-tools">
+          <select id="channel" data-aria="selectChannel"></select>
+          <button id="refreshSamples" data-i18n="captureAgain"></button>
+          <button id="allSamples" data-i18n="allSamples"></button>
+        </div>
+        <canvas id="rangeChart" data-aria="intervalPlot" role="img"></canvas>
+        <div class="range-controls">
+          <label><span data-i18n="intervalStart"></span>
+            <input id="sampleA" type="range" min="0" step="1" data-aria="intervalStart" />
+            <output for="sampleA" id="timeA"></output>
+          </label>
+          <label><span data-i18n="intervalEnd"></span>
+            <input id="sampleB" type="range" min="0" step="1" data-aria="intervalEnd" />
+            <output for="sampleB" id="timeB"></output>
+          </label>
+        </div>
+        <div class="interval-summary">
+          <span id="valueA"></span><span id="valueB"></span><span id="intervalDuration"></span>
+          <span><span data-i18n="validCount"></span> <b id="valid"></b></span>
+        </div>
+        <div class="range-stats">
+          <div><span data-i18n="intervalChange"></span><b id="intervalDelta"></b></div>
+          <div><span data-i18n="averageValue"></span><b id="intervalMean"></b></div>
+          <div><span data-i18n="intervalMin"></span><b id="intervalMin"></b><small id="minTime"></small></div>
+          <div><span data-i18n="intervalMax"></span><b id="intervalMax"></b><small id="maxTime"></small></div>
+        </div>
+        <p><span data-i18n="intervalHint"></span> <span id="energyHint" data-i18n="energyHint"></span></p>
+      </section>
       <div id="bodyTable">
         <h3 id="tableCaption"></h3>
         <div class="table-wrap">

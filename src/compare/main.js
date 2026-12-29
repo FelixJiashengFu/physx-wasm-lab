@@ -1,9 +1,10 @@
 import { profiles } from './catalog.js';
 import { options, scene } from './protocol.js';
-import { csv, series, setup, stackStatus, summary } from './results.js';
+import { csv, setup, stackStatus, summary } from './results.js';
 import { translate } from './i18n.js';
 import { runProfile } from './runner.js';
-import { makeView, plot } from './replay.js';
+import { makeView } from './replay.js';
+import { inspector } from './inspector.js';
 import { warpUrl } from './link.js';
 
 const $ = id => document.getElementById(id);
@@ -25,13 +26,23 @@ const byId = id => profiles.find(p => p.id === id);
 const group = () => profiles.filter(p => p.dimension === state.dimension);
 const pair = () => [state.left, state.right];
 const format = (n, places = 3) => Number.isFinite(n) ? n.toFixed(places) : '—';
-let active, spec, lines, step = 0, animation = 0, sorted = false, stopped = false;
+let active, spec, step = 0, animation = 0, sorted = false, stopped = false;
+const analysis = inspector(query, jump, () => { seek(step); link(); });
+let initialStep = /^\d{1,6}$/.test(query.get('frame')) ? +query.get('frame') : null;
+function jump(frame) {
+  pause();
+  seek(frame);
+  link();
+}
 
 function link() {
   const params = new URLSearchParams({
     lang, dim: state.dimension, a: state.left, b: state.right, case: state.experiment, ...state.config,
   });
   if (standalone) params.set('view', 'compare');
+  analysis.link(params);
+  if (initialStep !== null) params.set('frame', Math.min(initialStep, spec.steps));
+  else if (!active && !animation && analysis.ready()) params.set('frame', step);
   try { history.replaceState(null, '', '?' + params); } catch { /* file: history may be read-only */ }
   $('home').href = $('workbench').href = standalone ? location.pathname : './index.html';
   $('measure').href = (standalone ? '' : './measure.html') + '?scene=bridge&lang=' + lang;
@@ -45,7 +56,7 @@ function localize() {
   $('lang').textContent = lang === 'en' ? '中文' : 'EN';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-label]')) el.setAttribute('aria-label', t(el.dataset.label));
-  $('notes').replaceChildren(...[1, 2, 3, 4].map(i => {
+  $('notes').replaceChildren(...[1, 2, 3, 4, 5].map(i => {
     const p = document.createElement('p');
     p.textContent = t('note' + i);
     return p;
@@ -82,15 +93,12 @@ function seek(index) {
   step = Math.max(0, Math.min(spec.steps, index));
   $('clock').textContent = (step * spec.dt).toFixed(2) + ' / ' + (spec.steps * spec.dt).toFixed(2) + ' s';
   $('time').value = step;
-  views.forEach(({ view }, i) => {
-    view.draw(step);
-    $(i ? 'valB' : 'valA').textContent = lines[i] ? format(lines[i][step]) + ' m' : '—';
-  });
-  plot($('graph'), spec, lines, step);
+  $('time').setAttribute('aria-valuetext', (step * spec.dt).toFixed(3) + ' s');
+  analysis.draw(step, views);
 }
 
 function play() {
-  if (animation) return pause();
+  if (animation) return jump(step);
   if (step === spec.steps) seek(0);
   let previous = performance.now(), frame = step;
   $('play').setAttribute('aria-label', t('pause'));
@@ -99,27 +107,26 @@ function play() {
     frame += Math.min(150, now - previous) * +$('speed').value / (1000 * spec.dt);
     previous = now;
     if (Math.floor(frame) !== step) seek(Math.floor(frame));
-    if (step >= spec.steps) pause();
+    if (step >= spec.steps) jump(step);
     else animation = requestAnimationFrame(tick);
   }
   animation = requestAnimationFrame(tick);
+  link();
 }
 
 function showRecording(rewind = false) {
   pause();
   const id = state.experiment;
   spec = scene(id, state.dimension, state.config);
-  lines = pair().map(engine => series(results.get(engine), id));
+  analysis.load(spec, pair(), results, t);
   for (const el of document.querySelectorAll('[data-case]')) el.setAttribute('aria-pressed', el.dataset.case === id);
-  $('signal').textContent = t(id + 'Series') + ' (m)';
-  $('caption').textContent = t(id + 'Caption');
   $('warpNote').hidden = !pair().includes('warp');
   $('time').max = spec.steps;
-  for (const button of ['play', 'time', 'restart', 'speed']) $(button).disabled = !lines.some(Boolean);
+  for (const button of ['play', 'time', 'restart', 'speed']) $(button).disabled = !analysis.ready();
   for (const { key, view, panel } of views) {
     const p = byId(state[key]), row = results.get(p.id);
     const data = row?.frames?.[id];
-    panel.querySelector('.version').textContent = p.type + ' · ' + p.version;
+    panel.querySelector('.version').textContent = p.type + ' · ' + p.version + (row?.retained ? ' · ' + t('retained') : '');
     const msg = panel.querySelector('.message');
     msg.hidden = !!data;
     msg.textContent = row?.error ? t('failed') + ' · ' + row.error
@@ -185,6 +192,11 @@ function board() {
     label.textContent = p.name;
     const version = document.createElement('small');
     version.textContent = p.type + ' · ' + p.version;
+    if (row?.recordedAt) version.title = row.recordedAt;
+    if (row?.retained) {
+      version.className = 'retained';
+      version.textContent += ' · ' + t('retained');
+    }
     label.append(version);
     cell.append(label);
     const cost = addCell(tr, format(timing?.medianMs), 'cost');
@@ -215,7 +227,13 @@ async function run(ids, autoPlay = true) {
   pause();
   $('progress').max = ids.length;
   $('progress').value = 0;
-  for (const id of ids) results.delete(id);
+  // Hold the previous row until a fresh recording is available. Cancelling
+  // a batch should keep the profiles it never reached.
+  const previous = new Map();
+  for (const id of ids) {
+    if (results.has(id)) previous.set(id, results.get(id));
+    results.delete(id);
+  }
   for (const [index, id] of ids.entries()) {
     // Give the browser a rendering turn to retire the previous worker and
     // release its WASM memory. No waiting is included in the timed samples.
@@ -236,18 +254,26 @@ async function run(ids, autoPlay = true) {
           $('status').textContent = prefix + info;
         },
       });
-      results.set(id, row);
+      results.set(id, { ...row, recordedAt: new Date().toISOString() });
     } catch (error) {
       if (controller.signal.aborted) break;
-      results.set(id, { id, error: error.message.split('\n')[0].slice(0, 180) });
+      results.set(id, { id, error: error.message.split('\n')[0].slice(0, 180), recordedAt: new Date().toISOString() });
     }
+    previous.delete(id);
     $('progress').value = index + 1;
   }
   stopped = controller.signal.aborted;
+  if (stopped) {
+    for (const [id, row] of previous) if (!results.has(id)) results.set(id, { ...row, retained: true });
+  }
   active = null;
   board();
   showRecording(true);
-  if (autoPlay && !stopped && lines.some(Boolean) && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+  if (initialStep !== null) {
+    const frame = initialStep;
+    initialStep = null;
+    jump(frame);
+  } else if (autoPlay && !stopped && analysis.ready() && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
 }
 
 function selectEngine(key, id) {
@@ -308,8 +334,8 @@ for (const key of Object.keys(options)) $(key).onchange = () => {
 };
 for (const { key, select } of views) select.onchange = () => selectEngine(key, select.value);
 $('play').onclick = play;
-$('restart').onclick = () => { pause(); seek(0); };
-$('time').oninput = () => { pause(); seek(+$('time').value); };
+$('restart').onclick = () => jump(0);
+$('time').oninput = () => jump(+$('time').value);
 $('sort').onclick = () => { sorted = !sorted; board(); };
 $('pair').onclick = () => run(pair());
 $('group').onclick = () => run(group().map(p => p.id));

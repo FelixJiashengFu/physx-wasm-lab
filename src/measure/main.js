@@ -1087,8 +1087,10 @@ function setupQuery() {
   q.set('rate', state.timeScale);
   return q;
 }
-$('share').onclick = () => {
+$('share').onclick = () => shareSetup();
+function shareSetup(extras = {}) {
   const q = setupQuery();
+  for (const [key, value] of Object.entries(extras)) q.set(key, value);
   const url = new URL(location.href);
   url.hash = '';
   url.search = q;
@@ -1099,7 +1101,7 @@ $('share').onclick = () => {
   $('invalidLink').hidden = true;
   $('shareModal').showModal();
   $('link').select();
-};
+}
 $('loadLink').onclick = () => {
   // Use parameters only. Never navigate to a pasted host, path or protocol.
   const query = new URLSearchParams($('link').value.trim().split('?').at(-1).split('#')[0]);
@@ -1176,11 +1178,11 @@ function resizeStage() {
 new ResizeObserver(resizeStage).observe($('stage'));
 resizeStage();
 
-bindSweep(() => ({
+const restoreSweep = bindSweep(() => ({
   scene: state.currentScene, values: { ...configs[state.currentScene] }, lang: state.lang,
   playing: !state.paused, gravity: bridge.gravityY, iterations: bridge.solverPosIters,
   friction: Number(fricSlider.value), restitution: Number(restSlider.value),
-}), () => pauseBtn.click(), () => pauseBtn.click());
+}), () => pauseBtn.click(), () => pauseBtn.click(), shareSetup);
 
 await bridge.init();
 for (const input of [...physicsSliders, ...Object.values(sceneSliders).flat()]) {
@@ -1200,4 +1202,5 @@ setTool('probe');
 applyLanguage();
 loadPreset(firstId, initial.get('solver') === 'PGS' ? 'PGS' : 'TGS');
 loadingOverlay.classList.add('hidden');
+restoreSweep(initial);
 requestAnimationFrame(animate);

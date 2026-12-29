@@ -5,13 +5,14 @@ import { vectors } from './runtime.js';
 export const MYR = Math.sqrt((3.08567758e20) ** 3 / 1.3271244e31) / 3.15576e13;
 export const DT = 1 / 120, PASSAGE = 360, END = 960, SAMPLE = 6;
 export const counts = [4096, 16384, 32768, 65536];
-export const defaults = { stars: 32768, peri: 14, ratio: 0.8, tilt: 25 };
+export const refinements = [1, 2, 4];
+export const defaults = { stars: 32768, peri: 14, ratio: 0.8, tilt: 25, substeps: 1 };
 export const timeAt = frame => (frame - PASSAGE) * DT * MYR;
 
 export function settings(input = {}) {
   const read = (key, min, max, step) => {
     const value = Number(input[key]);
-    return input[key] !== '' && Number.isFinite(value) && value >= min && value <= max
+    return String(input[key] ?? '').trim() !== '' && Number.isFinite(value) && value >= min && value <= max
       ? Math.round(value * step) / step : defaults[key];
   };
   return {
@@ -19,6 +20,7 @@ export function settings(input = {}) {
     peri: read('peri', 8, 28, 1),
     ratio: read('ratio', 0.25, 1.5, 20),
     tilt: read('tilt', 0, 180, 1),
+    substeps: refinements.includes(+input.substeps) ? +input.substeps : defaults.substeps,
   };
 }
 
@@ -54,24 +56,30 @@ function measure(x, frame, { positions, separation }) {
     primaryPct: outerA * 300 / split, companionPct: outerB * 300 / split };
 }
 
-export function encounter(wasm, input) {
+export function encounter(wasm, input, { checkpoints = true } = {}) {
   const config = settings(input);
-  const { stars, ratio, tilt } = config;
+  const { stars, ratio, tilt, substeps } = config;
   if (stars > wasm.maxStars()) throw Error('Warp particle limit exceeded');
   const x = vectors(wasm, 'positions', stars), v = vectors(wasm, 'velocities', stars);
-  const path = Array.from({ length: END + 1 }, (_, i) => orbit(config, i));
+  // The physical clock and sampling grid are independent of refinement.
+  // Evaluate the prescribed centres at each substep, never interpolate a
+  // chord between outer frames during closest passage.
+  const centres = Array.from({ length: END * substeps + 1 }, (_, i) => orbit(config, i / substeps));
+  const path = substeps === 1 ? centres : centres.filter((_, i) => i % substeps === 0);
+  const h = DT / substeps;
   const snapshots = [], samples = [];
   let frame = 0;
   wasm.seed(stars, ratio, tilt * Math.PI / 180, ...path[0].positions, ...path[0].velocities);
   function record() {
     if (frame % SAMPLE === 0) samples[frame / SAMPLE] = measure(x, frame, path[frame]);
-    if (frame % 120 === 0) snapshots[frame / 120] ??= { x: x.slice(), v: v.slice() };
+    if (checkpoints && frame % 120 === 0) snapshots[frame / 120] ??= { x: x.slice(), v: v.slice() };
   }
   record();
   // A seek has a bounded work budget per call. Let the page draw and handle
   // cancellation between batches. Checkpoints include velocities for exact replay.
   function move(target, budget = END) {
     if (!Number.isInteger(target) || target < 0 || target > END) throw RangeError('Invalid frame');
+    if (!checkpoints && target < frame) throw RangeError('Cannot rewind a forward-only run');
     const index = Math.min(Math.floor(target / 120), snapshots.length - 1);
     if (target < frame || index * 120 > frame) {
       x.set(snapshots[index].x);
@@ -80,7 +88,10 @@ export function encounter(wasm, input) {
     }
     const until = Math.min(target, frame + budget);
     while (frame < until) {
-      wasm.tide(stars, ratio, DT, ...path[frame].positions, ...path[frame + 1].positions);
+      const start = frame * substeps;
+      for (let i = start; i < start + substeps; i++) {
+        wasm.tide(stars, ratio, h, ...centres[i].positions, ...centres[i + 1].positions);
+      }
       frame++;
       record();
     }
@@ -94,10 +105,13 @@ export function encounter(wasm, input) {
 }
 
 export function csv(model) {
-  const { stars, peri, ratio, tilt } = model.config;
-  const header = 'frame,time_Myr,separation_kpc,primary_outside_15kpc_pct,companion_outside_15kpc_pct,stars,peri_kpc,mass_ratio,tilt_deg';
+  const { stars, peri, ratio, tilt, substeps } = model.config;
+  // Preserve the original single-run CSV at the default rate.
+  const extra = substeps === 1 ? [] : [substeps, DT * MYR / substeps];
+  const header = 'frame,time_Myr,separation_kpc,primary_outside_15kpc_pct,companion_outside_15kpc_pct,stars,peri_kpc,mass_ratio,tilt_deg' +
+    (extra.length ? ',substeps,step_Myr' : '');
   const rows = model.samples.slice(0, Math.floor(model.frame / SAMPLE) + 1);
   if (model.frame % SAMPLE) rows.push(model.metric);
   return [header, ...rows.map(m => [m.frame, m.timeMyr, m.separationKpc, m.primaryPct, m.companionPct,
-    stars, peri, ratio, tilt].join(','))].join('\r\n') + '\r\n';
+    stars, peri, ratio, tilt, ...extra].join(','))].join('\r\n') + '\r\n';
 }
