@@ -57,7 +57,7 @@ export async function inspectTilts(page, download, ready, full) {
   if (full) {
     const table = (await download(page, '#scanCsv')).toString('utf8').trim().split('\r\n');
     assert.equal(table.length, 2416);
-    assert.match(table.at(-1), /^180,960,.*32768,14,0.8$/);
+    assert.match(table.at(-1), /^180,960,.*32768,14,0.8,1$/);
     assert.match(await text('#scanStats'), /39.30%.*8.44%.*30.87/);
   }
   await page.locator('#scanTime').press('Home');
@@ -96,6 +96,15 @@ export async function inspectTilts(page, download, ready, full) {
     assert.equal(await page.locator('#scanRows button').count(), 0);
     assert.ok(await page.locator('#scanResults').isHidden());
   }
+  await page.locator('#stars').selectOption('4096');
+  await page.locator('#substeps').selectOption('4');
+  await ready(480);
+  assert.match(await page.locator('#command').textContent(), /--substeps 4 --stars 4096/);
+  assert.equal(new URL(page.url()).searchParams.get('substeps'), '4');
   await click('#single');
   await ready(480);
+  if (full) {
+    const row = (await download(page, '#csv')).toString('utf8').trim().split('\r\n').at(-1);
+    assert.match(row, /^480,.*4,0.098/);
+  }
 }

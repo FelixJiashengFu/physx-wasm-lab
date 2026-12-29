@@ -35,6 +35,6 @@ test('all scan rows match direct flybys and a tilt change leaves the primary dis
   assert.ok(gap > 1);
   const csv = scanCsv(config, rows).trim().split('\r\n');
   assert.equal(csv.length, rows.length * columns + 1);
-  assert.match(csv.at(-1), /^180,960,.*4096,18,1.15$/);
+  assert.match(csv.at(-1), /^180,960,.*4096,18,1.15,1$/);
   assert.doesNotMatch(csv.join(''), /NaN|undefined|Infinity/);
 });

@@ -29,9 +29,13 @@ def references():
           return { spec, data: Array.from(capture(create, spec)) };
         });
         const instantiate = await runtime.loadWarp(wasmBinary);
-        const model = encounter(instantiate(), {});
-        model.move(END);
-        console.log(JSON.stringify({ recordings, samples: model.samples }));
+        const flybys = [{}, { stars: 4096, tilt: 155, substeps: 2 },
+          { stars: 4096, peri: 9, tilt: 135, ratio: 1.25, substeps: 4 }].map(config => {
+          const model = encounter(instantiate(), config);
+          model.move(END);
+          return { config, samples: model.samples };
+        });
+        console.log(JSON.stringify({ recordings, flybys }));
     """, cwd=ROOT, capture_output=True, check=True, text=True)
     return json.loads(result.stdout)
 
@@ -76,11 +80,14 @@ def check(device, reference):
             observed.append([100 * np.mean(np.linalg.norm(first - a, axis=1) > 1.5),
                              100 * np.mean(np.linalg.norm(second - b, axis=1) > 1.5)])
 
-        x, v = native.simulate(device, sample=record)
-        np.testing.assert_equal(np.isfinite(x).all() and np.isfinite(v).all(), True)
-        ref = np.array([[row["primaryPct"], row["companionPct"]] for row in reference["samples"]])
-        np.testing.assert_allclose(observed, ref, rtol=0, atol=0.05)
-        print(device, len(ref), "flyby samples, max difference (percentage points)", np.max(abs(observed - ref)))
+        for flyby in reference["flybys"]:
+            observed.clear()
+            x, v = native.simulate(device, sample=record, **flyby["config"])
+            np.testing.assert_equal(np.isfinite(x).all() and np.isfinite(v).all(), True)
+            ref = np.array([[row["primaryPct"], row["companionPct"]] for row in flyby["samples"]])
+            np.testing.assert_allclose(observed, ref, rtol=0, atol=0.05)
+            print(device, flyby["config"], len(ref), "flyby samples, max difference (percentage points)",
+                  np.max(abs(observed - ref)))
 
 
 if __name__ == "__main__":

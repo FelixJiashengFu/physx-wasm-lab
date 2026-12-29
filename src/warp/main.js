@@ -1,7 +1,7 @@
 import { loadWarp } from './runtime.js';
 import { flybys, pairedCsv, comparisonTilt } from './paired.js';
 import { labelledPair } from './export.js';
-import { counts, defaults, END, PASSAGE, settings, timeAt, csv } from './encounter.js';
+import { counts, defaults, END, PASSAGE, settings, timeAt, csv, refinements, DT, MYR } from './encounter.js';
 import { sky } from './sky.js';
 import { createScan } from './scan-ui.js';
 import { frameAt, plot } from './graph.js';
@@ -79,7 +79,7 @@ function controls() {
 function play(value) {
   playing = value;
   previous = carry = 0;
-  if (value && target === END) target = 0;
+  if (value && target === END && model.frame === END && (!peer || peer.frame === END)) target = 0;
   label($('play'), value ? 'pause' : 'play');
   $('play').querySelector('path').setAttribute('d', value ? 'M5 4H10V20H5ZM14 4H19V20H14Z' : 'M6 4 20 12 6 20Z');
   link();
@@ -88,13 +88,17 @@ function play(value) {
 
 function seek(frame) {
   target = Math.min(END, Math.max(0, Math.round(frame) || 0));
-  if (model.frame !== target) busy(true);
+  if (model.frame !== target || (peer && peer.frame !== target)) busy(true);
   play(false);
 }
 
 function busy(value) {
   $('loading').hidden = !value;
-  if (value && $('loading').textContent !== t('seeking')) $('loading').textContent = t('seeking');
+  if (value) {
+    const frame = Math.min(model?.frame ?? 0, peer?.frame ?? END, target);
+    const label = t('seeking') + ' · ' + frame + ' / ' + target;
+    if ($('loading').textContent !== label) $('loading').textContent = label;
+  }
   if ($('csv').disabled !== value) $('csv').disabled = $('png').disabled = value;
 }
 
@@ -111,7 +115,8 @@ function change(options, reference = versus) {
 }
 
 function command(tilt) {
-  return 'python examples/warp_lab/native.py --device cuda --stars ' + config.stars +
+  const steps = config.substeps > 1 ? ' --substeps ' + config.substeps : '';
+  return 'python examples/warp_lab/native.py --device cuda' + steps + ' --stars ' + config.stars +
     ' --peri ' + config.peri + ' --ratio ' + config.ratio + ' --tilt ' + tilt + ' --steps ' + model.frame;
 }
 
@@ -143,13 +148,13 @@ function paint() {
 function tick(now) {
   pending = 0;
   if (!model) return;
-  if (playing && model.frame === target && previous) {
+  if (playing && model.frame === target && (!peer || peer.frame === target) && previous) {
     carry += Math.max(0, Math.min(100, now - previous)) * .06 * +$('speed').value;
     target = Math.min(END, target + Math.floor(carry));
     carry %= 1;
   }
   previous = now;
-  const budget = Math.min(32, Math.floor(720000 / config.stars / (peer ? 2 : 1)));
+  const budget = Math.min(32, Math.ceil(720000 / config.stars / config.substeps / (peer ? 2 : 1)));
   const ready = worlds.move(target, budget);
   busy(!ready);
   if (ready) paint();
@@ -163,7 +168,8 @@ function invalidate() {
 
 function download(blob, extension, frame) {
   const a = document.createElement('a');
-  a.download = (peer ? 'warp-pair-' : 'warp-flyby-') + frame + '.' + extension;
+  const rate = config.substeps > 1 ? '-' + config.substeps + 'x' : '';
+  a.download = (peer ? 'warp-pair-' : 'warp-flyby-') + frame + rate + '.' + extension;
   a.href = URL.createObjectURL(blob);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -196,7 +202,9 @@ function bind() {
     if (!peer) change(config, config.tilt > 90 ? 25 : 155);
   };
   $('vs').oninput = () => change(config, +$('vs').value);
-  $('stars').onchange = () => change({ ...config, stars: +$('stars').value });
+  for (const key of ['stars', 'substeps']) {
+    $(key).onchange = () => change({ ...config, [key]: +$(key).value });
+  }
   $('paths').onchange = invalidate;
   $('resetView').onclick = () => view.reset();
   $('topView').onclick = () => view.reset(true);
@@ -230,6 +238,7 @@ function bind() {
 async function start() {
   target = Math.max(0, Math.min(END, Math.round(+params.get('frame')) || 0));
   $('stars').replaceChildren(...counts.map(n => new Option(n.toLocaleString('en-US'), n)));
+  $('substeps').replaceChildren(...refinements.map(n => new Option(n + ' × ' + (DT * MYR / n).toFixed(3) + ' Myr', n)));
   $('lang').onclick = () => {
     lang = lang === 'zh' ? 'en' : 'zh';
     try { localStorage.setItem('physx-lang', lang); } catch { /* optional */ }

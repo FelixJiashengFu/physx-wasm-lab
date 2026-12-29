@@ -5,7 +5,7 @@ const labels = {
   scanTitle: ['倾角扫描', 'Tilt sweep'], scanRun: ['扫描 15 个倾角', 'Run 15 tilts'],
   scanCsv: ['扫描 CSV ↓', 'Sweep CSV ↓'], scanStop: ['停止扫描', 'Stop sweep'],
   scanResume: ['继续扫描', 'Resume sweep'], scanAgain: ['重新扫描', 'Run again'],
-  scanHint: ['固定当前近心距、质量比和粒子数，计算不同倾角下伴星系 B 距原中心超过 15 kpc 的粒子占比。每个倾角采样 161 次。', 'Keep the current closest approach, mass ratio and tracer count fixed. Each of 15 tilts yields 161 samples of the companion fraction beyond 15 kpc.'],
+  scanHint: ['固定近心距、质量比、粒子数和步长，计算不同倾角下伴星系 B 距原中心超过 15 kpc 的粒子占比。每个倾角采样 161 次。', 'Hold the closest approach, mass ratio, tracer count and integration step fixed. Each of 15 tilts yields 161 samples of the companion fraction beyond 15 kpc.'],
   scanAt: ['取样时刻', 'Sample time'], angle: ['倾角', 'Tilt'], fraction: ['B 占比', 'B share'],
   scanBusy: ['正在计算', 'Computing'], scanReady: ['已完成', 'Complete'], scanStopped: ['已暂停', 'Paused'],
   scanChanged: ['初始条件已更改，请重新扫描。', 'Conditions changed. Run a new sweep for this setup.'],
@@ -25,6 +25,7 @@ const labels = {
   conditions: ['初始条件', 'Initial conditions'], reset: ['重置', 'Reset'],
   orientation: ['伴星系盘面朝向', 'Companion disk orientation'],
   prograde: ['顺行', 'Prograde'], polar: ['极向', 'Polar'], retrograde: ['逆行', 'Retrograde'],
+  substeps: ['每帧积分', 'Steps per frame'],
   stars: ['示踪粒子数', 'Tracer count'], peri: ['近心距', 'Closest approach'],
   ratio: ['质量比 B / A', 'Mass ratio B / A'], tilt: ['伴星系倾角', 'Companion tilt'],
   paths: ['显示星系中心轨道', 'Show centre orbits'],
@@ -37,14 +38,14 @@ const labels = {
   runPair: ['对比 PhysX 与 Warp →', 'Compare PhysX and Warp →'],
   method: ['模型、快捷键与原生 CUDA 复算', 'Model, shortcuts and native CUDA run'],
   physics: ['两个星系中心沿抛物线绕质心掠过。粒子最初绕各自中心近圆运动，随后同时受两个星系的引力作用。蓝色和橙色始终代表粒子最初所属的星系。', 'The two centres follow a parabolic encounter about their barycentre. Tracers start on nearly circular orbits around their own centres, then feel both gravitational fields. Blue and orange track the original disks.'],
-  units: ['主星系质量为 10¹¹ 个太阳质量，长度单位为 10 kpc。软化长度为 1.2 kpc，采用速度 Verlet 积分，每步约 0.393 Myr。图表每 6 步采样，CSV 含当前帧。', 'The primary has 10¹¹ solar masses. One length unit is 10 kpc and softening is 1.2 kpc. Velocity Verlet advances about 0.393 Myr per step. The chart samples every six steps. CSV includes the current frame.'],
+  units: ['主星系质量为 10¹¹ 个太阳质量，长度单位为 10 kpc。软化长度为 1.2 kpc，每帧约 0.393 Myr，可用 1、2 或 4 次速度 Verlet 积分推进。图表每 6 帧采样，CSV 含当前帧。', 'The primary has 10¹¹ solar masses. One length unit is 10 kpc and softening is 1.2 kpc. Each frame spans about 0.393 Myr in one, two or four velocity Verlet steps. The chart samples every six frames. CSV includes the current frame.'],
   scope: ['示踪粒子不相互作用，也不改变星系中心的轨道。模型可展示潮汐尾与星桥，不含气体、动力摩擦和星系并合。', 'Massless tracers do not interact with each other or alter the prescribed orbit. This model illustrates tidal tails and bridges. It omits gas, dynamical friction and mergers.'],
   keyboard: ['按 P 播放或暂停，逗号和句点逐帧前后移动，按 C 恢复视角。用方向键调整时间轴或曲线。', 'P plays or pauses. Comma and period step backward and forward. C resets the view. Use the arrow keys on the timeline or plot.'],
   native: ['在项目根目录安装 examples/warp_lab/requirements.txt 中的依赖后，运行下面的命令即可用相同参数在 CUDA 上复算。也可以把 cuda 改为 cpu。', 'After installing the dependencies in examples/warp_lab/requirements.txt, run this command from the repository root with the current parameters. Replace cuda with cpu for a native CPU run.'],
   source: ['查看 Warp 内核与构建脚本 ↗', 'Warp kernels and build script ↗'],
   exportCsv: ['下载测量数据 CSV', 'Download measurements as CSV'], exportPng: ['保存星系图 PNG', 'Save the star field as PNG'],
   error: ['无法加载 Warp。请检查浏览器是否支持 WebAssembly，或使用完整离线版。', 'Could not load Warp. Check WebAssembly support or use the standalone edition.'],
-  seeking: ['正在重算…', 'Recomputing…'],
+  seeking: ['正在重算', 'Recomputing'],
 };
 
 export function warpText(lang) {

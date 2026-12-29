@@ -23,11 +23,11 @@ export function extremes(rows, column) {
 }
 
 export function scanCsv(config, rows) {
-  const lines = ['tilt_deg,frame,time_Myr,separation_kpc,primary_outside_15kpc_pct,companion_outside_15kpc_pct,stars,peri_kpc,mass_ratio'];
+  const lines = ['tilt_deg,frame,time_Myr,separation_kpc,primary_outside_15kpc_pct,companion_outside_15kpc_pct,stars,peri_kpc,mass_ratio,substeps'];
   for (const { tilt, samples } of rows) {
     for (const s of samples) {
       lines.push([tilt, s.frame, timeAt(s.frame), s.separationKpc, s.primaryPct, s.companionPct,
-        config.stars, config.peri, config.ratio].join(','));
+        config.stars, config.peri, config.ratio, config.substeps ?? 1].join(','));
     }
   }
   return lines.join('\r\n') + '\r\n';

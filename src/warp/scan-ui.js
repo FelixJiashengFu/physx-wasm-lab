@@ -59,7 +59,7 @@ export function createScan(binary, pause, open) {
     $('scanResults').hidden = rows.length === 0;
     $('scanStatus').textContent = status ? t(status) + (['scanChanged', 'scanError'].includes(status) ? '' :
       '  ' + rows.length + ' / ' + angles.length + '  ·  ' + config.stars.toLocaleString('en-US') +
-      '  ·  ' + config.peri + ' kpc  ·  B/A ' + config.ratio.toFixed(2)) : '';
+      '  ·  ' + config.peri + ' kpc  ·  B/A ' + config.ratio.toFixed(2) + '  ·  ' + config.substeps + '×') : '';
     selectTime();
   }
 
@@ -69,6 +69,7 @@ export function createScan(binary, pause, open) {
     const angle = document.createElement('span');
     angle.textContent = row.tilt + '°';
     const bar = document.createElement('span');
+    bar.className = 'colour-strip';
     const strip = document.createElement('canvas');
     strip.width = columns;
     strip.height = 1;
@@ -160,7 +161,7 @@ export function createScan(binary, pause, open) {
   $('scanCsv').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([scanCsv(config, rows)], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'warp-tilts-' + config.stars + '-' + config.peri + 'kpc-' + config.ratio + '.csv';
+    a.download = 'warp-tilts-' + config.stars + '-' + config.peri + 'kpc-' + config.ratio + '-' + config.substeps + 'x.csv';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   };

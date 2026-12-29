@@ -36,14 +36,14 @@ test('paired seeks have independent memory, reuse the control and match isolated
   const last = csv.at(-1).split(',').map(Number);
   assert.equal(last[0], 601);
   assert.equal(last[8], last[9]);
-  assert.equal(last.at(-1), model.metric.companionPct - isolated.metric.companionPct);
-  assert.ok(last.at(-1) > 20);
+  assert.equal(last.at(-2), model.metric.companionPct - isolated.metric.companionPct);
+  assert.ok(last.at(-2) > 20);
   worlds.set(input, 25);
   assert.equal(worlds.model, model);
   assert.throws(() => pairedCsv(model, worlds.peer), /Unmatched/);
   worlds.move(601);
   assert.deepEqual(worlds.peer.x, model.x);
-  assert.ok(pairedCsv(model, worlds.peer).trim().split('\r\n').slice(1).every(row => row.endsWith(',0')));
+  assert.ok(pairedCsv(model, worlds.peer).trim().split('\r\n').slice(1).every(row => row.endsWith(',0,1')));
   worlds.set({ ...defaults, stars: 4096, peri: 12 }, 155);
   assert.notEqual(worlds.model, model);
   assert.equal(worlds.peer.config.peri, 12);
