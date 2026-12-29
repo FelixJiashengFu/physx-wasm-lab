@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
+import { inspectTilts } from './warp-inspector.mjs';
 import { launch, serve } from '../scripts/compare-browser.mjs';
 
 const file = new URL('../dist/PhysX-Lab.html', import.meta.url).href;
@@ -94,6 +95,7 @@ async function verify(browser, offline, full) {
     await click('details summary');
     await click('#lang');
   }
+  await inspectTilts(page, download, ready, full);
   for (const w of [320, 390, 540, 768, 820, 1024, 1440]) {
     await page.setViewportSize({ width: w, height: 850 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), w);
@@ -145,6 +147,11 @@ async function withoutWebGL() {
     const after = await download(page, '#png');
     assert.ok(before.length > 15000 && after.length > 15000);
     assert.notDeepEqual(before, after);
+    await page.locator('#paired').click();
+    await page.locator('#png:enabled').waitFor();
+    assert.match(await page.locator('#runTwo').innerText(), /155°/);
+    const both = await download(page, '#png');
+    assert.notDeepEqual(both, after);
     await page.route('**/warp.wasm', route => route.fulfill({ status: 404, body: '' }));
     await page.reload();
     await page.getByText(/Could not load Warp/).waitFor();

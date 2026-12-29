@@ -54,7 +54,7 @@ function measure(x, frame, { positions, separation }) {
     primaryPct: outerA * 300 / split, companionPct: outerB * 300 / split };
 }
 
-export function encounter(wasm, input) {
+export function encounter(wasm, input, { checkpoints = true } = {}) {
   const config = settings(input);
   const { stars, ratio, tilt } = config;
   if (stars > wasm.maxStars()) throw Error('Warp particle limit exceeded');
@@ -65,13 +65,14 @@ export function encounter(wasm, input) {
   wasm.seed(stars, ratio, tilt * Math.PI / 180, ...path[0].positions, ...path[0].velocities);
   function record() {
     if (frame % SAMPLE === 0) samples[frame / SAMPLE] = measure(x, frame, path[frame]);
-    if (frame % 120 === 0) snapshots[frame / 120] ??= { x: x.slice(), v: v.slice() };
+    if (checkpoints && frame % 120 === 0) snapshots[frame / 120] ??= { x: x.slice(), v: v.slice() };
   }
   record();
   // A seek has a bounded work budget per call. Let the page draw and handle
   // cancellation between batches. Checkpoints include velocities for exact replay.
   function move(target, budget = END) {
     if (!Number.isInteger(target) || target < 0 || target > END) throw RangeError('Invalid frame');
+    if (!checkpoints && target < frame) throw RangeError('Cannot rewind a forward-only run');
     const index = Math.min(Math.floor(target / 120), snapshots.length - 1);
     if (target < frame || index * 120 > frame) {
       x.set(snapshots[index].x);

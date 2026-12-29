@@ -7,7 +7,7 @@ export function frameAt(canvas, event) {
   return Math.round(END * Math.max(0, Math.min(1, (event.clientX - x - left) / (width - left - right))));
 }
 
-export function plot(canvas, model, current) {
+export function plot(canvas, model, current, peer, other) {
   const c = canvas.getContext('2d');
   const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio);
   if (!w || !h) return;
@@ -18,8 +18,14 @@ export function plot(canvas, model, current) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, w, h);
   const x = frame => left + frame / END * (w - left - right);
-  const ceiling = model.samples.some(s => s.primaryPct > 50 || s.companionPct > 50) ||
-    Math.max(current.primaryPct, current.companionPct) > 50 ? 100 : 50;
+  const lines = peer
+    ? [[model, current, 'companionPct', '#c95308', []], [peer, other, 'companionPct', '#087969', [6, 4]]]
+    : [[model, current, 'primaryPct', '#205af1', []], [model, current, 'companionPct', '#c95308', [6, 4]]];
+  // Never draw cached future values after a rewind. This also keeps both
+  // curves at the same timestamp after changing just one tilt.
+  const last = Math.floor(current.frame / SAMPLE);
+  const ceiling = lines.some(([run, metric, key]) =>
+    metric[key] > 50 || run.samples.some((s, i) => i <= last && s[key] > 50)) ? 100 : 50;
   const y = pct => 8 + (h - 32) * (1 - pct / ceiling);
   const rule = (x1, y1, x2, y2, color) => {
     c.strokeStyle = color;
@@ -41,18 +47,19 @@ export function plot(canvas, model, current) {
   rule(x(PASSAGE), 0, x(PASSAGE), h - 20, '#627695');
   c.setLineDash([]);
   rule(x(current.frame), 0, x(current.frame), h - 20, '#7a8da6');
-  for (const [key, color, dash] of [['primaryPct', '#205af1', []], ['companionPct', '#c95308', [6, 4]]]) {
+  for (const [run, metric, key, color, dash] of lines) {
     c.lineWidth = 2;
     c.strokeStyle = c.fillStyle = color;
     c.setLineDash(dash);
     c.beginPath();
-    for (const s of model.samples) c.lineTo(x(s.frame), y(s[key]));
-    if (current.frame > model.samples.at(-1).frame && current.frame % SAMPLE) {
-      c.lineTo(x(current.frame), y(current[key]));
+    for (let i = 0; i <= last; i++) {
+      const s = run.samples[i];
+      c.lineTo(x(s.frame), y(s[key]));
     }
+    if (metric.frame % SAMPLE) c.lineTo(x(metric.frame), y(metric[key]));
     c.stroke();
     c.setLineDash([]);
-    c.beginPath(); c.arc(x(current.frame), y(current[key]), 3.4, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x(metric.frame), y(metric[key]), 3.4, 0, Math.PI * 2); c.fill();
     c.lineWidth = 1;
   }
 }

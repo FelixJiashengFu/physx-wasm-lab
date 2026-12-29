@@ -58,7 +58,10 @@ async function startLab() {
       };
     }
     // This is the same payload used by the Warp comparison worker.
-    if (view === warp) globalThis.labWarpWasm = await unpack('vendor/engines/warp.wasm').arrayBuffer();
+    if (view === warp) {
+      globalThis.labWarpWasm = await unpack('vendor/engines/warp.wasm').arrayBuffer();
+      globalThis.labScanSource = warp.scan;
+    }
     await import(view.entry);
   } finally {
     for (const url of Object.values(imports)) URL.revokeObjectURL(url);
@@ -80,6 +83,12 @@ const measure = view('measure.html', 'lab/src/measure/main.js', 'src/measure/sty
 const compare = view('compare.html', 'lab/src/compare/main.js', 'src/compare/styles.css');
 const warp = view('warp.html', 'lab/src/warp/main.js', 'src/warp/styles.css');
 warp.css = compare.css + '\n' + warp.css;
+// file: workers cannot import relative module paths. Ship the same scan
+// and WASM host code as a self-contained worker, with no remote requests.
+warp.scan = (await build({
+  entryPoints: [fileURLToPath(file('src/warp/scan-worker.js'))],
+  bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020',
+})).outputFiles[0].text;
 const logo = dataUri('assets/mark.svg', 'image/svg+xml');
 // Prefix symbol IDs so fragment references cannot collide with control IDs.
 const sprite = read('vendor/icons/sprite.svg')
@@ -104,7 +113,7 @@ for (const dir of ['src', 'vendor/three']) {
   for (const relative of readdirSync(file(dir), { recursive: true })) {
     if (!relative.endsWith('.js')) continue;
     const name = relative.replaceAll('\\', '/');
-    if (name.startsWith('compare/adapters/') || name === 'compare/engine-worker.js') continue;
+    if (name.startsWith('compare/adapters/') || name === 'compare/engine-worker.js' || name === 'warp/scan-worker.js') continue;
     const path = dir + '/' + name;
     if (dir === 'vendor/three') {
       const key = name === 'three.module.min.js' ? 'three' : 'three/addons/' + name;

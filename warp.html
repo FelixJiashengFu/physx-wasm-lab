@@ -29,6 +29,10 @@
     <div class="heading">
       <h1 data-t="title"></h1>
       <span class="runtime">NVIDIA Warp <span>1.20.1</span> · WASM</span>
+      <div class="switch mode" role="group" data-label="compareMode">
+        <button id="single" data-t="single" disabled></button>
+        <button id="paired" data-t="paired" disabled></button>
+      </div>
       <div class="exports">
         <button id="csv" data-title="exportCsv" disabled>CSV ↓</button>
         <button id="png" data-title="exportPng" disabled>PNG ↓</button>
@@ -40,6 +44,9 @@
         <div class="sky-labels">
           <span class="primary" data-t="primary"></span>
           <span class="companion" data-t="companion"></span>
+        </div>
+        <div id="pairLabels" hidden>
+          <span id="runOne"></span><span id="runTwo"></span>
         </div>
         <div class="distance"><span id="sceneLabel" data-t="distance"></span><b id="separation"></b></div>
         <div class="scale"><span id="scale"></span><i></i></div>
@@ -73,6 +80,9 @@
           <label><span data-t="tilt"></span><output for="tilt" id="tiltValue"></output>
             <input type="range" min="0" max="180" id="tilt" step="1" data-label="tilt">
           </label>
+          <label id="vsLabel" hidden><span data-t="vsTilt"></span><output for="vs" id="vsValue"></output>
+            <input type="range" min="0" max="180" id="vs" step="1" value="155" data-label="vsTilt">
+          </label>
           <label><span data-t="peri"></span><output for="peri" id="periValue"></output>
             <input type="range" min="8" max="28" id="peri" step="1" data-label="peri">
           </label>
@@ -86,15 +96,19 @@
           <button id="passage" data-t="passage"></button>
           <button id="tails" data-t="tails"></button>
         </div>
-        <p class="hint" data-t="hint"></p>
+        <p id="singleHint" class="hint" data-t="hint"></p>
+        <div id="pairInfo" hidden>
+          <div class="panel-head"><span data-t="diff"></span><b id="diffValue"></b></div>
+          <p class="hint" data-t="pairHint"></p>
+        </div>
       </aside>
       <div class="trace">
         <div class="trace-head">
-          <h2 data-t="signal"></h2>
-          <span class="a-value">A <b id="aValue"></b></span>
-          <span class="b-value">B <b id="bValue"></b></span>
+          <h2 id="signal"></h2>
+          <span class="a-value"><span id="labelA"></span> <b id="aValue"></b></span>
+          <span class="b-value"><span id="labelB"></span> <b id="bValue"></b></span>
         </div>
-        <div class="plot"><canvas id="graph" data-label="graph"></canvas></div>
+        <div class="plot"><canvas id="graph" role="slider" aria-valuemin="0" aria-valuemax="960" tabindex="0"></canvas></div>
         <p id="caption" data-t="caption"></p>
       </div>
     </section>
@@ -102,6 +116,34 @@
       <p data-t="backend"></p>
       <a href="./compare.html?b=warp" id="runPair" data-t="runPair"></a>
     </div>
+    <section id="scan" class="records" aria-labelledby="scanTitle">
+      <div class="row">
+        <h2 id="scanTitle" data-t="scanTitle"></h2>
+        <div class="actions">
+          <button id="scanCsv" disabled data-t="scanCsv"></button>
+          <button id="scanRun" class="solid" disabled data-t="scanRun"></button>
+        </div>
+      </div>
+      <p class="hint" id="scanHint" data-t="scanHint"></p>
+      <p id="scanStatus" role="status"></p>
+      <div id="scanResults" hidden>
+        <div class="scan-key">
+          <label for="scanTime" data-t="scanAt"></label>
+          <output id="scanClock" for="scanTime"></output>
+          <input type="range" id="scanTime" min="0" max="960" step="6" value="600">
+          <span class="colour-scale" aria-hidden="true">0% <i></i> 100%</span>
+        </div>
+        <div class="map-axis" aria-hidden="true">
+          <span data-t="angle"></span><div id="ticks"></div><span data-t="fraction"></span>
+        </div>
+        <div id="scanRows"></div>
+        <div class="scan-summary">
+          <p id="scanStats"></p>
+          <button id="scanCompare" data-t="scanCompare" disabled></button>
+        </div>
+        <p class="hint" data-t="scanHelp"></p>
+      </div>
+    </section>
     <details>
       <summary data-t="method"></summary>
       <div id="notes">
@@ -111,6 +153,7 @@
         <p data-t="keyboard"></p>
         <p data-t="native"></p>
         <code id="command"></code>
+        <code id="peerCommand" hidden></code>
       </div>
       <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/tree/main/examples/warp_lab" target="_blank" rel="noopener" data-t="source"></a>
     </details>
