@@ -39,6 +39,10 @@ export function series(row, id) {
   const frames = row?.frames?.[id];
   if (!frames) return null;
   const count = id === 'stack' ? row.config.count : id === 'collision' ? 2 : 1;
+  return frameSignal(frames, id, count);
+}
+
+export function frameSignal(frames, id, count) {
   const data = [];
   for (let j = 0; j < frames.length; j += count * STRIDE) {
     if (id === 'collision') data.push(frames[j + STRIDE] - frames[j]);

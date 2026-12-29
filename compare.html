@@ -51,6 +51,7 @@
           <div class="engine"><strong>A</strong><select id="a" data-label="left"></select><span class="version"></span></div>
           <div class="stage">
             <canvas data-label="left"></canvas>
+            <div class="body-ring" aria-hidden="true" hidden></div>
             <div class="warning" hidden></div>
             <div class="message" role="status"></div>
             <div class="result"><span class="metric"></span><b></b></div>
@@ -60,6 +61,7 @@
           <div class="engine"><strong>B</strong><select id="b" data-label="right"></select><span class="version"></span></div>
           <div class="stage">
             <canvas data-label="right"></canvas>
+            <div class="body-ring" aria-hidden="true" hidden></div>
             <div class="warning" hidden></div>
             <div class="message" role="status"></div>
             <div class="result"><span class="metric"></span><b></b></div>
@@ -80,11 +82,29 @@
         <select id="speed" data-label="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
       </div>
       <div class="trace">
-        <div class="trace-head">
+        <div class="trace-head analysis-head">
+          <div id="chartModes" class="switch" role="group" data-label="chartMode">
+            <button data-chart="signal" data-t="raw"></button>
+            <button data-chart="gap" data-t="gap" disabled></button>
+            <button data-chart="ideal" data-t="ideal" disabled></button>
+          </div>
           <h2 id="signal"></h2>
-          <span class="a-value">A <b id="valA"></b></span><span class="b-value">B <b id="valB"></b></span>
+          <span class="a-value"><span id="keyA">A</span> <b id="valA"></b></span>
+          <span class="b-value"><span id="keyB">B</span> <b id="valB"></b></span>
         </div>
-        <div class="plot"><canvas id="graph" data-label="graph"></canvas></div>
+        <div class="plot"><canvas id="graph" data-label="graph" role="slider" tabindex="0" aria-valuemin="0"></canvas></div>
+        <div id="inspector" hidden>
+          <div class="stat"><span data-t="currentRms"></span> <b id="rms"></b></div>
+          <div class="cross-controls">
+            <select id="threshold" data-label="threshold">
+              <option value="0.1">0.1 mm</option><option value="1" selected>1 mm</option>
+              <option value="10">10 mm</option><option value="100">100 mm</option>
+            </select>
+            <button id="firstGap"><span data-t="firstGap"></span> <b id="firstAt"></b></button>
+          </div>
+          <button id="peakGap"><span data-t="peakGap"></span> <b id="peakAt"></b></button>
+          <button id="traceCsv" data-t="traceCsv"></button>
+        </div>
         <p id="caption"></p>
         <p id="warpNote" hidden><span data-t="warpNote"></span> <a id="warpExample" href="./warp.html" data-t="warpLab"></a></p>
       </div>

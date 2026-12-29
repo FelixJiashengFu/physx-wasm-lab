@@ -144,6 +144,30 @@ summary { font-size: 15px; font-weight: 630; cursor: pointer }
   .result b { font-size: 14px }
   .row { flex-wrap: wrap }
 }
+.analysis-head, #inspector { flex-wrap: wrap; gap: 8px 14px }
+.analysis-head .switch { padding: 2px; gap: 1px }
+.analysis-head .switch button { padding: 4px 10px; min-height: 28px; font-size: 12px }
+#graph[role=slider] { cursor: crosshair; touch-action: pan-y }
+#inspector { display: flex; align-items: center; margin-block: 10px; font-size: 12px; color: var(--sub) }
+#inspector b { color: var(--ink); font-size: 12px }
+#inspector button, #inspector select { font-size: 12px; padding: 5px 9px; min-height: 32px; gap: 7px }
+#inspector button:not(:disabled) { color: #174ecf }
+#inspector button:disabled { opacity: 1; background: #f4f7fb }
+#inspector .stat { min-width: 150px }
+#inspector .stat b { margin-left: 6px }
+.cross-controls { display: flex }
+#firstGap { border-radius: 0 7px 7px 0; margin-left: -1px }
+#threshold { border-radius: 7px 0 0 7px; font-family: var(--mono) }
+#traceCsv { margin-left: auto }
+.stage { overflow: hidden }
+.body-ring { position: absolute; transform: translate(-50%, -50%); width: 19px; height: 19px; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px #102645, inset 0 0 0 1px #102645; pointer-events: none }
+@media(max-width: 900px) {
+  .analysis-head .switch { flex-basis: 100% }
+  .analysis-head .switch button { flex: 1 }
+  #inspector { gap: 7px }
+  #inspector .stat { min-width: 0 }
+}
 @media(max-width: 700px) {
   .wrap { width: calc(100% - 24px) }
   .top { height: 54px; gap: 16px }
@@ -189,6 +213,14 @@ summary { font-size: 15px; font-weight: 630; cursor: pointer }
   .name button { padding: 3px 6px }
   .name a { font-size: 12px; margin-left: 1px }
   details { padding: 14px 12px }
+}
+@media(max-width: 570px) {
+  .analysis-head h2 { flex-basis: 100% }
+  .analysis-head .switch button { padding-inline: 5px }
+  #inspector .stat { flex: 1 0 100% }
+  #inspector button, #inspector select { padding-inline: 6px; font-size: 11px; gap: 5px }
+  #inspector b { font-size: 11px }
+  #traceCsv { margin-left: 0 }
 }
 @media(max-width: 460px) {
   :lang(en) .top nav #measure { display: none }

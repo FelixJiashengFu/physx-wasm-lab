@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+
+export async function inspectReplay(page, download) {
+  const click = selector => page.locator(selector).click();
+  const text = selector => page.locator(selector).innerText();
+  const frame = async () => Number(await page.locator('#time').inputValue());
+  const lines = (await download(page, '#traceCsv')).trim().split(/\r?\n/);
+  const header = lines.shift().split(',');
+  const records = lines.map(row => Object.fromEntries(row.split(',').map((cell, i) => [header[i], cell])));
+  assert.equal(records.length, 181);
+  assert.equal(records[0].a_vs_ideal_rms_mm, '');
+  assert.equal(records.at(-1).engine_a, 'physx');
+  assert.equal(records.at(-1).engine_b, 'rapier3d');
+  assert.ok(records.every(row => +row.rms_mm <= +row.max_mm + 1e-10));
+  const peak = records.reduce((a, b) => +a.rms_mm >= +b.rms_mm ? a : b);
+  await click('#peakGap');
+  assert.equal(await frame(), +peak.frame);
+  assert.ok(await page.locator('[data-chart=gap][aria-pressed=true]').isVisible());
+  assert.match(await text('#valB'), new RegExp('#' + peak.max_body_1based + '$'));
+  assert.equal(await page.locator('.body-ring:visible').count(), 2);
+  await page.locator('#threshold').selectOption('0.1');
+  await click('#firstGap');
+  const onset = records.findIndex(row => +row.rms_mm > .1);
+  assert.equal(await frame(), onset);
+  await page.reload();
+  await page.locator('#inspector').waitFor();
+  await page.locator('#all:visible').waitFor();
+  assert.equal(await frame(), onset);
+  assert.equal(await page.locator('#threshold').inputValue(), '0.1');
+  assert.equal(await page.locator('[data-chart=gap]').getAttribute('aria-pressed'), 'true');
+  await page.locator('#graph').press('ArrowRight');
+  assert.equal(await frame(), onset + 1);
+  await page.locator('#graph').press('End');
+  assert.equal(await frame(), 180);
+  await page.locator('#graph').click({ position: { x: 10, y: 10 } });
+  assert.equal(await frame(), 0);
+  await click('[data-case=flight]');
+  await click('[data-chart=ideal]');
+  await page.locator('#graph').press('End');
+  const last = (await download(page, '#traceCsv')).trim().split(/\r?\n/).at(-1).split(',');
+  assert.ok(Math.abs(+last.at(-2) - parseFloat(await text('#left .result b'))) < .01);
+  assert.ok(Math.abs(+last.at(-2) - parseFloat(await text('#valA'))) < .01);
+  assert.equal(await page.locator('.body-ring:visible').count(), 0);
+  await click('[data-chart=signal]');
+  await click('[data-case=stack]');
+}

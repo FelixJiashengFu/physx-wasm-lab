@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { GRAVITY, STRIDE } from './protocol.js';
+import { STRIDE } from './protocol.js';
+import { idealCentres } from './diagnostics.js';
 import { orthographic } from './orthographic.js';
 
 // No engine runs on the animation clock. Both panes read the very same
@@ -48,7 +49,7 @@ export function makeView(canvas, side) {
   const trail = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: palette[0], transparent: true, opacity: 0.7 }));
   trail.frustumCulled = false;
   scene.add(ground, grid, baseline, cubes, spheres, trail);
-  const pose = new T.Object3D();
+  const pose = new T.Object3D(), marker = new T.Vector3();
   let spec, frames, active;
   function fit() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -95,7 +96,7 @@ export function makeView(canvas, side) {
       }
       fit();
     },
-    draw(step) {
+    draw(step, body) {
       if (!frames) {
         renderer.clear();
         return;
@@ -111,11 +112,21 @@ export function makeView(canvas, side) {
       active.instanceMatrix.needsUpdate = true;
       if (trail.visible) trail.geometry.setDrawRange(0, step + 1);
       renderer.render(scene, camera);
+      if (body) {
+        marker.fromArray(frames, (step * spec.dynamic + body - 1) * STRIDE).project(camera);
+        return [(marker.x + 1) / 2, (1 - marker.y) / 2];
+      }
     },
   };
 }
 
-export function plot(canvas, spec, lines, tick) {
+const left = 56, right = 23;
+export function graphFrame(rect, clientX, steps) {
+  const fraction = (clientX - rect.left - left) / Math.max(1, rect.width - left - right);
+  return Math.round(Math.max(0, Math.min(1, fraction)) * steps);
+}
+
+export function plot(canvas, spec, lines, tick, mode) {
   const dpr = Math.min(2, devicePixelRatio);
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
@@ -128,20 +139,21 @@ export function plot(canvas, spec, lines, tick) {
   c.clearRect(0, 0, w, h);
   const samples = lines.filter(Boolean).flat();
   if (!samples.length) return;
-  const guide = spec.id === 'flight' ? Array.from({ length: spec.steps + 1 }, (_, i) =>
-    4 + 2 * i * spec.dt - GRAVITY * (i * spec.dt) ** 2 / 2) : null;
-  const lo = Math.min(...samples, ...(guide || []));
-  const hi = Math.max(...samples, ...(guide || []));
-  const margin = Math.max(0.05, (hi - lo) * 0.1);
+  const guide = mode === 'signal' && spec.id === 'flight'
+    ? Array.from({ length: spec.steps + 1 }, (_, i) => idealCentres(spec, i * spec.dt)[0][1]) : null;
+  const lo = mode === 'signal' ? Math.min(...samples, ...(guide || [])) : 0;
+  const hi = Math.max(...samples, ...(guide || []), lo + (mode === 'signal' ? .01 : .000001));
+  const margin = (hi - lo) * .1;
   const min = lo - margin, max = hi + margin;
-  const x = i => 48 + (w - 70) * i / spec.steps;
+  const x = i => left + (w - left - right) * i / spec.steps;
   const y = v => 8 + (h - 32) * (max - v) / (max - min);
   c.font = '11px Mono, monospace';
   c.fillStyle = '#53677f';
   c.textAlign = 'right';
   for (let i = 0; i <= 2; i++) {
     const v = lo + (hi - lo) * i / 2;
-    c.fillText(v.toFixed(Math.abs(v) >= 10 ? 1 : 2), 40, y(v) + 4);
+    const label = v && (Math.abs(v) < .01 || Math.abs(v) >= 1e4) ? v.toExponential(1) : +v.toPrecision(3);
+    c.fillText(label, left - 8, y(v) + 4, left - 10);
     c.strokeStyle = '#dae3ef';
     c.beginPath(); c.moveTo(x(0), y(v)); c.lineTo(x(spec.steps), y(v)); c.stroke();
   }
