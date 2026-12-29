@@ -108,6 +108,7 @@ export function localize(lang) {
   document.documentElement.lang = idx ? 'en' : 'zh-CN';
   document.title = 'PhysX Lab · ' + t.title;
   $('langToggleBtn').querySelector('span').textContent = idx ? '中文' : 'EN';
+  $('sceneSearch').placeholder = t.search;
   for (const el of all('[data-i18n]')) el.textContent = t[el.dataset.i18n];
   for (const el of all('[data-title]')) {
     el.title = t[el.dataset.title];

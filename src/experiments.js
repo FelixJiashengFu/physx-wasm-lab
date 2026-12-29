@@ -170,6 +170,8 @@ function pendulum(bridge, camera, controls) {
       elapsed += dt;
     },
     onReplay: syncRods,
+    metrics: () => ({ first_period_s: bobs[0].period, last_period_s: bobs.at(-1).period,
+      first_z_m: bobs[0].entry.mesh.position.z, last_z_m: bobs.at(-1).entry.mesh.position.z }),
     onAfterSync() {
       syncRods();
       for (const bob of bobs) {
@@ -258,6 +260,16 @@ function friction(bridge, camera, controls) {
   }
   release();
   view(camera, controls, [4.9, 11.9, 15.6], [0.1, 1.3, 0.5]);
+  const inverse = new THREE.Quaternion(), local = new THREE.Vector3();
+  function finishCount() {
+    inverse.copy(ramp.quaternion).invert();
+    let count = 0;
+    for (const { entry, x } of lanes) {
+      local.copy(entry.mesh.position).sub(ramp.position).applyQuaternion(inverse);
+      if (local.z >= -1 && local.z < 0 && local.y > 0 && local.y < 0.7 && Math.abs(local.x - x) < 0.8) count++;
+    }
+    return count;
+  }
   return {
     id: 'friction',
     controls: [
@@ -287,17 +299,13 @@ function friction(bridge, camera, controls) {
       },
       { label: ['重新起滑', 'Run again'], onClick: release },
     ],
+    metrics: () => ({ in_finish_zone: finishCount(), incline_deg: incline, initial_speed_m_s: launchSpeed }),
     readout(lang) {
-      const inverse = ramp.quaternion.clone().invert();
-      const finished = lanes.filter(({ entry, x }) => {
-        const p = entry.mesh.position.clone().sub(ramp.position).applyQuaternion(inverse);
-        return p.z >= -1 && p.z < 0 && p.y > 0 && p.y < 0.7 && Math.abs(p.x - x) < 0.8;
-      });
       return (
         'tan θ = ' +
         Math.tan(ramp.rotation.x).toFixed(2) +
         (lang === 'zh' ? ' · 终点区 ' : ' · Finish zone ') +
-        finished.length +
+        finishCount() +
         ' / 5'
       );
     },
@@ -430,6 +438,8 @@ function galton(bridge, camera, controls, random) {
       }
       showCounts(bins);
     },
+    metrics: () => ({ binned: bins.reduce((a, b) => a + b, 0), released: balls.length,
+      ...Object.fromEntries(bins.map((n, i) => ['bin_' + (i + 1), n])) }),
     onReplay() {
       const visible = Array(bins.length).fill(0);
       for (const { mesh } of balls) {

@@ -1,5 +1,5 @@
 import { duration } from './scales/profiles.js';
-import { SampleHistory, sceneSnapshot } from './telemetry-data.js';
+import { SampleHistory, sceneSnapshot, samplesCsv } from './telemetry-data.js';
 
 const COLORS = ['#49d3ff', '#ffab50', '#c2a5ff'];
 const WIDTH_SEC = 6;
@@ -191,6 +191,10 @@ export class TelemetryOscilloscope extends SampleHistory {
 
   exportCsv(sceneId) {
     if (this.length) download(this.toCsv(), 'text/csv;charset=utf-8', `physx_${sceneId}_telemetry.csv`);
+  }
+
+  exportInterval(sceneId, rows, profile) {
+    if (rows.length) download(samplesCsv(rows, profile), 'text/csv;charset=utf-8', `physx_${sceneId}_interval.csv`);
   }
 
   renderScope(lang, replayTimeSec = null) {

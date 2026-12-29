@@ -24,6 +24,10 @@ export function buildTrial(id, bridge, camera, controls, values) {
   return {
     ...trial,
     controls: sliders,
+    metrics() {
+      const value = trial.signal.value();
+      return { [trial.signal.key]: Number.isFinite(value) ? value : null };
+    },
     readout(lang) {
       return readings()
         .map(({ label, value }) => label[lang === 'zh' ? 0 : 1] + ' ' + value)

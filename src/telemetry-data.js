@@ -126,7 +126,7 @@ export class SampleHistory {
     if (prev && time < prev.time) this.reset(this.mode);
     this.profile = sceneCtx?.profile;
     const sample = { time, stepMs, gravity: bridge.gravityY, count: bridge.dynamicEntries.length };
-    if (sceneCtx?.metrics) sample.metrics = sceneCtx.metrics();
+    if (sceneCtx?.metrics) sample.metrics = { ...sceneCtx.metrics() };
     if (this.mode === 'articulation') {
       sample.joints = readJoints(sceneCtx.joints);
       const [, shoulder, elbow] = sample.joints;
@@ -143,7 +143,7 @@ export class SampleHistory {
   }
 
   recent(seconds, throughTime = Infinity) {
-    if (!this.length) return [];
+    if (!this.length || this.at(0).time > throughTime + 1e-8) return [];
     let last = this.length - 1;
     while (last && this.at(last).time > throughTime + 1e-8) last--;
     const cutoff = this.at(last).time - seconds - 1e-8;
@@ -153,24 +153,28 @@ export class SampleHistory {
   }
 
   toCsv() {
-    if (!this.length) return '';
-    const joints = this.at(0).joints;
-    const columns = joints
-      ? joints.flatMap((_, i) => [`j${i + 1}_cmd_rad`, `j${i + 1}_q_rad`, `j${i + 1}_velocity_rad_s`])
-      : ['linear_ke_J', 'rotational_ke_J', 'ke_J', 'pe_J', 'total_J'];
-    if (this.profile) columns.push('timeline_s', 'scale_mode');
-    const extra = Object.keys(this.at(0).metrics ?? {});
-    const lines = [['sim_time_s', 'step_ms', 'gravity_y_m_s2', 'dynamic_bodies', ...columns, ...extra].join(',')];
-    for (let i = 0; i < this.length; i++) {
-      const { time, stepMs, gravity, count, joints, energy } = this.at(i);
-      const values = joints
-        ? joints.flatMap((j) => [j.targetRad, j.positionRad, j.velocityRadPerSec])
-        : [energy.linear, energy.rotational, energy.ke, energy.pe, energy.total];
-      const metrics = this.at(i).metrics;
-      if (this.profile) values.push(time, this.profile.mode);
-      const seconds = time * (this.profile?.T ?? 1);
-      lines.push([seconds.toFixed(this.profile ? 9 : 6), stepMs, gravity, count, ...values, ...extra.map(key => metrics[key])].join(','));
-    }
-    return lines.join('\r\n') + '\r\n';
+    return samplesCsv(this.recent(Infinity), this.profile);
   }
+}
+
+// The same schema is used for full-history and frozen interval downloads.
+// Late sensor readings can add columns. Missing values remain empty.
+export function samplesCsv(rows, profile) {
+  if (!rows.length) return '';
+  const columns = rows[0].joints
+    ? rows[0].joints.flatMap((_, i) => [`j${i + 1}_cmd_rad`, `j${i + 1}_q_rad`, `j${i + 1}_velocity_rad_s`])
+    : ['linear_ke_J', 'rotational_ke_J', 'ke_J', 'pe_J', 'total_J'];
+  if (profile) columns.push('timeline_s', 'scale_mode');
+  const extra = [...new Set(rows.flatMap(row => Object.keys(row.metrics ?? {})))];
+  const lines = [['sim_time_s', 'step_ms', 'gravity_y_m_s2', 'dynamic_bodies', ...columns, ...extra].join(',')];
+  for (const { time, stepMs, gravity, count, joints, energy, metrics } of rows) {
+    const values = joints
+      ? joints.flatMap(j => [j.targetRad, j.positionRad, j.velocityRadPerSec])
+      : [energy.linear, energy.rotational, energy.ke, energy.pe, energy.total];
+    if (profile) values.push(time, profile.mode);
+    const seconds = time * (profile?.T ?? 1);
+    lines.push([seconds.toFixed(profile ? 9 : 6), stepMs, gravity, count, ...values,
+      ...extra.map(key => metrics?.[key])].join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
 }
