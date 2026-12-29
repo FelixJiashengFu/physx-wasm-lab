@@ -28,6 +28,21 @@ async function verify(offline) {
     await page.locator('#sweepRate').selectOption('both');
     await page.locator('#sweepCount').selectOption('3');
     if (scene === 'incline') await page.locator('#sweepKey').selectOption('frictionA');
+    if (scene === 'wave') {
+      await page.locator('#sweepFrom').fill('3.3');
+      await page.locator('#sweepTo').fill('4.7');
+      await click('#sweepShare');
+      const address = await page.locator('#link').inputValue();
+      assert.equal(address.startsWith('?'), offline);
+      assert.match(address, /sweep=length/);
+      assert.match(address, /sweepRate=both/);
+      await Promise.all([page.waitForURL(/sweep=length/), click('#loadLink')]);
+      await page.locator('#sweepDialog[open]').waitFor();
+      assert.equal(await page.locator('#sweepFrom').inputValue(), '3.3');
+      assert.equal(await page.locator('#sweepTo').inputValue(), '4.7');
+      assert.equal(await page.locator('#sweepCount').inputValue(), '3');
+      assert.ok(await page.locator('#sweepResults').isHidden());
+    }
     await click('#sweepRun');
     await page.locator('#sweepCsv:enabled').waitFor();
     const [asset] = await Promise.all([page.waitForEvent('download'), click('#sweepCsv')]);

@@ -134,7 +134,7 @@ function saveResults(run) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 
-export function bindSweep(getContext, pause, resume) {
+export function bindSweep(getContext, pause, resume, share) {
   const dialog = $('sweepDialog');
   const key = $('sweepKey'), from = $('sweepFrom'), to = $('sweepTo');
   const status = $('sweepStatus');
@@ -150,6 +150,17 @@ export function bindSweep(getContext, pause, resume) {
     }
     $('sweepActual').textContent = t('当前值 ', 'Current ') + ctx.values[p.key] + ' ' + (p.unit || '');
   }
+  const selectors = ['sweepCount', 'sweepSolver', 'sweepRate'];
+  $('sweepShare').onclick = () => {
+    if (!$('sweepForm').reportValidity()) return;
+    if (+from.value >= +to.value) {
+      status.textContent = t('终点应大于起点。', 'Choose an end value above the start.');
+      return;
+    }
+    const setup = { sweep: key.value, sweepFrom: from.value, sweepTo: to.value, paused: 1 };
+    for (const id of selectors) setup[id] = $(id).value;
+    share(setup);
+  };
   key.onchange = resetSpan;
   $('sweepOpen').onclick = () => {
     ctx = getContext();
@@ -207,7 +218,7 @@ export function bindSweep(getContext, pause, resume) {
       xLabel: [t(...p.label),p.unit].filter(Boolean).join(' / ') };
     const total = points.length * solvers.length * rates.length;
     $('sweepResults').hidden = false;
-    $('sweepOpen').disabled = $('sweepFields').disabled = true;
+    $('sweepOpen').disabled = $('sweepFields').disabled = $('sweepShare').disabled = true;
     $('sweepRun').disabled = $('sweepCsv').disabled = true;
     $('sweepCancel').hidden = false;
     status.textContent = t('正在初始化…', 'Initializing…');
@@ -223,7 +234,7 @@ export function bindSweep(getContext, pause, resume) {
     } catch (err) {
       status.textContent = err.name === 'AbortError' ? t('已停止', 'Stopped') : err.message;
     } finally {
-      $('sweepOpen').disabled = $('sweepFields').disabled = $('sweepRun').disabled = false;
+      $('sweepOpen').disabled = $('sweepFields').disabled = $('sweepRun').disabled = $('sweepShare').disabled = false;
       $('sweepCsv').disabled = !trial.rows.length;
       $('sweepCancel').hidden = true;
       trial.done = true;
@@ -236,5 +247,27 @@ export function bindSweep(getContext, pause, resume) {
     $('sweepResults').hidden = true;
     $('sweepCsv').disabled = true;
     status.textContent = '';
+  };
+  // A shared setup may open the dialog. Only a deliberate click runs a batch.
+  return query => {
+    const parameter = query.get('sweep');
+    if (!parameter || $('sweepOpen').hidden) return;
+    const scene = getContext().scene;
+    if (scene === 'incline' && parameter === 'frictionB') return;
+    const p = catalog[scene].params.find(p => p.key === parameter);
+    if (!p) return;
+    $('sweepOpen').click();
+    key.value = p.key;
+    resetSpan();
+    for (const id of selectors) {
+      const raw = query.get(id);
+      if (Array.from($(id).options).some(o => o.value === raw)) $(id).value = raw;
+    }
+    const start = validValue(query.get('sweepFrom'), { ...p, value: p.min });
+    const end = validValue(query.get('sweepTo'), { ...p, value: p.max });
+    if (start < end) {
+      from.value = start;
+      to.value = end;
+    }
   };
 }

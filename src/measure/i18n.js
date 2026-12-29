@@ -8,6 +8,7 @@ const labels = {
   sweepTo: ['终点', 'End'],
   sweepCount: ['最多取点', 'Max points'],
   sweepBoth: ['两种求解器', 'Both solvers'],
+  sweepShare: ['分享扫参设置', 'Share sweep'],
   sweepRate: ['仿真步频', 'Step rate'], sweepMeasured: ['测量值', 'Readings'],
   sweepResidual: ['测量值 − 理论值', 'Measured − ideal'], sweepDelta: ['120 Hz − 60 Hz', '120 Hz − 60 Hz'],
   sweepRun: ['运行实验', 'Run sweep'],
