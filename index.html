@@ -45,8 +45,10 @@
           target="_blank"
           rel="noopener"
           data-title="repo"
-          ><i data-icon="github"></i
-        ></a>
+          data-aria="repo"
+        >
+          <i data-icon="github"></i><span class="star-label" aria-hidden="true">★ Star</span>
+        </a>
         <button id="help" data-title="help"><i data-icon="circle-help"></i></button>
         <button id="langToggleBtn" data-title="language"><i data-icon="languages"></i><span>EN</span></button>
         <div class="exports">
@@ -459,6 +461,9 @@
         <button id="closeHelp" data-title="close"><i data-icon="x"></i></button>
       </div>
       <div id="keys"></div>
+      <a class="blue" href="https://github.com/FelixJiashengFu/physx-wasm-lab" target="_blank" rel="noopener">
+        <span aria-hidden="true">★</span><span data-i18n="repo"></span>
+      </a>
     </dialog>
     <dialog id="pythonModal">
       <div class="modal-title">

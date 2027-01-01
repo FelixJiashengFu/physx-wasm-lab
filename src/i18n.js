@@ -137,7 +137,7 @@ const strings = {
     'Setup link copied. Open it to restart with these settings.',
   ],
   setupManual: ['复制以下参数链接', 'Copy this setup link'],
-  repo: ['项目源码', 'Source on GitHub'],
+  repo: ['去 GitHub 给项目点星', 'Star on GitHub'],
   help: ['操作指南', 'Controls & shortcuts'],
   close: ['关闭', 'Close'],
   language: ['切换至英文', 'Switch to Chinese'],

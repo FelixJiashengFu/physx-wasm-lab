@@ -10,6 +10,8 @@
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/latest/download/PhysX-Lab.html"><img src="docs/gallery/offline-zh.svg" height="38" alt="下载离线版"></a>
 </p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/physx-wasm-lab#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · physx-wasm-lab"></a></p>
+
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="https://github.com/FelixJiashengFu/physx-wasm-lab/releases/tag/v1.3.0">v1.3.0</a> ·

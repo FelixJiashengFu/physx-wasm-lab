@@ -144,13 +144,15 @@ svg {
   stroke-linejoin: round;
   flex: none;
 }
-button.blue {
+button.blue,
+#helpModal a.blue {
   background: var(--blue);
   color: white;
   font-weight: 600;
   box-shadow: 0 2px 4px #245cef21;
 }
-button.blue:hover {
+button.blue:hover,
+#helpModal a.blue:hover {
   background: #124bdc;
 }
 button.blue svg {
@@ -261,6 +263,15 @@ nav a {
 nav svg {
   width: 19px;
   height: 19px;
+}
+nav .star-label {
+  font-size: 13px;
+  color: var(--blue);
+}
+@media (max-width: 1200px) {
+  nav .star-label {
+    display: none;
+  }
 }
 nav a svg {
   fill: currentColor;
@@ -1105,6 +1116,10 @@ td {
 }
 #helpModal {
   max-width: 500px;
+}
+#helpModal a.blue {
+  margin-top: 12px;
+  min-height: 40px;
 }
 #keys div {
   display: flex;
